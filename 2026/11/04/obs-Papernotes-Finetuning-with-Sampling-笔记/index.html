@@ -1,0 +1,303 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>Finetuning with Sampling: SFT Learns Better Than You Think — 笔记 | 悲伤虾滑蛋</title><meta name="author" content="Zhou Chenyu"><meta name="copyright" content="Zhou Chenyu"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="Karan, Chen, Du (2026)，arXiv 预印本，哈佛 一句话如果先按底座模型的口味把专家数据”改写”一遍，再用最普通的 SFT 去学，效果能追平甚至超过 RL；作者把这件改写做成了一个有理论形式的方法。 它要解决什么先把术语摆清楚：  SFT（supervised finetuning，监督微调）：拿一批”问题—标准答案”对，逐 token 做交叉熵，让模型模仿标准答案。 RL（">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Finetuning with Sampling: SFT Learns Better Than You Think — 笔记">
+<meta property="og:url" content="https://captainjack-ai.github.io/2026/11/04/obs-Papernotes-Finetuning-with-Sampling-%E7%AC%94%E8%AE%B0/index.html">
+<meta property="og:site_name" content="悲伤虾滑蛋">
+<meta property="og:description" content="Karan, Chen, Du (2026)，arXiv 预印本，哈佛 一句话如果先按底座模型的口味把专家数据”改写”一遍，再用最普通的 SFT 去学，效果能追平甚至超过 RL；作者把这件改写做成了一个有理论形式的方法。 它要解决什么先把术语摆清楚：  SFT（supervised finetuning，监督微调）：拿一批”问题—标准答案”对，逐 token 做交叉熵，让模型模仿标准答案。 RL（">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://captainjack-ai.github.io/img/covers/photo-05.jpg">
+<meta property="article:published_time" content="2026-11-04T15:52:56.000Z">
+<meta property="article:modified_time" content="2026-11-04T17:30:48.000Z">
+<meta property="article:author" content="Zhou Chenyu">
+<meta property="article:tag" content="论文精读">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://captainjack-ai.github.io/img/covers/photo-05.jpg"><link rel="shortcut icon" href="/img/theme/favicon.ico"><link rel="canonical" href="https://captainjack-ai.github.io/2026/11/04/obs-Papernotes-Finetuning-with-Sampling-%E7%AC%94%E8%AE%B0/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/node-snackbar/dist/snackbar.min.css" media="print" onload="this.media='all'"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: {"defaultEncoding":2,"translateDelay":0,"msgToTraditionalChinese":"繁","msgToSimplifiedChinese":"簡"},
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":400,"highlightFullpage":true,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: {"limitCount":250,"languages":{"author":"作者: Zhou Chenyu","link":"链接: ","source":"来源: 悲伤虾滑蛋","info":"著作权归作者所有。商业转载请联系作者获得授权，非商业转载请注明出处。"}},
+  lightbox: 'medium_zoom',
+  Snackbar: {"chs_to_cht":"已切换为繁体中文","cht_to_chs":"已切换为简体中文","day_to_night":"已切换为深色模式","night_to_day":"已切换为浅色模式","bgLight":"#49b1f5","bgDark":"#1f1f1f","position":"bottom-left"},
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyload: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'Finetuning with Sampling: SFT Learns Better Than You Think — 笔记',
+  isPost: true,
+  isHome: false,
+  isHighlightShrink: undefined,
+  isToc: true,
+  isShuoshuo: false
+}</script><meta name="generator" content="Hexo 7.3.0"></head><body><div id="web_bg" style="background-image: url(/img/banner/background.jpeg);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/theme/avatar.jpg" onerror="onerror=null;src='/img/theme/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">29</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">40</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">5</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-heartbeat"></i><span> 清单</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/music/"><i class="fa-fw fas fa-music"></i><span> 音乐</span></a></li><li><a class="site-page child" href="/Gallery/"><i class="fa-fw fas fa-images"></i><span> 照片</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background-image: url(/img/covers/photo-05.jpg);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">悲伤虾滑蛋</span></a><a class="nav-page-title" href="/"><span class="site-name">Finetuning with Sampling: SFT Learns Better Than You Think — 笔记</span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-heartbeat"></i><span> 清单</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/music/"><i class="fa-fw fas fa-music"></i><span> 音乐</span></a></li><li><a class="site-page child" href="/Gallery/"><i class="fa-fw fas fa-images"></i><span> 照片</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">Finetuning with Sampling: SFT Learns Better Than You Think — 笔记</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-11-04T15:52:56.000Z" title="发表于 2026-11-04 23:52:56">2026-11-04</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-11-04T17:30:48.000Z" title="更新于 2026-11-05 01:30:48">2026-11-05</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BB/">论文精读</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">1.5k</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>4分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><p>Karan, Chen, Du (2026)，arXiv 预印本，哈佛</p>
+<h2 id="一句话"><a href="#一句话" class="headerlink" title="一句话"></a>一句话</h2><p>如果先按底座模型的口味把专家数据”改写”一遍，再用最普通的 SFT 去学，效果能追平甚至超过 RL；作者把这件改写做成了一个有理论形式的方法。</p>
+<h2 id="它要解决什么"><a href="#它要解决什么" class="headerlink" title="它要解决什么"></a>它要解决什么</h2><p>先把术语摆清楚：</p>
+<ul>
+<li><strong>SFT（supervised finetuning，监督微调）</strong>：拿一批”问题—标准答案”对，逐 token 做交叉熵，让模型模仿标准答案。</li>
+<li><strong>RL（reinforcement learning，强化学习）</strong>：让模型自己采样，答对给奖励，按奖励调策略。</li>
+<li><strong>on-policy &#x2F; off-policy</strong>：数据是不是模型自己产出的。自己产的叫 on-policy，别人（更强模型或人类）产的叫 off-policy。</li>
+<li><strong>灾难性遗忘</strong>：学新任务时把旧本事弄丢。</li>
+</ul>
+<p>领域里的默认判断是：RL 泛化好、忘得少，SFT 只会背、还容易忘。作者接受这个经验事实，但换了归因——问题不在损失函数，在数据分布。SFT 的数据来自别人，跟模型自己的分布差得远，模型被迫做大幅度更新。</p>
+<p>RL 的问题在于模型得先自己蒙对一次才有学习信号。难题上它蒙不对，于是没有梯度。</p>
+<h2 id="方法：把”最像自己”的正确轨迹采出来"><a href="#方法：把”最像自己”的正确轨迹采出来" class="headerlink" title="方法：把”最像自己”的正确轨迹采出来"></a>方法：把”最像自己”的正确轨迹采出来</h2><ol>
+<li>定义等价集 C：同一道题，凡是”用了专家信息、最终答案正确”的轨迹都算等价。</li>
+<li>目标分布取<strong>信息投影</strong>：p_C ∝ p(x)·1(x∈C)，p 是底座模型。命题 1 证明它就是”只输出正确轨迹的分布里，离底座最近的那一个”，证明只用一次 KL 分解，很短。</li>
+<li>用 Metropolis–Hastings（MCMC 家族的一种：提一个候选，按接受率决定收不收）从这个分布采样。接受率里带上指示函数后，等价于”只在 C 内部走、目标改成 p”（命题 2）。命题 3 用数据处理不等式说明每一步 KL(π_k‖p) 单调不增。</li>
+<li>落到 LLM：分块 MH。随机截断当前轨迹的后半段，把”部分轨迹 + 专家解”塞进 prompt，让底座接着写并要求与专家解一致——这是 proposal。超参 B&#x3D;32、N_MCMC&#x3D;10、T&#x3D;1856。</li>
+</ol>
+<p>直觉是这样的：不是让模型背答案，而是让它用自己的话把答案重讲一遍；重讲时一直被专家解拽着不许跑偏，接受率又偏向”自己更可能写出来”的版本。</p>
+<h2 id="结果"><a href="#结果" class="headerlink" title="结果"></a>结果</h2><p>三个任务：化学（SciKnowEval L-3，1800 训练 &#x2F; 600 测试，专家轨迹由 GPT-5 生成）、数学（MATH 3–5 级）、医学（HuatuoGPT-o1，GPT-5-mini 判分）。</p>
+<table>
+<thead>
+<tr>
+<th>任务 &#x2F; 模型</th>
+<th>底座</th>
+<th>采样 SFT</th>
+<th>对照</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>化学 Qwen2.5-7B</td>
+<td>0.343</td>
+<td>0.660</td>
+<td>OPSD 0.618；普通 SFT 0.618</td>
+</tr>
+<tr>
+<td>数学 Qwen2.5-3B，MATH(3,4,5)</td>
+<td>0.315</td>
+<td>0.495</td>
+<td>GRPO 0.457；UFT 0.470</td>
+</tr>
+<tr>
+<td>数学 MATH500</td>
+<td>0.245</td>
+<td>0.582</td>
+<td>—</td>
+</tr>
+<tr>
+<td>医学 Qwen2.5-7B</td>
+<td>0.353</td>
+<td>0.458</td>
+<td>OPSD 0.466</td>
+</tr>
+<tr>
+<td>化学 Olmo-3-7B</td>
+<td>0.328</td>
+<td>0.583</td>
+<td>OPSD 0.597</td>
+</tr>
+</tbody></table>
+<p>旧能力保留：化学那组平均 0.597 → 0.586（只掉 1.1 个点），医学那组从 0.353 回到 0.516。</p>
+<p>还有两处值得看：</p>
+<ul>
+<li>采样 SFT 之后再接 GRPO，MATH500 从 0.582 到 0.652。</li>
+<li>跨模型实验：拿”为 Olmo 提升过的数据”去训 Qwen，掉到 0.5733，比原始 SFT 的 0.618 还差；一半对一半混合是 0.6214。</li>
+</ul>
+<h2 id="我信的部分"><a href="#我信的部分" class="headerlink" title="我信的部分"></a>我信的部分</h2><ul>
+<li>命题 1 的推导干净，目标分布的动机也说得通：把”保留专家信息”和”离底座多远”拆成两件事，前者用集合 C 表示，后者用 KL 表示。比”给损失加个 KL 正则项”清楚。</li>
+<li>跨模型那组是真有说服力的负结果。如果方法只是”把答案写得更啰嗦”，换个底座不该崩成比原始 SFT 还差。</li>
+<li>“学到的比锐化多”这个问题用 pass@k 检验是对的方向：若只是锐化，曲线应在高 k 处与底座汇合，而实际没有。</li>
+</ul>
+<h2 id="我存疑的部分"><a href="#我存疑的部分" class="headerlink" title="我存疑的部分"></a>我存疑的部分</h2><ol>
+<li><strong>正文所有 +X% 都是百分点，不是相对提升。</strong> 0.343→0.660 写成 “+31.7%”，其实是接近翻倍。表格本身没错，但叙述很容易被读成相对增益。</li>
+<li><strong>理论到实现有一条缝。</strong> 命题 2、3 说的是精确 MH；附录 C.2 明说实现里把接受步骤简化成”只要新候选似然更高就换”。这是另一条马尔可夫链，KL 单调下降的保证不再自动成立，只剩图 5 的经验曲线。作者没把这层差距讲透。</li>
+<li><strong>“信息保留”只按最终答案衡量。</strong> 化学 94.33%、Olmo 93.94%、数学 95.33%、医学 95.86%，都是提升后数据集的答案正确率。但 C 只约束答案，不约束推理路径——一条把专家解法换掉、碰巧答对的短路径也算合格。数学这种可验证任务没问题；”学会一门新技能”是否保真，这个设计区分不出来。</li>
+<li><strong>单次运行，没有方差，没有显著性。</strong> 化学 0.660 对 0.618 是 4 个点，测试集只有 600 题，但没重复实验就判断不了稳定性。</li>
+<li><strong>医学用 GPT-5-mini 判分</strong>，prompt 给了，但与人类的一致性没验。</li>
+<li><strong>附录 A 有个例子把 oxane 说成五元环</strong>（实际是六元的四氢吡喃），最终答案 B 是对的。单看是一处瑕疵，但它同时暴露第 3 点：流程只按最终答案验收，推理里的事实错误不会被发现。</li>
+</ol>
+<h2 id="一句话结论"><a href="#一句话结论" class="headerlink" title="一句话结论"></a>一句话结论</h2><p>我认为价值在框架不在数字：它把”SFT 为什么差”从”目标函数错了”改写成”数据离模型太远”，并给出可执行的采样方案。要当结论用，得先补多种子，以及”路径是否保真”的检验。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://captainjack-ai.github.io">Zhou Chenyu</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://captainjack-ai.github.io/2026/11/04/obs-Papernotes-Finetuning-with-Sampling-%E7%AC%94%E8%AE%B0/">https://captainjack-ai.github.io/2026/11/04/obs-Papernotes-Finetuning-with-Sampling-%E7%AC%94%E8%AE%B0/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://captainjack-ai.github.io" target="_blank">悲伤虾滑蛋</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BB/">论文精读</a></div><div class="post-share"><div class="social-share" data-image="/img/covers/photo-05.jpg" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2026/11/04/obs-Papernotes-LMMs-as-In-Context-Classifiers-%E7%AC%94%E8%AE%B0/" title="Large Multimodal Models as General In-Context Classifiers（CIRCLE）— 笔记"><img class="cover" src="/img/covers/photo-05.jpg" onerror="onerror=null;src='/img/theme/404.jpg'" alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">Large Multimodal Models as General In-Context Classifiers（CIRCLE）— 笔记</div></div><div class="info-2"><div class="info-item-1">Garosi, Farina, Conti, Mancini, Ricci (2026)，arXiv 预印本，特伦托大学 &#x2F; FBK 一句话“CLIP 比生成式多模态模型更会分类”这个结论，是在没给例子的条件下得出的。给几个例子，7B 的生成式模型能追平甚至超过 CLIP；而在没有类别列表的开放世界里，问题变成”这些例子本身该标什么”，CIRCLE 的办法是让例子互相给对方改标签。 概念 对比式 VLM（视觉语言模型）：CLIP 这一类。图和一段文本各自编码成向量，比相似度取最大。它只能在给定类别列表里挑，所以天生属于”封闭世界”。 LMM（大multimodal模型）：Qwen2-VL、LLaVA-OneVision、Phi 系列这类，能自由生成文本，天然适合”开放世界”。 ICL（in-context learning，上下文学习）：不改参数，把几个”图 + 标签”塞进上下文，让模型照样子做。 Tip-Adapter：CLIP 的免训练少样本做法，把支持集图片特征存成 cache，用相似度修正 logits。这是 ICL 在 CLIP...</div></div></div></a><a class="pagination-related" href="/2026/11/04/obs-Papernotes-SFT-Memorizes-RL-Generalizes-%E7%AC%94%E8%AE%B0/" title="SFT Memorizes, RL Generalizes — 笔记"><img class="cover" src="/img/covers/photo-06.jpg" onerror="onerror=null;src='/img/theme/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">SFT Memorizes, RL Generalizes — 笔记</div></div><div class="info-2"><div class="info-item-1">Chu, Zhai, Yang, Tong, Xie, Schuurmans, Le, Levine, Ma (2025)，arXiv 预印本 一句话在同一套任务、同等算力下，RL 训出来的模型换个规则、换个颜色还能用；SFT 训出来的模型一换就垮。但 SFT 并非没用——它把输出格式固定住，RL 才有得学。 设计两把尺子，一把量”文本规则”，一把量”视觉变化”：  GeneralPoints：四张牌凑 24（类似 24 点）。GP-L 用文字给牌，GP-VL 给图片。规则变体：J&#x2F;Q&#x2F;K 全算 10（in-distribution，ID）vs 分别算 11&#x2F;12&#x2F;13（OOD，out-of-distribution，分布外）。 V-IRL：真实街景导航。动作空间变体：绝对方位（东南西北，ID）vs 相对方位（左转右转，OOD）。 视觉变体：GP 用黑桃梅花训练、红桃方块测试；V-IRL 用纽约路线训练、九个城市的 mini benchmark 测试。  训练骨架：底座是 Llama-3.2-Vision-11B，先 SFT，然后分别放大...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/2026/11/26/obs-Papernotes-BabyVision-%E7%AC%94%E8%AE%B0/" title="BabyVision: Visual Reasoning Beyond Language"><img class="cover" src="/img/covers/photo-06.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-26</div><div class="info-item-2">BabyVision: Visual Reasoning Beyond Language</div></div><div class="info-2"><div class="info-item-1"> 阅读约定：本文所有关于该论文的事实性陈述均出自 Chen 等（2026）；直接引文保留英文原文，块引用之后标注出处。凡属我的推断、质疑或延伸，均以”我认为””我的读法是”明确标识，不与原文主张混同。  一、问题意识：一次被量化了的能力倒挂这篇论文真正的贡献不在于刷新任何一个排行榜，而在于把一个长期停留在直觉层面的观察，变成了可复现、可证伪的测量对象：当代多模态大模型在高知识密度任务上已经逼近人类专家，却在三岁儿童毫不费力就能完成的知觉任务上系统性失败。作者在摘要开篇就把这一点写成了一句几乎带有挑衅意味的判断：  While humans develop core visual skills long before acquiring language, contemporary Multimodal LLMs (MLLMs) still rely heavily on linguistic priors to compensate for their fragile visual understanding.  （Chen 等,...</div></div></div></a><a class="pagination-related" href="/2026/11/26/obs-Papernotes-BabyVision_Visual_Reasoning_Beyond_Language_%E6%B7%B1%E5%BA%A6%E5%AD%A6%E6%9C%AF%E5%88%86%E6%9E%90/" title="超越语言瓶颈的早期视觉推理：对《BabyVision: Visual Reasoning Beyond Language》的学术精读与深度评析"><img class="cover" src="/img/covers/photo-06.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-26</div><div class="info-item-2">超越语言瓶颈的早期视觉推理：对《BabyVision: Visual Reasoning Beyond Language》的学术精读与深度评析</div></div><div class="info-2"><div class="info-item-1">文献溯源与研究定位 本文针对论文《BabyVision: Visual Reasoning Beyond Language》（arXiv:2601.06521v2，2026年7月修订版；项目基准与官方博客于2026年1月发布，排行榜持续更新至2026年8月）展开系统性学术梳理与深层理论剖析。该研究由 UniPat AI 联合北京大学、清华大学、阿里巴巴集团、月之暗面（MoonShot AI）、阶跃星辰（StepFun）、xbench、威斯康星大学麦迪逊分校、普林斯顿大学、南洋理工大学及 0G Labs 的研究团队共同完成，Liang Chen、Weichu Xie、Yiyan Liang、Hongfeng He 与 Hans Zhao 为共同核心第一作者，Liang Chen 与 Kuan Li 担任通讯作者。作为面向多模态大语言模型（Multimodal Large Language Models,...</div></div></div></a><a class="pagination-related" href="/2026/11/04/obs-Papernotes-Cognitive-Compass-HitEmotion-%E7%AC%94%E8%AE%B0/" title="Unveiling the Cognitive Compass（HitEmotion + TMPO）— 笔记"><img class="cover" src="/img/covers/cover-paper.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-04</div><div class="info-item-2">Unveiling the Cognitive Compass（HitEmotion + TMPO）— 笔记</div></div><div class="info-2"><div class="info-item-1">Luo, Li, Xu, Zhang, Chen, Han, Chen, Huang, Fei, Lee, Hsu (2026)，arXiv 预印本，NUS &#x2F; 华科 &#x2F; 港理工 一句话把”读懂情绪”重新定义成”推断心理状态”：先用心理学的心智理论搭一个三层难度的评测集，再用同一套三层结构去写提示、造数据、设奖励，最后用 GRPO 把 7B 模型练到在多数任务上超过闭源模型。 术语：ToM（Theory of Mind，心智理论）指推断他人信念、意图、情绪的能力，通俗说就是”把自己放进别人鞋子里”。 论点 现有工作把情绪当表层分类，忽略了情绪依赖情境，也依赖其他心理状态（信念、意图）。 现有基准（EmoBench、EmotionHallucer 等）能证明模型不行，但说不清在哪一层崩——任务碎片化，没有统一的认知框架。 通用 CoT 的推理链”看起来连贯但不忠实”：靠模板匹配、对措辞敏感、不会按反事实更新、不追踪中间心理状态。  基准 HitEmotion24 个任务，来自 22 个公开多模态情感数据集，共 20,114...</div></div></div></a><a class="pagination-related" href="/2026/11/04/obs-Papernotes-EmotionThinker-%E7%AC%94%E8%AE%B0/" title="EmotionThinker — 笔记"><img class="cover" src="/img/covers/cover-paper.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-04</div><div class="info-item-2">EmotionThinker — 笔记</div></div><div class="info-2"><div class="info-item-1">Wang, Liu, Zhang, Chen, Li, Meng (2026)，arXiv 预印本，港中文 &#x2F; 微软 一句话把语音情绪识别从”分类”改成”讲道理”：先用自动标注造一套带韵律线索的思维链数据，用 SFT 把模型的韵律感知能力补上，最后用改过奖励的 GRPO 让它在答对的同时把理由说圆。 它认为问题在哪 现有 SpeechLLM（能直接吃语音的大模型）把情绪当分类：给个标签，不给理由。 之前的”可解释”工作走 SFT 路线，生成声学描述，但只停在描述层面（”音高较低、语速正常”），没把线索和情绪判断连起来。 三个具体障碍：缺细粒度标注、底座韵律感知差、只用结果奖励的 RL 管不住推理质量。  术语：GRPO（Group Relative Policy Optimization）是 PPO 的省事版——同一问题采样一组答案，用组内相对好坏算优势，不需要额外的 critic 网络。 三步1. EmotionCoT-35K。 3.5 万条语音—推理对，约 200 小时，9 类情绪，来自...</div></div></div></a><a class="pagination-related" href="/2026/11/04/obs-Papernotes-LMMs-as-In-Context-Classifiers-%E7%AC%94%E8%AE%B0/" title="Large Multimodal Models as General In-Context Classifiers（CIRCLE）— 笔记"><img class="cover" src="/img/covers/photo-05.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-04</div><div class="info-item-2">Large Multimodal Models as General In-Context Classifiers（CIRCLE）— 笔记</div></div><div class="info-2"><div class="info-item-1">Garosi, Farina, Conti, Mancini, Ricci (2026)，arXiv 预印本，特伦托大学 &#x2F; FBK 一句话“CLIP 比生成式多模态模型更会分类”这个结论，是在没给例子的条件下得出的。给几个例子，7B 的生成式模型能追平甚至超过 CLIP；而在没有类别列表的开放世界里，问题变成”这些例子本身该标什么”，CIRCLE 的办法是让例子互相给对方改标签。 概念 对比式 VLM（视觉语言模型）：CLIP 这一类。图和一段文本各自编码成向量，比相似度取最大。它只能在给定类别列表里挑，所以天生属于”封闭世界”。 LMM（大multimodal模型）：Qwen2-VL、LLaVA-OneVision、Phi 系列这类，能自由生成文本，天然适合”开放世界”。 ICL（in-context learning，上下文学习）：不改参数，把几个”图 + 标签”塞进上下文，让模型照样子做。 Tip-Adapter：CLIP 的免训练少样本做法，把支持集图片特征存成 cache，用相似度修正 logits。这是 ICL 在 CLIP...</div></div></div></a><a class="pagination-related" href="/2026/11/04/obs-Papernotes-SFT-Memorizes,-RL-Generalizes/" title="SFT Memorizes, RL Generalizes: A Comparative Study of Foundation Model Post-training"><img class="cover" src="/img/covers/photo-06.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-04</div><div class="info-item-2">SFT Memorizes, RL Generalizes: A Comparative Study of Foundation Model Post-training</div></div><div class="info-2"><div class="info-item-1">一句话概括 同一个底座模型、同一份训练算力下比较两种后训练方式：**SFT 学会的是”把标准答案背下来”，RL 学会的是”把规则用起来”**。所以规则一改、画面一换，SFT 立刻崩，RL 反而还能涨；但 RL 要跑得起来，又必须先由 SFT 把输出格式扶正。   为什么要认真读这篇 现在大家做后训练，几乎都会看到”微调后指标上升”。但指标上升 ≠ 模型学会了。这篇论文做的事很简单也很硬：把”泛化”变成两个可以单独拧动的旋钮，然后用同一套算力预算去比。结论可以直接指导工程选择。    0. 先看结论：四条   # 结论 关键证据 在哪看    1 换规则，RL 涨、SFT 跌 RL 在 4 个任务上全为正增益；SFT 在 4 个任务上全为负 §3   2 换画面，RL 也能涨 GP-VL +17.6%、V-IRL-VL +61.1%；SFT 分别为 −9.9%、−5.6% §4   3 RL 顺带把”看”的能力修好了 认牌准确率与任务成功率同向上升；SFT 两者一起下降 §5   4 但 SFT 不能删 没有 SFT 初始化，RL...</div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/theme/avatar.jpg" onerror="this.onerror=null;this.src='/img/theme/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Zhou Chenyu</div><div class="author-info-description">AI、具身智能、论文精读与计算机科学个人知识库</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">29</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">40</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">5</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/xxxxxx"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/CaptainJack-ai" target="_blank" title="Github"><i class="fab fa-github" style="color: #24292e;"></i></a><a class="social-icon" href="mailto:shuzhouchenyu@icloud.com" target="_blank" title="Email"><i class="fas fa-envelope" style="color: #4a7dbe;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content"><p>欢迎来到我的个人网站！</p>
+<p>🙋‍♂️是谁？<br>—— 一个代码工匠,热衷解决“BUG星人”的入侵;</p>
+<p>🎵 会做啥？<br>—— 不止会码代码，还会弹吉他和玩架子鼓！</p>
+<p>🏓 兴趣？<br>—— 乒乓球、音乐、写博客，偶尔研究新技术，整点小创新！</p>
+<p>欢迎探索我的网站，有疑问或建议，直接留言吧！😄<br>Enjoy your stay 🎉</p>
+</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E5%8F%A5%E8%AF%9D"><span class="toc-number">1.</span> <span class="toc-text">一句话</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%83%E8%A6%81%E8%A7%A3%E5%86%B3%E4%BB%80%E4%B9%88"><span class="toc-number">2.</span> <span class="toc-text">它要解决什么</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%96%B9%E6%B3%95%EF%BC%9A%E6%8A%8A%E2%80%9D%E6%9C%80%E5%83%8F%E8%87%AA%E5%B7%B1%E2%80%9D%E7%9A%84%E6%AD%A3%E7%A1%AE%E8%BD%A8%E8%BF%B9%E9%87%87%E5%87%BA%E6%9D%A5"><span class="toc-number">3.</span> <span class="toc-text">方法：把”最像自己”的正确轨迹采出来</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%93%E6%9E%9C"><span class="toc-number">4.</span> <span class="toc-text">结果</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%88%91%E4%BF%A1%E7%9A%84%E9%83%A8%E5%88%86"><span class="toc-number">5.</span> <span class="toc-text">我信的部分</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%88%91%E5%AD%98%E7%96%91%E7%9A%84%E9%83%A8%E5%88%86"><span class="toc-number">6.</span> <span class="toc-text">我存疑的部分</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E5%8F%A5%E8%AF%9D%E7%BB%93%E8%AE%BA"><span class="toc-number">7.</span> <span class="toc-text">一句话结论</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-05_%E6%A0%B8%E5%BF%83%E6%8C%91%E6%88%98%E4%B8%8E%E7%A0%94%E7%A9%B6%E7%94%9F%E5%85%A5%E9%97%A8%E6%8C%87%E5%8D%97/" title="05. 核心挑战、科研切入点与研究生入门指南"><img src="/img/covers/photo-01.jpg" onerror="this.onerror=null;this.src='/img/theme/404.jpg'" alt="05. 核心挑战、科研切入点与研究生入门指南"/></a><div class="content"><a class="title" href="/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-05_%E6%A0%B8%E5%BF%83%E6%8C%91%E6%88%98%E4%B8%8E%E7%A0%94%E7%A9%B6%E7%94%9F%E5%85%A5%E9%97%A8%E6%8C%87%E5%8D%97/" title="05. 核心挑战、科研切入点与研究生入门指南">05. 核心挑战、科研切入点与研究生入门指南</a><time datetime="2026-12-04T10:57:24.000Z" title="发表于 2026-12-04 18:57:24">2026-12-04</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-03_%E5%89%8D%E6%B2%BF%E6%9E%B6%E6%9E%84%E4%B8%8E%E6%9C%80%E6%96%B0%E7%AA%81%E7%A0%B4_2025_2026/" title="03. 前沿架构与最新突破 (2024.10–2026)"><img src="/img/covers/cover-vla.jpg" onerror="this.onerror=null;this.src='/img/theme/404.jpg'" alt="03. 前沿架构与最新突破 (2024.10–2026)"/></a><div class="content"><a class="title" href="/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-03_%E5%89%8D%E6%B2%BF%E6%9E%B6%E6%9E%84%E4%B8%8E%E6%9C%80%E6%96%B0%E7%AA%81%E7%A0%B4_2025_2026/" title="03. 前沿架构与最新突破 (2024.10–2026)">03. 前沿架构与最新突破 (2024.10–2026)</a><time datetime="2026-12-04T10:57:22.000Z" title="发表于 2026-12-04 18:57:22">2026-12-04</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-04_%E6%95%B0%E6%8D%AE_%E8%AE%AD%E7%BB%83%E4%B8%8E%E8%AF%84%E4%BC%B0%E4%BD%93%E7%B3%BB/" title="04. 数据、训练范式与评估体系"><img src="/img/covers/photo-02.jpg" onerror="this.onerror=null;this.src='/img/theme/404.jpg'" alt="04. 数据、训练范式与评估体系"/></a><div class="content"><a class="title" href="/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-04_%E6%95%B0%E6%8D%AE_%E8%AE%AD%E7%BB%83%E4%B8%8E%E8%AF%84%E4%BC%B0%E4%BD%93%E7%B3%BB/" title="04. 数据、训练范式与评估体系">04. 数据、训练范式与评估体系</a><time datetime="2026-12-04T10:57:22.000Z" title="发表于 2026-12-04 18:57:22">2026-12-04</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-00_VLA_MOC_%E6%80%BB%E8%A7%88/" title="VLA 技术发展报告总览 (MOC)"><img src="/img/covers/photo-02.jpg" onerror="this.onerror=null;this.src='/img/theme/404.jpg'" alt="VLA 技术发展报告总览 (MOC)"/></a><div class="content"><a class="title" href="/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-00_VLA_MOC_%E6%80%BB%E8%A7%88/" title="VLA 技术发展报告总览 (MOC)">VLA 技术发展报告总览 (MOC)</a><time datetime="2026-12-04T10:55:28.000Z" title="发表于 2026-12-04 18:55:28">2026-12-04</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-01_%E5%9F%BA%E7%A1%80%E6%A6%82%E5%BF%B5%E4%B8%8E%E8%8C%83%E5%BC%8F%E6%BC%94%E8%BF%9B/" title="01. 基础概念与范式演进"><img src="/img/covers/photo-02.jpg" onerror="this.onerror=null;this.src='/img/theme/404.jpg'" alt="01. 基础概念与范式演进"/></a><div class="content"><a class="title" href="/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-01_%E5%9F%BA%E7%A1%80%E6%A6%82%E5%BF%B5%E4%B8%8E%E8%8C%83%E5%BC%8F%E6%BC%94%E8%BF%9B/" title="01. 基础概念与范式演进">01. 基础概念与范式演进</a><time datetime="2026-12-04T10:55:28.000Z" title="发表于 2026-12-04 18:55:28">2026-12-04</time></div></div></div></div></div></div></main><footer id="footer" style="background-image: url(/img/covers/photo-05.jpg);"><div id="footer-wrap"><div class="copyright">&copy;2024 - 2026 By Zhou Chenyu</div><div class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="translateLink" type="button" title="简繁转换">繁</button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><script src="/js/tw_cn.js"></script><script src="https://cdn.jsdelivr.net/npm/medium-zoom/dist/medium-zoom.min.js"></script><script src="https://cdn.jsdelivr.net/npm/instant.page/instantpage.min.js" type="module"></script><script src="https://cdn.jsdelivr.net/npm/node-snackbar/dist/snackbar.min.js"></script><script>(() => {
+  const panguFn = () => {
+    if (typeof pangu === 'object') pangu.autoSpacingPage()
+    else {
+      btf.getScript('https://cdn.jsdelivr.net/npm/pangu/dist/browser/pangu.min.js')
+        .then(() => {
+          pangu.autoSpacingPage()
+        })
+    }
+  }
+
+  const panguInit = () => {
+    if (false){
+      GLOBAL_CONFIG_SITE.isPost && panguFn()
+    } else {
+      panguFn()
+    }
+  }
+
+  btf.addGlobalFn('pjaxComplete', panguInit, 'pangu')
+  document.addEventListener('DOMContentLoaded', panguInit)
+})()</script><div class="js-pjax"><script>(() => {
+  const runMermaid = ele => {
+    window.loadMermaid = true
+    const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default'
+
+    ele.forEach((item, index) => {
+      const mermaidSrc = item.firstElementChild
+      const mermaidThemeConfig = `%%{init:{ 'theme':'${theme}'}}%%\n`
+      const mermaidID = `mermaid-${index}`
+      const mermaidDefinition = mermaidThemeConfig + mermaidSrc.textContent
+
+      const renderFn = mermaid.render(mermaidID, mermaidDefinition)
+      const renderMermaid = svg => {
+        mermaidSrc.insertAdjacentHTML('afterend', svg)
+      }
+
+      // mermaid v9 and v10 compatibility
+      typeof renderFn === 'string' ? renderMermaid(renderFn) : renderFn.then(({ svg }) => renderMermaid(svg))
+    })
+  }
+
+  const codeToMermaid = () => {
+    const codeMermaidEle = document.querySelectorAll('pre > code.mermaid')
+    if (codeMermaidEle.length === 0) return
+
+    codeMermaidEle.forEach(ele => {
+      const preEle = document.createElement('pre')
+      preEle.className = 'mermaid-src'
+      preEle.hidden = true
+      preEle.textContent = ele.textContent
+      const newEle = document.createElement('div')
+      newEle.className = 'mermaid-wrap'
+      newEle.appendChild(preEle)
+      ele.parentNode.replaceWith(newEle)
+    })
+  }
+
+  const loadMermaid = () => {
+    if (false) codeToMermaid()
+    const $mermaid = document.querySelectorAll('#article-container .mermaid-wrap')
+    if ($mermaid.length === 0) return
+
+    const runMermaidFn = () => runMermaid($mermaid)
+    btf.addGlobalFn('themeChange', runMermaidFn, 'mermaid')
+    window.loadMermaid ? runMermaidFn() : btf.getScript('https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js').then(runMermaidFn)
+  }
+
+  btf.addGlobalFn('encrypt', loadMermaid, 'mermaid')
+  window.pjax ? loadMermaid() : document.addEventListener('DOMContentLoaded', loadMermaid)
+})()</script></div><script id="canvas_nest" defer="defer" color="0,0,255" opacity="0.7" zIndex="-1" count="99" mobile="false" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/canvas-nest.min.js"></script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>

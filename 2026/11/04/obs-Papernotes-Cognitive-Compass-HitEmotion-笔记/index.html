@@ -1,0 +1,268 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>Unveiling the Cognitive Compass（HitEmotion + TMPO）— 笔记 | 悲伤虾滑蛋</title><meta name="author" content="Zhou Chenyu"><meta name="copyright" content="Zhou Chenyu"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="Luo, Li, Xu, Zhang, Chen, Han, Chen, Huang, Fei, Lee, Hsu (2026)，arXiv 预印本，NUS &#x2F; 华科 &#x2F; 港理工 一句话把”读懂情绪”重新定义成”推断心理状态”：先用心理学的心智理论搭一个三层难度的评测集，再用同一套三层结构去写提示、造数据、设奖励，最后用 GRPO 把 7B 模型练到在多数任务上超过闭源模型。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Unveiling the Cognitive Compass（HitEmotion + TMPO）— 笔记">
+<meta property="og:url" content="https://captainjack-ai.github.io/2026/11/04/obs-Papernotes-Cognitive-Compass-HitEmotion-%E7%AC%94%E8%AE%B0/index.html">
+<meta property="og:site_name" content="悲伤虾滑蛋">
+<meta property="og:description" content="Luo, Li, Xu, Zhang, Chen, Han, Chen, Huang, Fei, Lee, Hsu (2026)，arXiv 预印本，NUS &#x2F; 华科 &#x2F; 港理工 一句话把”读懂情绪”重新定义成”推断心理状态”：先用心理学的心智理论搭一个三层难度的评测集，再用同一套三层结构去写提示、造数据、设奖励，最后用 GRPO 把 7B 模型练到在多数任务上超过闭源模型。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://captainjack-ai.github.io/img/covers/cover-paper.jpg">
+<meta property="article:published_time" content="2026-11-04T15:53:25.000Z">
+<meta property="article:modified_time" content="2026-11-04T15:53:25.000Z">
+<meta property="article:author" content="Zhou Chenyu">
+<meta property="article:tag" content="论文精读">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://captainjack-ai.github.io/img/covers/cover-paper.jpg"><link rel="shortcut icon" href="/img/theme/favicon.ico"><link rel="canonical" href="https://captainjack-ai.github.io/2026/11/04/obs-Papernotes-Cognitive-Compass-HitEmotion-%E7%AC%94%E8%AE%B0/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/node-snackbar/dist/snackbar.min.css" media="print" onload="this.media='all'"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: {"defaultEncoding":2,"translateDelay":0,"msgToTraditionalChinese":"繁","msgToSimplifiedChinese":"簡"},
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":400,"highlightFullpage":true,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: {"limitCount":250,"languages":{"author":"作者: Zhou Chenyu","link":"链接: ","source":"来源: 悲伤虾滑蛋","info":"著作权归作者所有。商业转载请联系作者获得授权，非商业转载请注明出处。"}},
+  lightbox: 'medium_zoom',
+  Snackbar: {"chs_to_cht":"已切换为繁体中文","cht_to_chs":"已切换为简体中文","day_to_night":"已切换为深色模式","night_to_day":"已切换为浅色模式","bgLight":"#49b1f5","bgDark":"#1f1f1f","position":"bottom-left"},
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyload: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'Unveiling the Cognitive Compass（HitEmotion + TMPO）— 笔记',
+  isPost: true,
+  isHome: false,
+  isHighlightShrink: undefined,
+  isToc: true,
+  isShuoshuo: false
+}</script><meta name="generator" content="Hexo 7.3.0"></head><body><div id="web_bg" style="background-image: url(/img/banner/background.jpeg);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/theme/avatar.jpg" onerror="onerror=null;src='/img/theme/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">29</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">40</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">5</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-heartbeat"></i><span> 清单</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/music/"><i class="fa-fw fas fa-music"></i><span> 音乐</span></a></li><li><a class="site-page child" href="/Gallery/"><i class="fa-fw fas fa-images"></i><span> 照片</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background-image: url(/img/covers/cover-paper.jpg);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">悲伤虾滑蛋</span></a><a class="nav-page-title" href="/"><span class="site-name">Unveiling the Cognitive Compass（HitEmotion + TMPO）— 笔记</span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-heartbeat"></i><span> 清单</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/music/"><i class="fa-fw fas fa-music"></i><span> 音乐</span></a></li><li><a class="site-page child" href="/Gallery/"><i class="fa-fw fas fa-images"></i><span> 照片</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">Unveiling the Cognitive Compass（HitEmotion + TMPO）— 笔记</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-11-04T15:53:25.000Z" title="发表于 2026-11-04 23:53:25">2026-11-04</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-11-04T15:53:25.000Z" title="更新于 2026-11-04 23:53:25">2026-11-04</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BB/">论文精读</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">1.8k</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>6分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><p>Luo, Li, Xu, Zhang, Chen, Han, Chen, Huang, Fei, Lee, Hsu (2026)，arXiv 预印本，NUS &#x2F; 华科 &#x2F; 港理工</p>
+<h2 id="一句话"><a href="#一句话" class="headerlink" title="一句话"></a>一句话</h2><p>把”读懂情绪”重新定义成”推断心理状态”：先用心理学的心智理论搭一个三层难度的评测集，再用同一套三层结构去写提示、造数据、设奖励，最后用 GRPO 把 7B 模型练到在多数任务上超过闭源模型。</p>
+<p>术语：<strong>ToM（Theory of Mind，心智理论）</strong>指推断他人信念、意图、情绪的能力，通俗说就是”把自己放进别人鞋子里”。</p>
+<h2 id="论点"><a href="#论点" class="headerlink" title="论点"></a>论点</h2><ul>
+<li>现有工作把情绪当表层分类，忽略了情绪依赖情境，也依赖其他心理状态（信念、意图）。</li>
+<li>现有基准（EmoBench、EmotionHallucer 等）能证明模型不行，但说不清在哪一层崩——任务碎片化，没有统一的认知框架。</li>
+<li>通用 CoT 的推理链”看起来连贯但不忠实”：靠模板匹配、对措辞敏感、不会按反事实更新、不追踪中间心理状态。</li>
+</ul>
+<h2 id="基准-HitEmotion"><a href="#基准-HitEmotion" class="headerlink" title="基准 HitEmotion"></a>基准 HitEmotion</h2><p>24 个任务，来自 22 个公开多模态情感数据集，共 20,114 条样本，统一成封闭标签问答，只用原始测试集划分，其中三分之一做双人交叉复核。</p>
+<p>三层：</p>
+<ul>
+<li><strong>L1 情绪感知与识别（EPR）</strong>：10 个任务——面部表情、图像情感、表情包、MER2023、CH-SIMSv2、MOSI、MOSEI、RAVDESS 语音与歌曲、股票评论。</li>
+<li><strong>L2 情绪理解与分析（EUA）</strong>：8 个任务——说服技巧识别、基于情绪的意图、幽默理解、隐式属性抽取、方面级情感、五元组抽取、立场检测、多人对话情绪。</li>
+<li><strong>L3 情绪认知与推理（ECR）</strong>：6 个任务——情绪诱发推理、情绪解释、笑声推理、情绪—原因对抽取、讽刺检测、情感翻转分析。</li>
+</ul>
+<h2 id="方法-TMPO"><a href="#方法-TMPO" class="headerlink" title="方法 TMPO"></a>方法 TMPO</h2><ol>
+<li>三层 ToM 提示：一阶归因（他此刻感到什么）→ 关系与语境建模（对谁、为何）→ 因果与二阶推理（为什么、别人怎么理解）。</li>
+<li>第一阶段 SFT：输出 <code>&lt;think&gt;…&lt;/think&gt;&lt;answer&gt;…&lt;/answer&gt;</code>，负对数似然。</li>
+<li>第二阶段 GRPO，四项加权奖励：结构 0.4（必需步骤标题与 XML 标签是否按序出现）、内容 1.0（最终答案对否）、过程 0.1（ToM 关键词命中数）、一致性 1.0（LLM 判官查内部矛盾与和输入矛盾，一致给 1.0，否则 0.1）。</li>
+<li>数据：GPT-5 每题生成 3 条候选链（附带 Qwen2-Audio 的音频线索报告）→ 按标签筛掉错的 → Gemini-2.5-pro 修 → GPT-4o 统一格式 → 两名博士生人工核。约 1 万条 SFT、1 万条 GRPO 提示。</li>
+<li>底座 Qwen2.5-Omni-7B，8×A800，SFT 两轮 lr 1e-5，GRPO lr 1e-6，每样本 8 个 rollout，KL 系数 0.001。</li>
+</ol>
+<h2 id="结果"><a href="#结果" class="headerlink" title="结果"></a>结果</h2><ul>
+<li>17 个模型（13 开源 + 4 闭源）中，性能随层级下降；L3 没有任何一个任务的平均分超过 60。</li>
+<li>ToM 提示对强闭源模型有效：GPT-4.1 在 SFA 上 36.73→47.75，Gemini-2.5-Pro 在 MECPE 上 33.33→37.70。对弱开源模型会反伤：VideoLLaMA3-7B 的 FESD 61.78→54.18。</li>
+<li>TMPO 在 24 个任务里 16 个第一。例：L3 的 SFA 40.50→54.16，MECPE 26.33→39.34；L1 的 FESD 69.39→77.12。Gemini-2.5-Pro 在 FESD 上是 78.39，TMPO 仍略低——作者自己解释为 L1 这类纯感知任务受底座编码器限制。</li>
+<li>奖励消融（L1&#x2F;L2&#x2F;L3 平均）：只有结构 56.61&#x2F;54.52&#x2F;52.34；加内容 62.63&#x2F;61.07&#x2F;59.31；再加一致性 65.12&#x2F;64.03&#x2F;62.82；去掉结构 56.20&#x2F;55.10&#x2F;55.05；四项齐全 65.82&#x2F;64.70&#x2F;63.58。过程奖励权重 0.1 最好（64.70），0.5 反而 62.31。</li>
+<li>提示消融：ToM-Init 优于通用 CoT，ToM-Full 优于 ToM-Init。</li>
+<li>判分可靠性：GPT-4.1 与人类在自由生成任务上一致率 98.5%、Kappa 0.98；格式归一化任务 96.5%、0.96。</li>
+</ul>
+<h2 id="我信的部分"><a href="#我信的部分" class="headerlink" title="我信的部分"></a>我信的部分</h2><ul>
+<li><strong>强调”忠实性”而不是只看准确率，方向对。</strong> 奖励里单列一致性项并给它和内容同等的权重（1.0），是少见做法；消融也显示它带来实打实的提升（62.63→65.12）。</li>
+<li><strong>奖励消融做得细。</strong> 结构项一去掉就 format collapse（格式崩掉、答案抽不出来），说明它不是装饰。过程奖励权重过高反而变差，这个负结果和”关键词堆砌”的直觉吻合，作者也明说了这个风险。</li>
+<li><strong>判分可靠性用 Kappa 报了。</strong> 比只报”一致”要硬。</li>
+</ul>
+<h2 id="我存疑的部分"><a href="#我存疑的部分" class="headerlink" title="我存疑的部分"></a>我存疑的部分</h2><ol>
+<li><strong>层级和任务类型、度量方式绑在一起。</strong> L1 几乎都是分类加 ACC&#x2F;WAF；L3 六个任务里三个用 LLM 判官打分，两个用 F1&#x2F;EMF。那么”越往上越差”里有多少是认知深度，有多少是”生成任务本来就难打分”？要证明是前者，得在同一度量下比较不同层级，或者在同一个任务内部做认知分层。论文没做这个拆分，”能力断点”这个说法就有一部分是度量 artifact。</li>
+<li><strong>ToM 阶梯本身没有被验证。</strong> 一阶→二阶是发展心理学的经典序列，但把 24 个现成任务塞进三层，依据是任务表面特征（要不要解释原因、要不要跨说话人），不是实证检验。文中措辞是”我们组织成三层”，读者却容易读成”这三层对应认知发展的三个台阶”。</li>
+<li><strong>训练链是强模型蒸馏。</strong> GPT-5 出候选、Gemini 修、GPT-4o 排版、两名博士生核。问题是：核了多少条？一万条全核，两个人不现实；抽核的话，漏掉的错误就会变成监督信号，而 SFT 阶段正是学这些链。文中只写了流程，没写核查比例和一致性。</li>
+<li><strong>“过程奖励”本质是数关键词。</strong> 作者知道（所以权重只给 0.1，附录也承认权重过高会让模型”优先关键词频率而非逻辑正确”），但摘要仍写成”用中间心理状态做过程级监督”。措辞比机制强。</li>
+<li><strong>单次运行，没有方差；单一底座。</strong> 24 个任务里有的测试集很小（EER 只有 64 条），这些格子上的名次不稳。</li>
+<li><strong>“首次把心理理论与推理过程和理由生成连起来”是作者主张。</strong> 相关基准里 EmoBench-M 已经做了分层，这里的差异是”有没有心理理论标签和理由”。这个界定严不严，得读者自己判断。</li>
+</ol>
+<h2 id="一句话结论"><a href="#一句话结论" class="headerlink" title="一句话结论"></a>一句话结论</h2><p>基准是有用的东西——它把”情绪推理”拆成能分别计分的 24 格，暴露了模型在因果与二阶推理上的塌陷，这部分我信。方法部分更像”结构化提示 + 强模型蒸馏 + 多维奖励”的组合拳；作者把增益主要归给 ToM，但实验没把 ToM 的成分从”更细的结构约束”和”更好的训练数据”里分离出来。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://captainjack-ai.github.io">Zhou Chenyu</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://captainjack-ai.github.io/2026/11/04/obs-Papernotes-Cognitive-Compass-HitEmotion-%E7%AC%94%E8%AE%B0/">https://captainjack-ai.github.io/2026/11/04/obs-Papernotes-Cognitive-Compass-HitEmotion-%E7%AC%94%E8%AE%B0/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://captainjack-ai.github.io" target="_blank">悲伤虾滑蛋</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BB/">论文精读</a></div><div class="post-share"><div class="social-share" data-image="/img/covers/cover-paper.jpg" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2026/11/04/obs-Papernotes-%E6%80%BB%E8%A7%88-%E5%85%AD%E7%AF%87%E8%AE%BA%E6%96%87-%E7%AC%94%E8%AE%B0/" title="总览：这六篇论文放在一起看"><img class="cover" src="/img/covers/photo-06.jpg" onerror="onerror=null;src='/img/theme/404.jpg'" alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">总览：这六篇论文放在一起看</div></div><div class="info-2"><div class="info-item-1">先说结论式的判断不是”各有各的话题”，也不是一个统一的故事。真实情况是 5 + 1：五篇在同一个真问题上互相咬合，第六篇跟它们没有实质联系。所以下面按 5 + 1 处理，不硬凑关系。    论文 关心什么 手段 与其他论文的关系    Karan 等 2026，Finetuning with Sampling SFT 为什么差、能不能修 改数据分布（MCMC 采样） 与 Chu 正面对撞，是 Chu 结论的替代解释   Chu 等 2025，SFT Memorizes RL Generalizes SFT 与 RL 谁泛化 等算力对照 + PPO 被 Karan 引用并反驳其归因   Garosi 等 2026，CIRCLE 图像分类该用 CLIP 还是 LMM 不改参数，只改上下文 与 Karan 共享”不改目标、改输入”的思路   Wang 等 2026，EmotionThinker 情绪推理要不要过程奖励 学一个奖励模型 + 可信权重 与 Luo 同底座、同骨架、同问题   Luo 等 2026，HitEmotion + TMPO 情绪推理缺的是不是心智理论 分层基准 +...</div></div></div></a><a class="pagination-related" href="/2026/11/04/obs-Papernotes-EmotionThinker-%E7%AC%94%E8%AE%B0/" title="EmotionThinker — 笔记"><img class="cover" src="/img/covers/cover-paper.jpg" onerror="onerror=null;src='/img/theme/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">EmotionThinker — 笔记</div></div><div class="info-2"><div class="info-item-1">Wang, Liu, Zhang, Chen, Li, Meng (2026)，arXiv 预印本，港中文 &#x2F; 微软 一句话把语音情绪识别从”分类”改成”讲道理”：先用自动标注造一套带韵律线索的思维链数据，用 SFT 把模型的韵律感知能力补上，最后用改过奖励的 GRPO 让它在答对的同时把理由说圆。 它认为问题在哪 现有 SpeechLLM（能直接吃语音的大模型）把情绪当分类：给个标签，不给理由。 之前的”可解释”工作走 SFT 路线，生成声学描述，但只停在描述层面（”音高较低、语速正常”），没把线索和情绪判断连起来。 三个具体障碍：缺细粒度标注、底座韵律感知差、只用结果奖励的 RL 管不住推理质量。  术语：GRPO（Group Relative Policy Optimization）是 PPO 的省事版——同一问题采样一组答案，用组内相对好坏算优势，不需要额外的 critic 网络。 三步1. EmotionCoT-35K。 3.5 万条语音—推理对，约 200 小时，9 类情绪，来自...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/2026/11/26/obs-Papernotes-BabyVision-%E7%AC%94%E8%AE%B0/" title="BabyVision: Visual Reasoning Beyond Language"><img class="cover" src="/img/covers/photo-06.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-26</div><div class="info-item-2">BabyVision: Visual Reasoning Beyond Language</div></div><div class="info-2"><div class="info-item-1"> 阅读约定：本文所有关于该论文的事实性陈述均出自 Chen 等（2026）；直接引文保留英文原文，块引用之后标注出处。凡属我的推断、质疑或延伸，均以”我认为””我的读法是”明确标识，不与原文主张混同。  一、问题意识：一次被量化了的能力倒挂这篇论文真正的贡献不在于刷新任何一个排行榜，而在于把一个长期停留在直觉层面的观察，变成了可复现、可证伪的测量对象：当代多模态大模型在高知识密度任务上已经逼近人类专家，却在三岁儿童毫不费力就能完成的知觉任务上系统性失败。作者在摘要开篇就把这一点写成了一句几乎带有挑衅意味的判断：  While humans develop core visual skills long before acquiring language, contemporary Multimodal LLMs (MLLMs) still rely heavily on linguistic priors to compensate for their fragile visual understanding.  （Chen 等,...</div></div></div></a><a class="pagination-related" href="/2026/11/26/obs-Papernotes-BabyVision_Visual_Reasoning_Beyond_Language_%E6%B7%B1%E5%BA%A6%E5%AD%A6%E6%9C%AF%E5%88%86%E6%9E%90/" title="超越语言瓶颈的早期视觉推理：对《BabyVision: Visual Reasoning Beyond Language》的学术精读与深度评析"><img class="cover" src="/img/covers/photo-06.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-26</div><div class="info-item-2">超越语言瓶颈的早期视觉推理：对《BabyVision: Visual Reasoning Beyond Language》的学术精读与深度评析</div></div><div class="info-2"><div class="info-item-1">文献溯源与研究定位 本文针对论文《BabyVision: Visual Reasoning Beyond Language》（arXiv:2601.06521v2，2026年7月修订版；项目基准与官方博客于2026年1月发布，排行榜持续更新至2026年8月）展开系统性学术梳理与深层理论剖析。该研究由 UniPat AI 联合北京大学、清华大学、阿里巴巴集团、月之暗面（MoonShot AI）、阶跃星辰（StepFun）、xbench、威斯康星大学麦迪逊分校、普林斯顿大学、南洋理工大学及 0G Labs 的研究团队共同完成，Liang Chen、Weichu Xie、Yiyan Liang、Hongfeng He 与 Hans Zhao 为共同核心第一作者，Liang Chen 与 Kuan Li 担任通讯作者。作为面向多模态大语言模型（Multimodal Large Language Models,...</div></div></div></a><a class="pagination-related" href="/2026/11/04/obs-Papernotes-Finetuning-with-Sampling-%E7%AC%94%E8%AE%B0/" title="Finetuning with Sampling: SFT Learns Better Than You Think — 笔记"><img class="cover" src="/img/covers/photo-05.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-04</div><div class="info-item-2">Finetuning with Sampling: SFT Learns Better Than You Think — 笔记</div></div><div class="info-2"><div class="info-item-1">Karan, Chen, Du (2026)，arXiv 预印本，哈佛 一句话如果先按底座模型的口味把专家数据”改写”一遍，再用最普通的 SFT 去学，效果能追平甚至超过 RL；作者把这件改写做成了一个有理论形式的方法。 它要解决什么先把术语摆清楚：  SFT（supervised finetuning，监督微调）：拿一批”问题—标准答案”对，逐 token 做交叉熵，让模型模仿标准答案。 RL（reinforcement learning，强化学习）：让模型自己采样，答对给奖励，按奖励调策略。 on-policy &#x2F; off-policy：数据是不是模型自己产出的。自己产的叫 on-policy，别人（更强模型或人类）产的叫 off-policy。 灾难性遗忘：学新任务时把旧本事弄丢。  领域里的默认判断是：RL 泛化好、忘得少，SFT 只会背、还容易忘。作者接受这个经验事实，但换了归因——问题不在损失函数，在数据分布。SFT 的数据来自别人，跟模型自己的分布差得远，模型被迫做大幅度更新。 RL...</div></div></div></a><a class="pagination-related" href="/2026/11/04/obs-Papernotes-EmotionThinker-%E7%AC%94%E8%AE%B0/" title="EmotionThinker — 笔记"><img class="cover" src="/img/covers/cover-paper.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-04</div><div class="info-item-2">EmotionThinker — 笔记</div></div><div class="info-2"><div class="info-item-1">Wang, Liu, Zhang, Chen, Li, Meng (2026)，arXiv 预印本，港中文 &#x2F; 微软 一句话把语音情绪识别从”分类”改成”讲道理”：先用自动标注造一套带韵律线索的思维链数据，用 SFT 把模型的韵律感知能力补上，最后用改过奖励的 GRPO 让它在答对的同时把理由说圆。 它认为问题在哪 现有 SpeechLLM（能直接吃语音的大模型）把情绪当分类：给个标签，不给理由。 之前的”可解释”工作走 SFT 路线，生成声学描述，但只停在描述层面（”音高较低、语速正常”），没把线索和情绪判断连起来。 三个具体障碍：缺细粒度标注、底座韵律感知差、只用结果奖励的 RL 管不住推理质量。  术语：GRPO（Group Relative Policy Optimization）是 PPO 的省事版——同一问题采样一组答案，用组内相对好坏算优势，不需要额外的 critic 网络。 三步1. EmotionCoT-35K。 3.5 万条语音—推理对，约 200 小时，9 类情绪，来自...</div></div></div></a><a class="pagination-related" href="/2026/11/04/obs-Papernotes-LMMs-as-In-Context-Classifiers-%E7%AC%94%E8%AE%B0/" title="Large Multimodal Models as General In-Context Classifiers（CIRCLE）— 笔记"><img class="cover" src="/img/covers/photo-05.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-04</div><div class="info-item-2">Large Multimodal Models as General In-Context Classifiers（CIRCLE）— 笔记</div></div><div class="info-2"><div class="info-item-1">Garosi, Farina, Conti, Mancini, Ricci (2026)，arXiv 预印本，特伦托大学 &#x2F; FBK 一句话“CLIP 比生成式多模态模型更会分类”这个结论，是在没给例子的条件下得出的。给几个例子，7B 的生成式模型能追平甚至超过 CLIP；而在没有类别列表的开放世界里，问题变成”这些例子本身该标什么”，CIRCLE 的办法是让例子互相给对方改标签。 概念 对比式 VLM（视觉语言模型）：CLIP 这一类。图和一段文本各自编码成向量，比相似度取最大。它只能在给定类别列表里挑，所以天生属于”封闭世界”。 LMM（大multimodal模型）：Qwen2-VL、LLaVA-OneVision、Phi 系列这类，能自由生成文本，天然适合”开放世界”。 ICL（in-context learning，上下文学习）：不改参数，把几个”图 + 标签”塞进上下文，让模型照样子做。 Tip-Adapter：CLIP 的免训练少样本做法，把支持集图片特征存成 cache，用相似度修正 logits。这是 ICL 在 CLIP...</div></div></div></a><a class="pagination-related" href="/2026/11/04/obs-Papernotes-SFT-Memorizes,-RL-Generalizes/" title="SFT Memorizes, RL Generalizes: A Comparative Study of Foundation Model Post-training"><img class="cover" src="/img/covers/photo-06.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-04</div><div class="info-item-2">SFT Memorizes, RL Generalizes: A Comparative Study of Foundation Model Post-training</div></div><div class="info-2"><div class="info-item-1">一句话概括 同一个底座模型、同一份训练算力下比较两种后训练方式：**SFT 学会的是”把标准答案背下来”，RL 学会的是”把规则用起来”**。所以规则一改、画面一换，SFT 立刻崩，RL 反而还能涨；但 RL 要跑得起来，又必须先由 SFT 把输出格式扶正。   为什么要认真读这篇 现在大家做后训练，几乎都会看到”微调后指标上升”。但指标上升 ≠ 模型学会了。这篇论文做的事很简单也很硬：把”泛化”变成两个可以单独拧动的旋钮，然后用同一套算力预算去比。结论可以直接指导工程选择。    0. 先看结论：四条   # 结论 关键证据 在哪看    1 换规则，RL 涨、SFT 跌 RL 在 4 个任务上全为正增益；SFT 在 4 个任务上全为负 §3   2 换画面，RL 也能涨 GP-VL +17.6%、V-IRL-VL +61.1%；SFT 分别为 −9.9%、−5.6% §4   3 RL 顺带把”看”的能力修好了 认牌准确率与任务成功率同向上升；SFT 两者一起下降 §5   4 但 SFT 不能删 没有 SFT 初始化，RL...</div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/theme/avatar.jpg" onerror="this.onerror=null;this.src='/img/theme/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Zhou Chenyu</div><div class="author-info-description">AI、具身智能、论文精读与计算机科学个人知识库</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">29</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">40</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">5</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/xxxxxx"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/CaptainJack-ai" target="_blank" title="Github"><i class="fab fa-github" style="color: #24292e;"></i></a><a class="social-icon" href="mailto:shuzhouchenyu@icloud.com" target="_blank" title="Email"><i class="fas fa-envelope" style="color: #4a7dbe;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content"><p>欢迎来到我的个人网站！</p>
+<p>🙋‍♂️是谁？<br>—— 一个代码工匠,热衷解决“BUG星人”的入侵;</p>
+<p>🎵 会做啥？<br>—— 不止会码代码，还会弹吉他和玩架子鼓！</p>
+<p>🏓 兴趣？<br>—— 乒乓球、音乐、写博客，偶尔研究新技术，整点小创新！</p>
+<p>欢迎探索我的网站，有疑问或建议，直接留言吧！😄<br>Enjoy your stay 🎉</p>
+</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E5%8F%A5%E8%AF%9D"><span class="toc-number">1.</span> <span class="toc-text">一句话</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%BA%E7%82%B9"><span class="toc-number">2.</span> <span class="toc-text">论点</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E5%87%86-HitEmotion"><span class="toc-number">3.</span> <span class="toc-text">基准 HitEmotion</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%96%B9%E6%B3%95-TMPO"><span class="toc-number">4.</span> <span class="toc-text">方法 TMPO</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%93%E6%9E%9C"><span class="toc-number">5.</span> <span class="toc-text">结果</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%88%91%E4%BF%A1%E7%9A%84%E9%83%A8%E5%88%86"><span class="toc-number">6.</span> <span class="toc-text">我信的部分</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%88%91%E5%AD%98%E7%96%91%E7%9A%84%E9%83%A8%E5%88%86"><span class="toc-number">7.</span> <span class="toc-text">我存疑的部分</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E5%8F%A5%E8%AF%9D%E7%BB%93%E8%AE%BA"><span class="toc-number">8.</span> <span class="toc-text">一句话结论</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-05_%E6%A0%B8%E5%BF%83%E6%8C%91%E6%88%98%E4%B8%8E%E7%A0%94%E7%A9%B6%E7%94%9F%E5%85%A5%E9%97%A8%E6%8C%87%E5%8D%97/" title="05. 核心挑战、科研切入点与研究生入门指南"><img src="/img/covers/photo-01.jpg" onerror="this.onerror=null;this.src='/img/theme/404.jpg'" alt="05. 核心挑战、科研切入点与研究生入门指南"/></a><div class="content"><a class="title" href="/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-05_%E6%A0%B8%E5%BF%83%E6%8C%91%E6%88%98%E4%B8%8E%E7%A0%94%E7%A9%B6%E7%94%9F%E5%85%A5%E9%97%A8%E6%8C%87%E5%8D%97/" title="05. 核心挑战、科研切入点与研究生入门指南">05. 核心挑战、科研切入点与研究生入门指南</a><time datetime="2026-12-04T10:57:24.000Z" title="发表于 2026-12-04 18:57:24">2026-12-04</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-03_%E5%89%8D%E6%B2%BF%E6%9E%B6%E6%9E%84%E4%B8%8E%E6%9C%80%E6%96%B0%E7%AA%81%E7%A0%B4_2025_2026/" title="03. 前沿架构与最新突破 (2024.10–2026)"><img src="/img/covers/cover-vla.jpg" onerror="this.onerror=null;this.src='/img/theme/404.jpg'" alt="03. 前沿架构与最新突破 (2024.10–2026)"/></a><div class="content"><a class="title" href="/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-03_%E5%89%8D%E6%B2%BF%E6%9E%B6%E6%9E%84%E4%B8%8E%E6%9C%80%E6%96%B0%E7%AA%81%E7%A0%B4_2025_2026/" title="03. 前沿架构与最新突破 (2024.10–2026)">03. 前沿架构与最新突破 (2024.10–2026)</a><time datetime="2026-12-04T10:57:22.000Z" title="发表于 2026-12-04 18:57:22">2026-12-04</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-04_%E6%95%B0%E6%8D%AE_%E8%AE%AD%E7%BB%83%E4%B8%8E%E8%AF%84%E4%BC%B0%E4%BD%93%E7%B3%BB/" title="04. 数据、训练范式与评估体系"><img src="/img/covers/photo-02.jpg" onerror="this.onerror=null;this.src='/img/theme/404.jpg'" alt="04. 数据、训练范式与评估体系"/></a><div class="content"><a class="title" href="/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-04_%E6%95%B0%E6%8D%AE_%E8%AE%AD%E7%BB%83%E4%B8%8E%E8%AF%84%E4%BC%B0%E4%BD%93%E7%B3%BB/" title="04. 数据、训练范式与评估体系">04. 数据、训练范式与评估体系</a><time datetime="2026-12-04T10:57:22.000Z" title="发表于 2026-12-04 18:57:22">2026-12-04</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-00_VLA_MOC_%E6%80%BB%E8%A7%88/" title="VLA 技术发展报告总览 (MOC)"><img src="/img/covers/photo-02.jpg" onerror="this.onerror=null;this.src='/img/theme/404.jpg'" alt="VLA 技术发展报告总览 (MOC)"/></a><div class="content"><a class="title" href="/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-00_VLA_MOC_%E6%80%BB%E8%A7%88/" title="VLA 技术发展报告总览 (MOC)">VLA 技术发展报告总览 (MOC)</a><time datetime="2026-12-04T10:55:28.000Z" title="发表于 2026-12-04 18:55:28">2026-12-04</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-01_%E5%9F%BA%E7%A1%80%E6%A6%82%E5%BF%B5%E4%B8%8E%E8%8C%83%E5%BC%8F%E6%BC%94%E8%BF%9B/" title="01. 基础概念与范式演进"><img src="/img/covers/photo-02.jpg" onerror="this.onerror=null;this.src='/img/theme/404.jpg'" alt="01. 基础概念与范式演进"/></a><div class="content"><a class="title" href="/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-01_%E5%9F%BA%E7%A1%80%E6%A6%82%E5%BF%B5%E4%B8%8E%E8%8C%83%E5%BC%8F%E6%BC%94%E8%BF%9B/" title="01. 基础概念与范式演进">01. 基础概念与范式演进</a><time datetime="2026-12-04T10:55:28.000Z" title="发表于 2026-12-04 18:55:28">2026-12-04</time></div></div></div></div></div></div></main><footer id="footer" style="background-image: url(/img/covers/cover-paper.jpg);"><div id="footer-wrap"><div class="copyright">&copy;2024 - 2026 By Zhou Chenyu</div><div class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="translateLink" type="button" title="简繁转换">繁</button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><script src="/js/tw_cn.js"></script><script src="https://cdn.jsdelivr.net/npm/medium-zoom/dist/medium-zoom.min.js"></script><script src="https://cdn.jsdelivr.net/npm/instant.page/instantpage.min.js" type="module"></script><script src="https://cdn.jsdelivr.net/npm/node-snackbar/dist/snackbar.min.js"></script><script>(() => {
+  const panguFn = () => {
+    if (typeof pangu === 'object') pangu.autoSpacingPage()
+    else {
+      btf.getScript('https://cdn.jsdelivr.net/npm/pangu/dist/browser/pangu.min.js')
+        .then(() => {
+          pangu.autoSpacingPage()
+        })
+    }
+  }
+
+  const panguInit = () => {
+    if (false){
+      GLOBAL_CONFIG_SITE.isPost && panguFn()
+    } else {
+      panguFn()
+    }
+  }
+
+  btf.addGlobalFn('pjaxComplete', panguInit, 'pangu')
+  document.addEventListener('DOMContentLoaded', panguInit)
+})()</script><div class="js-pjax"><script>(() => {
+  const runMermaid = ele => {
+    window.loadMermaid = true
+    const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default'
+
+    ele.forEach((item, index) => {
+      const mermaidSrc = item.firstElementChild
+      const mermaidThemeConfig = `%%{init:{ 'theme':'${theme}'}}%%\n`
+      const mermaidID = `mermaid-${index}`
+      const mermaidDefinition = mermaidThemeConfig + mermaidSrc.textContent
+
+      const renderFn = mermaid.render(mermaidID, mermaidDefinition)
+      const renderMermaid = svg => {
+        mermaidSrc.insertAdjacentHTML('afterend', svg)
+      }
+
+      // mermaid v9 and v10 compatibility
+      typeof renderFn === 'string' ? renderMermaid(renderFn) : renderFn.then(({ svg }) => renderMermaid(svg))
+    })
+  }
+
+  const codeToMermaid = () => {
+    const codeMermaidEle = document.querySelectorAll('pre > code.mermaid')
+    if (codeMermaidEle.length === 0) return
+
+    codeMermaidEle.forEach(ele => {
+      const preEle = document.createElement('pre')
+      preEle.className = 'mermaid-src'
+      preEle.hidden = true
+      preEle.textContent = ele.textContent
+      const newEle = document.createElement('div')
+      newEle.className = 'mermaid-wrap'
+      newEle.appendChild(preEle)
+      ele.parentNode.replaceWith(newEle)
+    })
+  }
+
+  const loadMermaid = () => {
+    if (false) codeToMermaid()
+    const $mermaid = document.querySelectorAll('#article-container .mermaid-wrap')
+    if ($mermaid.length === 0) return
+
+    const runMermaidFn = () => runMermaid($mermaid)
+    btf.addGlobalFn('themeChange', runMermaidFn, 'mermaid')
+    window.loadMermaid ? runMermaidFn() : btf.getScript('https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js').then(runMermaidFn)
+  }
+
+  btf.addGlobalFn('encrypt', loadMermaid, 'mermaid')
+  window.pjax ? loadMermaid() : document.addEventListener('DOMContentLoaded', loadMermaid)
+})()</script></div><script id="canvas_nest" defer="defer" color="0,0,255" opacity="0.7" zIndex="-1" count="99" mobile="false" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/canvas-nest.min.js"></script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>

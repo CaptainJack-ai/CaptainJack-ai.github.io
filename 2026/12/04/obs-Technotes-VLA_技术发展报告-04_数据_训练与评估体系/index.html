@@ -1,0 +1,384 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>04. 数据、训练范式与评估体系 | 悲伤虾滑蛋</title><meta name="author" content="Zhou Chenyu"><meta name="copyright" content="Zhou Chenyu"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="上一篇：03_前沿架构与最新突破_2025_2026 | 返回总览：00_VLA_MOC_总览 | 下一篇：05_核心挑战与研究生入门指南  正如 2026 年发表在 TMLR 的数据中心化综述 Vision-Language-Action in Robotics: A Survey of Datasets, Benchmarks, and Data Engines（arXiv:2604.230">
+<meta property="og:type" content="article">
+<meta property="og:title" content="04. 数据、训练范式与评估体系">
+<meta property="og:url" content="https://captainjack-ai.github.io/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-04_%E6%95%B0%E6%8D%AE_%E8%AE%AD%E7%BB%83%E4%B8%8E%E8%AF%84%E4%BC%B0%E4%BD%93%E7%B3%BB/index.html">
+<meta property="og:site_name" content="悲伤虾滑蛋">
+<meta property="og:description" content="上一篇：03_前沿架构与最新突破_2025_2026 | 返回总览：00_VLA_MOC_总览 | 下一篇：05_核心挑战与研究生入门指南  正如 2026 年发表在 TMLR 的数据中心化综述 Vision-Language-Action in Robotics: A Survey of Datasets, Benchmarks, and Data Engines（arXiv:2604.230">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://captainjack-ai.github.io/img/covers/photo-02.jpg">
+<meta property="article:published_time" content="2026-12-04T10:57:22.000Z">
+<meta property="article:modified_time" content="2026-12-03T10:57:22.000Z">
+<meta property="article:author" content="Zhou Chenyu">
+<meta property="article:tag" content="VLA">
+<meta property="article:tag" content="具身智能">
+<meta property="article:tag" content="Dataset">
+<meta property="article:tag" content="Benchmark">
+<meta property="article:tag" content="Training">
+<meta property="article:tag" content="Sim-to-Real">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://captainjack-ai.github.io/img/covers/photo-02.jpg"><link rel="shortcut icon" href="/img/theme/favicon.ico"><link rel="canonical" href="https://captainjack-ai.github.io/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-04_%E6%95%B0%E6%8D%AE_%E8%AE%AD%E7%BB%83%E4%B8%8E%E8%AF%84%E4%BC%B0%E4%BD%93%E7%B3%BB/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/node-snackbar/dist/snackbar.min.css" media="print" onload="this.media='all'"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: {"defaultEncoding":2,"translateDelay":0,"msgToTraditionalChinese":"繁","msgToSimplifiedChinese":"簡"},
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":400,"highlightFullpage":true,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: {"limitCount":250,"languages":{"author":"作者: Zhou Chenyu","link":"链接: ","source":"来源: 悲伤虾滑蛋","info":"著作权归作者所有。商业转载请联系作者获得授权，非商业转载请注明出处。"}},
+  lightbox: 'medium_zoom',
+  Snackbar: {"chs_to_cht":"已切换为繁体中文","cht_to_chs":"已切换为简体中文","day_to_night":"已切换为深色模式","night_to_day":"已切换为浅色模式","bgLight":"#49b1f5","bgDark":"#1f1f1f","position":"bottom-left"},
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyload: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '04. 数据、训练范式与评估体系',
+  isPost: true,
+  isHome: false,
+  isHighlightShrink: undefined,
+  isToc: true,
+  isShuoshuo: false
+}</script><meta name="generator" content="Hexo 7.3.0"></head><body><div id="web_bg" style="background-image: url(/img/banner/background.jpeg);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/theme/avatar.jpg" onerror="onerror=null;src='/img/theme/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">29</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">40</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">5</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-heartbeat"></i><span> 清单</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/music/"><i class="fa-fw fas fa-music"></i><span> 音乐</span></a></li><li><a class="site-page child" href="/Gallery/"><i class="fa-fw fas fa-images"></i><span> 照片</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background-image: url(/img/covers/photo-02.jpg);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">悲伤虾滑蛋</span></a><a class="nav-page-title" href="/"><span class="site-name">04. 数据、训练范式与评估体系</span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-heartbeat"></i><span> 清单</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/music/"><i class="fa-fw fas fa-music"></i><span> 音乐</span></a></li><li><a class="site-page child" href="/Gallery/"><i class="fa-fw fas fa-images"></i><span> 照片</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">04. 数据、训练范式与评估体系</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-04T10:57:22.000Z" title="发表于 2026-12-04 18:57:22">2026-12-04</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-03T10:57:22.000Z" title="更新于 2026-12-03 18:57:22">2026-12-03</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD%E4%B8%8EVLA/">具身智能与VLA</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">2k</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>6分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><blockquote>
+<p>上一篇：<a href="/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-03_%E5%89%8D%E6%B2%BF%E6%9E%B6%E6%9E%84%E4%B8%8E%E6%9C%80%E6%96%B0%E7%AA%81%E7%A0%B4_2025_2026/">03_前沿架构与最新突破_2025_2026</a> | 返回总览：<a href="/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-00_VLA_MOC_%E6%80%BB%E8%A7%88/">00_VLA_MOC_总览</a> | 下一篇：<a href="/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-05_%E6%A0%B8%E5%BF%83%E6%8C%91%E6%88%98%E4%B8%8E%E7%A0%94%E7%A9%B6%E7%94%9F%E5%85%A5%E9%97%A8%E6%8C%87%E5%8D%97/">05_核心挑战与研究生入门指南</a></p>
+</blockquote>
+<p>正如 2026 年发表在 TMLR 的数据中心化综述 <em>Vision-Language-Action in Robotics: A Survey of Datasets, Benchmarks, and Data Engines</em>（<a target="_blank" rel="noopener" href="https://arxiv.org/abs/2604.23001">arXiv:2604.23001</a>）所指出的：<strong>VLA 的下一阶段突破将越来越少取决于单纯的模型微调，而更多取决于高质量数据引擎（Data Engines）与严谨评估协议的协同设计。</strong></p>
+<hr>
+<h2 id="1-核心开源数据集全景"><a href="#1-核心开源数据集全景" class="headerlink" title="1. 核心开源数据集全景"></a>1. 核心开源数据集全景</h2><p>与 NLP 拥有数万亿互联网文本 Token 不同，机器人数据面临严重的“数据荒”。以下是 VLA 领域最具代表性的数据集：</p>
+<table>
+<thead>
+<tr>
+<th align="left">数据集</th>
+<th align="left">规模与形态</th>
+<th align="left">核心特点与定位</th>
+<th align="left">适用场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>Open X-Embodiment (OXE)</strong></td>
+<td align="left">21 个机构联合，<strong>22 种本体</strong>，60+ 子数据集，<strong>100 万+ 真机轨迹</strong></td>
+<td align="left">具身智能的“ImageNet”，确立跨本体预训练范式（Octo、OpenVLA 均基于此预训练）</td>
+<td align="left">跨本体基础模型预训练</td>
+</tr>
+<tr>
+<td align="left"><strong>BridgeData V2</strong></td>
+<td align="left">~6 万条轨迹，WidowX 单臂，24 个真实厨房&#x2F;桌面环境</td>
+<td align="left">语言指令多样性高、场景丰富，在 OXE 混合配方中常被赋予最高采样权重</td>
+<td align="left">单臂通用抓取与语言条件评测</td>
+</tr>
+<tr>
+<td align="left"><strong>DROID</strong></td>
+<td align="left">~7.6 万条轨迹，Franka 机械臂，覆盖全球 <strong>50+ 真实建筑&#x2F;房间</strong></td>
+<td align="left">极高的背景与光照多样性，带多视角立体相机与标定信息</td>
+<td align="left">开放环境视觉泛化研究</td>
+</tr>
+<tr>
+<td align="left"><strong>LeRobot 社区数据集</strong></td>
+<td align="left">持续增长的开源多机器人遥操作集合（含低成本 SO-100&#x2F;ALOHA 等）</td>
+<td align="left">Hugging Face 标准化 Parquet + 视频格式，生态极佳（SmolVLA 全部基于此训练）</td>
+<td align="left">研究生低成本真机&#x2F;单卡实验</td>
+</tr>
+<tr>
+<td align="left"><strong>AgiBot World（智元全域）</strong></td>
+<td align="left">百万级真机轨迹，聚焦双臂与人形机器人真实工业&#x2F;家居场景</td>
+<td align="left">2025–2026 极具代表性的大规模高质量双臂&#x2F;人形开源数据基础设施</td>
+<td align="left">双臂灵巧操作与人形 VLA 训练</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="2-跨本体数据的“异质性”工程处理细节"><a href="#2-跨本体数据的“异质性”工程处理细节" class="headerlink" title="2. 跨本体数据的“异质性”工程处理细节"></a>2. 跨本体数据的“异质性”工程处理细节</h2><p>如果你直接把 OXE 里 60 多个子数据集合并喂给神经网络，模型大概率根本不收敛。工业界与学术界（OpenVLA、Octo、$\pi_0$、GR00T）总结出了一套关键的数据对齐配方：</p>
+<ol>
+<li><strong>动作空间与坐标系对齐</strong>：<ul>
+<li><strong>单臂末端统一</strong>：尽量统一为机器人基座或相机坐标系下的 7-DoF 增量动作（$\Delta \text{EEF}$），并统一夹爪语义（例如统一规定 <code>0 = 闭合, 1 = 张开</code>，避免不同数据集定义相反导致策略精神分裂）。</li>
+<li><strong>跨自由度对齐</strong>：当同时训练 7-DoF 单臂、14-DoF 双臂和 32-DoF 人形时，常用两种做法：（a）<strong>Zero-Padding</strong> 补齐到最大维度并在损失函数中 Mask 掉无效维度（$\pi_0$）；（b）为不同本体配置<strong>独立的 State&#x2F;Action 投影头</strong>（GR00T N1）。</li>
+</ul>
+</li>
+<li><strong>动作归一化（Normalization）</strong>：<ul>
+<li>切忌直接用 Min-Max 归一化（极易受遥操作异常尖峰噪声影响）。</li>
+<li>当前主流推荐 <strong>Quantile 归一化（$q_{01}$ 到 $q_{99}$ 映射到 $[-1, 1]$）</strong>（OpenVLA、$\pi_{0.5}$）或 <strong>Z-score 标准化</strong>（$\pi_0$）。注意在开源代码库（如 LeRobot）中，数据集 <code>meta/stats.json</code> 的统计字段必须与所选模型严格匹配！</li>
+</ul>
+</li>
+<li><strong>数据混合比例（Mixture Ratios）</strong>：<ul>
+<li>不同子数据集规模相差百倍，若按原始条数均匀采样，大模型会被单一单调场景淹没。通常采用人工调优或温度缩放重加权，给多样性高、质量好的子集（如 BridgeData V2、DROID、RT-1）更高权重。</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2 id="3-机器人数据金字塔与数据引擎"><a href="#3-机器人数据金字塔与数据引擎" class="headerlink" title="3. 机器人数据金字塔与数据引擎"></a>3. 机器人数据金字塔与数据引擎</h2><p>因为纯真机遥操作成本高昂（采集 1 万小时可能需要数百台机器与操作员），当前行业构建了三层<strong>数据金字塔</strong>：</p>
+<div class="mermaid-wrap"><pre class="mermaid-src" hidden>
+  flowchart BT
+    L1[&quot;底座：互联网多模态图文 + 人类第一视角操作视频&lt;br&#x2F;&gt;(规模最大：十亿级；成本最低；提供语义常识与运动先验，但无机器人动作标签)&quot;]
+    L2[&quot;中层：仿真合成与神经生成轨迹&lt;br&#x2F;&gt;(如 Isaac Sim &#x2F; MimicGen &#x2F; DreamGen；规模大、可自动标注，但存在 Sim-to-Real 视觉&#x2F;物理鸿沟)&quot;]
+    L3[&quot;塔尖：高质量真机遥操作数据&lt;br&#x2F;&gt;(规模最小、成本最高，但物理保真度 100%，决定真机灵巧上限)&quot;]
+    L1 --&gt; L2 --&gt; L3
+  </pre></div>
+
+
+<div class="note info flat"><p><strong>无动作标签的人类视频怎么用来训 VLA？</strong></p>
+<p>常见两条技术路径：</p>
+<ol>
+<li><strong>Latent Action Pre-training（潜在动作预训练）</strong>：训练一个逆动力学模型（Inverse Dynamics Model），给定视频的连续两帧 $(o_t, o_{t+k})$，提取离散或连续的“潜在变化编码 $z_t$”作为伪动作标签（GR00T N1.5 等均采用此思路）。</li>
+<li><strong>手部关键点&#x2F;轨迹提取</strong>：提取视频中人手的 3D 关键点轨迹（MANO 手部姿态），映射到机械臂或灵巧手的运动空间进行预训练。</li>
+</ol>
+</div>
+
+<hr>
+<h2 id="4-VLA-的三阶段训练范式"><a href="#4-VLA-的三阶段训练范式" class="headerlink" title="4. VLA 的三阶段训练范式"></a>4. VLA 的三阶段训练范式</h2><p>现代前沿 VLA 的完整训练链路已经高度对齐大语言模型的“预训练 $\to$ SFT $\to$ RLHF”范式：</p>
+<ol>
+<li><strong>阶段一：多模态与跨本体联合预训练（Co-Pretraining）</strong><ul>
+<li>将互联网 VQA&#x2F;定位数据 + 人类视频 + 大规模跨本体机器人数据混合训练。</li>
+<li><strong>关键技巧</strong>：采用 <strong>知识隔离（如 $\pi_{0.5}$ 的 Stop-Gradient + FAST 离散预测）</strong> 或 <strong>VLM&#x2F;Robot Co-training 比例控制</strong>，防止底层动作梯度洗掉 VLM 的语义常识。</li>
+</ul>
+</li>
+<li><strong>阶段二：目标本体与任务后训练（Post-training &#x2F; Fine-tuning）</strong><ul>
+<li>针对特定机器人与高质量任务集进行微调。</li>
+<li>算力有限时优先采用 <strong>LoRA</strong>（OpenVLA）或 <strong>冻结视觉编码器 + 仅微调 Action Expert</strong>；若使用自回归底座，强烈建议参考 <strong>OpenVLA-OFT</strong> 配方引入并行解码与动作分块。</li>
+</ul>
+</li>
+<li><strong>阶段三：强化学习与真机经验进化（RL Post-training）</strong><ul>
+<li>2025–2026 的最新增长极：通过在仿真中跑 PPO&#x2F;GRPO，或在真机上结合人类纠偏与价值模型（如 $\pi_{0.6}$ 的 <strong>RECAP</strong>），突破人类示范速度与成功率天花板，学会“失败后自主恢复（Self-Recovery）”。</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2 id="5-主流评估基准（Benchmarks）与评测陷阱"><a href="#5-主流评估基准（Benchmarks）与评测陷阱" class="headerlink" title="5. 主流评估基准（Benchmarks）与评测陷阱"></a>5. 主流评估基准（Benchmarks）与评测陷阱</h2><h3 id="5-1-常用仿真基准"><a href="#5-1-常用仿真基准" class="headerlink" title="5.1 常用仿真基准"></a>5.1 常用仿真基准</h3><ul>
+<li><strong>LIBERO</strong>：目前 VLA 论文<strong>最常用的标准仿真基准</strong>（覆盖 Spatial、Object、Goal、Long 四大任务套件），代码轻量、复现门槛低（OpenVLA 76.5% $\to$ OpenVLA-OFT 97.1%）。<strong>缺点</strong>：目前很多模型在 LIBERO 上已接近饱和（&gt;95%），区分度逐渐下降。</li>
+<li><strong>CALVIN</strong>：聚焦<strong>长程多步语言条件操作</strong>（连续依次完成 5 个子任务），非常考验模型的长程记忆与子任务切换能力。</li>
+<li><strong>SIMPLER（SimplerEnv）</strong>：专门为解决“仿真分高、真机拉胯”而设计！通过视觉外观匹配与物理系统辨识，让仿真中的策略排名与 WidowX &#x2F; Google Robot 真机实测排名保持高度正相关。</li>
+<li><strong>RoboCasa &#x2F; RLBench</strong>：提供大规模多样化厨房场景（RoboCasa）与上百种复杂 3D 操作任务（RLBench）。</li>
+</ul>
+<h3 id="5-2-2026-前沿评测趋势：Real-to-Sim-与四维泛化诊断"><a href="#5-2-2026-前沿评测趋势：Real-to-Sim-与四维泛化诊断" class="headerlink" title="5.2 2026 前沿评测趋势：Real-to-Sim 与四维泛化诊断"></a>5.2 2026 前沿评测趋势：Real-to-Sim 与四维泛化诊断</h3><ul>
+<li><strong>基于 3DGS 的 Real-to-Sim 评估</strong>：如 <strong>ReVeal</strong>（<a target="_blank" rel="noopener" href="https://arxiv.org/abs/2609.23910">arXiv:2609.23910</a>）等工作利用 3D 高斯泼溅（3DGS）结合单目深度监督重建真实工作台，实现了低成本、可重复且与真机表现高度一致的闭环评测。</li>
+<li><strong>精细化诊断评测</strong>：2026 年的研究（如 <a target="_blank" rel="noopener" href="https://arxiv.org/html/2602.24143v1">arXiv:2602.24143</a>）揭示了 VLA 的典型病症——<strong>“技能鲁棒，但语言&#x2F;空间落地脆弱（Robust Skills, Brittle Grounding）”</strong>：模型抓取动作本身很稳，但在多物体干扰场景下容易抓错指令指定的目标。因此真机评测通常需要严格拆解为四个维度的 A&#x2F;B 对照测试：<strong>视觉泛化</strong>（换背景&#x2F;干扰物）、<strong>空间运动泛化</strong>（未见位置&#x2F;朝向）、<strong>物理泛化</strong>（未见尺寸&#x2F;材质）、<strong>语义泛化</strong>（未见物体概念与抽象指令）。</li>
+</ul>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://captainjack-ai.github.io">Zhou Chenyu</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://captainjack-ai.github.io/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-04_%E6%95%B0%E6%8D%AE_%E8%AE%AD%E7%BB%83%E4%B8%8E%E8%AF%84%E4%BC%B0%E4%BD%93%E7%B3%BB/">https://captainjack-ai.github.io/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-04_%E6%95%B0%E6%8D%AE_%E8%AE%AD%E7%BB%83%E4%B8%8E%E8%AF%84%E4%BC%B0%E4%BD%93%E7%B3%BB/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://captainjack-ai.github.io" target="_blank">悲伤虾滑蛋</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/VLA/">VLA</a><a class="post-meta__tags" href="/tags/%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD/">具身智能</a><a class="post-meta__tags" href="/tags/Dataset/">Dataset</a><a class="post-meta__tags" href="/tags/Benchmark/">Benchmark</a><a class="post-meta__tags" href="/tags/Training/">Training</a><a class="post-meta__tags" href="/tags/Sim-to-Real/">Sim-to-Real</a></div><div class="post-share"><div class="social-share" data-image="/img/covers/photo-02.jpg" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-03_%E5%89%8D%E6%B2%BF%E6%9E%B6%E6%9E%84%E4%B8%8E%E6%9C%80%E6%96%B0%E7%AA%81%E7%A0%B4_2025_2026/" title="03. 前沿架构与最新突破 (2024.10–2026)"><img class="cover" src="/img/covers/cover-vla.jpg" onerror="onerror=null;src='/img/theme/404.jpg'" alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">03. 前沿架构与最新突破 (2024.10–2026)</div></div><div class="info-2"><div class="info-item-1"> 上一篇：02_经典VLA模型深度解析 | 返回总览：00_VLA_MOC_总览 | 下一篇：04_数据_训练与评估体系  2024 年底至 2026 年，VLA 领域发生了决定性的范式跃迁：从单步低频抓取全面迈向 50 Hz+ 高频灵巧控制、双系统（System 2 + System 1）协同、显式推理（Thinking VLA）、真机经验强化学习，以及世界模型与 VLA 的深度融合。  1. $\pi_0$（Physical Intelligence, 2024.10）：Flow Matching 与双专家混合注意力 论文：*$\pi_0$: A Vision-Language-Action Flow Model for General Robot Control*（arXiv:2410.24164） 历史定位：将 Conditional Flow Matching（条件流匹配） 与 VLM + Action Expert 混合架构 引入 VLA 的里程碑之作，首次让通用基础模型在真机上流畅完成叠衣服、收拾餐桌、组装纸盒等高自由度、接触密集型灵巧任务。  1.1...</div></div></div></a><a class="pagination-related" href="/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-00_VLA_MOC_%E6%80%BB%E8%A7%88/" title="VLA 技术发展报告总览 (MOC)"><img class="cover" src="/img/covers/photo-02.jpg" onerror="onerror=null;src='/img/theme/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">VLA 技术发展报告总览 (MOC)</div></div><div class="info-2"><div class="info-item-1">一句话理解 VLA VLA（视觉-语言-动作模型）是将预训练的多模态大模型（VLM）从“看图说话的旁观者”升级为“能在物理世界中执行操作的具身智能体”的核心范式：它以相机视觉观测 + 自然语言指令（+ 机器人自身状态）为输入，直接输出底层的机器人控制动作，实现感知、语义推理与运动控制的端到端（或紧耦合）统一。   本知识库面向具备深度学习、Transformer、LLM&#x2F;VLM 基础但刚接触具身智能（Embodied AI）的 AI 领域研究生，采用由浅入深、拆解经典模型内部细节的方式，系统梳理 2022 年末至 2026 年 VLA 技术的发展脉络。  1. 知识库导航与推荐阅读路径建议按以下顺序逐步深入，各篇文档均已通过 Obsidian 双链互联：  01_基础概念与范式演进 — 零基础入门必读 从你熟悉的 LLM&#x2F;VLM 过渡到机器人控制，讲透动作空间、本体感知、多模态动作分布、复合误差等核心概念，以及 ACT 和 Diffusion Policy 如何为现代 VLA 铺路。   02_经典VLA模型深度解析 —...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-00_VLA_MOC_%E6%80%BB%E8%A7%88/" title="VLA 技术发展报告总览 (MOC)"><img class="cover" src="/img/covers/photo-02.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-04</div><div class="info-item-2">VLA 技术发展报告总览 (MOC)</div></div><div class="info-2"><div class="info-item-1">一句话理解 VLA VLA（视觉-语言-动作模型）是将预训练的多模态大模型（VLM）从“看图说话的旁观者”升级为“能在物理世界中执行操作的具身智能体”的核心范式：它以相机视觉观测 + 自然语言指令（+ 机器人自身状态）为输入，直接输出底层的机器人控制动作，实现感知、语义推理与运动控制的端到端（或紧耦合）统一。   本知识库面向具备深度学习、Transformer、LLM&#x2F;VLM 基础但刚接触具身智能（Embodied AI）的 AI 领域研究生，采用由浅入深、拆解经典模型内部细节的方式，系统梳理 2022 年末至 2026 年 VLA 技术的发展脉络。  1. 知识库导航与推荐阅读路径建议按以下顺序逐步深入，各篇文档均已通过 Obsidian 双链互联：  01_基础概念与范式演进 — 零基础入门必读 从你熟悉的 LLM&#x2F;VLM 过渡到机器人控制，讲透动作空间、本体感知、多模态动作分布、复合误差等核心概念，以及 ACT 和 Diffusion Policy 如何为现代 VLA 铺路。   02_经典VLA模型深度解析 —...</div></div></div></a><a class="pagination-related" href="/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-01_%E5%9F%BA%E7%A1%80%E6%A6%82%E5%BF%B5%E4%B8%8E%E8%8C%83%E5%BC%8F%E6%BC%94%E8%BF%9B/" title="01. 基础概念与范式演进"><img class="cover" src="/img/covers/photo-02.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-04</div><div class="info-item-2">01. 基础概念与范式演进</div></div><div class="info-2"><div class="info-item-1"> 返回总览：00_VLA_MOC_总览 | 下一篇：02_经典VLA模型深度解析  对于熟悉 NLP、CV 或多模态大模型（VLM）的 AI 研究生而言，切入 VLA（Vision-Language-Action）最顺畅的方式是先理解“机器人控制究竟难在哪里”，以及为什么不能简单地给 VLM 接一个回归头就完事。  1. 为什么传统机器人控制需要 VLA？在 VLA 出现之前，机器人操作（Robotic Manipulation）主要经历过两个时代：  经典模块化流水线（Modular Pipeline）： 流程：感知（目标检测/6D位姿估计） $\to$ 任务规划（符号规划/LLM高层拆解） $\to$ 运动规划（RRT/逆运动学 IK） $\to$ 底层 PID 控制。 痛点：误差逐级放大；对柔性物体（叠衣服、捏海绵）、接触密集型任务（插拔接口、切菜）几乎无法精确建模物理状态；每换一个新物体或场景都要重新写规则。   专用端到端模仿学习（Task-Specific Imitation Learning）： 流程：人类通过遥操作（Teleoperation）采集几百条“视觉...</div></div></div></a><a class="pagination-related" href="/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-02_%E7%BB%8F%E5%85%B8VLA%E6%A8%A1%E5%9E%8B%E6%B7%B1%E5%BA%A6%E8%A7%A3%E6%9E%90/" title="02. 经典 VLA 模型深度解析 (2022–2024)"><img class="cover" src="/img/covers/photo-01.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-04</div><div class="info-item-2">02. 经典 VLA 模型深度解析 (2022–2024)</div></div><div class="info-2"><div class="info-item-1"> 上一篇：01_基础概念与范式演进 | 返回总览：00_VLA_MOC_总览 | 下一篇：03_前沿架构与最新突破_2025_2026  本篇深度拆解奠定 VLA 范式的五个里程碑模型：RT-1、RT-2、Octo、OpenVLA 及其高效进化版 OpenVLA-OFT。我们将重点剖析它们内部的张量流向、关键模块设计直觉、数学细节与工程痛点。  1. RT-1（Robotics Transformer 1, Google, 2022.12） 论文：RT-1: Robotics Transformer for Real-World Control at Scale（arXiv:2212.06817） 历史定位：严格来说 RT-1 还不是基于大 VLM 的 VLA，但它是首个验证“大规模真机数据 + Transformer 架构 + 动作离散化”可以扩展（Scale）的奠基之作，直接催生了 RT-2。  1.1 内部架构拆解RT-1 只有 35M 参数，在 13 台移动操作机器人上历时 17 个月采集了 13 万条真机演示轨迹（覆盖 700+...</div></div></div></a><a class="pagination-related" href="/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-03_%E5%89%8D%E6%B2%BF%E6%9E%B6%E6%9E%84%E4%B8%8E%E6%9C%80%E6%96%B0%E7%AA%81%E7%A0%B4_2025_2026/" title="03. 前沿架构与最新突破 (2024.10–2026)"><img class="cover" src="/img/covers/cover-vla.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-04</div><div class="info-item-2">03. 前沿架构与最新突破 (2024.10–2026)</div></div><div class="info-2"><div class="info-item-1"> 上一篇：02_经典VLA模型深度解析 | 返回总览：00_VLA_MOC_总览 | 下一篇：04_数据_训练与评估体系  2024 年底至 2026 年，VLA 领域发生了决定性的范式跃迁：从单步低频抓取全面迈向 50 Hz+ 高频灵巧控制、双系统（System 2 + System 1）协同、显式推理（Thinking VLA）、真机经验强化学习，以及世界模型与 VLA 的深度融合。  1. $\pi_0$（Physical Intelligence, 2024.10）：Flow Matching 与双专家混合注意力 论文：*$\pi_0$: A Vision-Language-Action Flow Model for General Robot Control*（arXiv:2410.24164） 历史定位：将 Conditional Flow Matching（条件流匹配） 与 VLM + Action Expert 混合架构 引入 VLA 的里程碑之作，首次让通用基础模型在真机上流畅完成叠衣服、收拾餐桌、组装纸盒等高自由度、接触密集型灵巧任务。  1.1...</div></div></div></a><a class="pagination-related" href="/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-05_%E6%A0%B8%E5%BF%83%E6%8C%91%E6%88%98%E4%B8%8E%E7%A0%94%E7%A9%B6%E7%94%9F%E5%85%A5%E9%97%A8%E6%8C%87%E5%8D%97/" title="05. 核心挑战、科研切入点与研究生入门指南"><img class="cover" src="/img/covers/photo-01.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-04</div><div class="info-item-2">05. 核心挑战、科研切入点与研究生入门指南</div></div><div class="info-2"><div class="info-item-1"> 上一篇：04_数据_训练与评估体系 | 返回总览：00_VLA_MOC_总览  读完前四篇后，你已经对 VLA 的核心原理、经典模型、前沿架构和数据评测有了系统认知。这一篇专门面向 AI 领域研究生，帮你理清当前最真实的科学瓶颈、2026–2027 年值得发论文的研究方向，以及一份可直接落地的动手复现与精读清单。  1. 当前 VLA 面临的六大核心瓶颈 推理延迟与边缘部署瓶颈： 虽然 Flow Matching + Action Chunking 已经实现了 50 Hz 控制，但 10 步 ODE 去噪仍占据端到端推理时间的 ~80%，在机载边缘算力（如 Jetson Orin）上部署 3B–7B 模型依然非常吃力；一旦网络通信抖动或推理卡顿，机械臂会在半空停顿甚至失稳。   “手稳但脑糊”——空间落地与长程推理脆弱（Brittle Grounding）： 2D RGB 图像天然缺乏精确深度信息；在杂乱多物体场景或长程多阶段任务中，VLA 经常出现“抓错目标”、“忘记前面做过哪一步”或“陷入死循环（重复抓取空气）”的现象。   跨本体负迁移（Negative...</div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/theme/avatar.jpg" onerror="this.onerror=null;this.src='/img/theme/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Zhou Chenyu</div><div class="author-info-description">AI、具身智能、论文精读与计算机科学个人知识库</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">29</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">40</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">5</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/xxxxxx"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/CaptainJack-ai" target="_blank" title="Github"><i class="fab fa-github" style="color: #24292e;"></i></a><a class="social-icon" href="mailto:shuzhouchenyu@icloud.com" target="_blank" title="Email"><i class="fas fa-envelope" style="color: #4a7dbe;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content"><p>欢迎来到我的个人网站！</p>
+<p>🙋‍♂️是谁？<br>—— 一个代码工匠,热衷解决“BUG星人”的入侵;</p>
+<p>🎵 会做啥？<br>—— 不止会码代码，还会弹吉他和玩架子鼓！</p>
+<p>🏓 兴趣？<br>—— 乒乓球、音乐、写博客，偶尔研究新技术，整点小创新！</p>
+<p>欢迎探索我的网站，有疑问或建议，直接留言吧！😄<br>Enjoy your stay 🎉</p>
+</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E6%A0%B8%E5%BF%83%E5%BC%80%E6%BA%90%E6%95%B0%E6%8D%AE%E9%9B%86%E5%85%A8%E6%99%AF"><span class="toc-number">1.</span> <span class="toc-text">1. 核心开源数据集全景</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E8%B7%A8%E6%9C%AC%E4%BD%93%E6%95%B0%E6%8D%AE%E7%9A%84%E2%80%9C%E5%BC%82%E8%B4%A8%E6%80%A7%E2%80%9D%E5%B7%A5%E7%A8%8B%E5%A4%84%E7%90%86%E7%BB%86%E8%8A%82"><span class="toc-number">2.</span> <span class="toc-text">2. 跨本体数据的“异质性”工程处理细节</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E6%9C%BA%E5%99%A8%E4%BA%BA%E6%95%B0%E6%8D%AE%E9%87%91%E5%AD%97%E5%A1%94%E4%B8%8E%E6%95%B0%E6%8D%AE%E5%BC%95%E6%93%8E"><span class="toc-number">3.</span> <span class="toc-text">3. 机器人数据金字塔与数据引擎</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-VLA-%E7%9A%84%E4%B8%89%E9%98%B6%E6%AE%B5%E8%AE%AD%E7%BB%83%E8%8C%83%E5%BC%8F"><span class="toc-number">4.</span> <span class="toc-text">4. VLA 的三阶段训练范式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E4%B8%BB%E6%B5%81%E8%AF%84%E4%BC%B0%E5%9F%BA%E5%87%86%EF%BC%88Benchmarks%EF%BC%89%E4%B8%8E%E8%AF%84%E6%B5%8B%E9%99%B7%E9%98%B1"><span class="toc-number">5.</span> <span class="toc-text">5. 主流评估基准（Benchmarks）与评测陷阱</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#5-1-%E5%B8%B8%E7%94%A8%E4%BB%BF%E7%9C%9F%E5%9F%BA%E5%87%86"><span class="toc-number">5.1.</span> <span class="toc-text">5.1 常用仿真基准</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-2-2026-%E5%89%8D%E6%B2%BF%E8%AF%84%E6%B5%8B%E8%B6%8B%E5%8A%BF%EF%BC%9AReal-to-Sim-%E4%B8%8E%E5%9B%9B%E7%BB%B4%E6%B3%9B%E5%8C%96%E8%AF%8A%E6%96%AD"><span class="toc-number">5.2.</span> <span class="toc-text">5.2 2026 前沿评测趋势：Real-to-Sim 与四维泛化诊断</span></a></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-05_%E6%A0%B8%E5%BF%83%E6%8C%91%E6%88%98%E4%B8%8E%E7%A0%94%E7%A9%B6%E7%94%9F%E5%85%A5%E9%97%A8%E6%8C%87%E5%8D%97/" title="05. 核心挑战、科研切入点与研究生入门指南"><img src="/img/covers/photo-01.jpg" onerror="this.onerror=null;this.src='/img/theme/404.jpg'" alt="05. 核心挑战、科研切入点与研究生入门指南"/></a><div class="content"><a class="title" href="/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-05_%E6%A0%B8%E5%BF%83%E6%8C%91%E6%88%98%E4%B8%8E%E7%A0%94%E7%A9%B6%E7%94%9F%E5%85%A5%E9%97%A8%E6%8C%87%E5%8D%97/" title="05. 核心挑战、科研切入点与研究生入门指南">05. 核心挑战、科研切入点与研究生入门指南</a><time datetime="2026-12-04T10:57:24.000Z" title="发表于 2026-12-04 18:57:24">2026-12-04</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-03_%E5%89%8D%E6%B2%BF%E6%9E%B6%E6%9E%84%E4%B8%8E%E6%9C%80%E6%96%B0%E7%AA%81%E7%A0%B4_2025_2026/" title="03. 前沿架构与最新突破 (2024.10–2026)"><img src="/img/covers/cover-vla.jpg" onerror="this.onerror=null;this.src='/img/theme/404.jpg'" alt="03. 前沿架构与最新突破 (2024.10–2026)"/></a><div class="content"><a class="title" href="/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-03_%E5%89%8D%E6%B2%BF%E6%9E%B6%E6%9E%84%E4%B8%8E%E6%9C%80%E6%96%B0%E7%AA%81%E7%A0%B4_2025_2026/" title="03. 前沿架构与最新突破 (2024.10–2026)">03. 前沿架构与最新突破 (2024.10–2026)</a><time datetime="2026-12-04T10:57:22.000Z" title="发表于 2026-12-04 18:57:22">2026-12-04</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-04_%E6%95%B0%E6%8D%AE_%E8%AE%AD%E7%BB%83%E4%B8%8E%E8%AF%84%E4%BC%B0%E4%BD%93%E7%B3%BB/" title="04. 数据、训练范式与评估体系"><img src="/img/covers/photo-02.jpg" onerror="this.onerror=null;this.src='/img/theme/404.jpg'" alt="04. 数据、训练范式与评估体系"/></a><div class="content"><a class="title" href="/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-04_%E6%95%B0%E6%8D%AE_%E8%AE%AD%E7%BB%83%E4%B8%8E%E8%AF%84%E4%BC%B0%E4%BD%93%E7%B3%BB/" title="04. 数据、训练范式与评估体系">04. 数据、训练范式与评估体系</a><time datetime="2026-12-04T10:57:22.000Z" title="发表于 2026-12-04 18:57:22">2026-12-04</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-00_VLA_MOC_%E6%80%BB%E8%A7%88/" title="VLA 技术发展报告总览 (MOC)"><img src="/img/covers/photo-02.jpg" onerror="this.onerror=null;this.src='/img/theme/404.jpg'" alt="VLA 技术发展报告总览 (MOC)"/></a><div class="content"><a class="title" href="/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-00_VLA_MOC_%E6%80%BB%E8%A7%88/" title="VLA 技术发展报告总览 (MOC)">VLA 技术发展报告总览 (MOC)</a><time datetime="2026-12-04T10:55:28.000Z" title="发表于 2026-12-04 18:55:28">2026-12-04</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-01_%E5%9F%BA%E7%A1%80%E6%A6%82%E5%BF%B5%E4%B8%8E%E8%8C%83%E5%BC%8F%E6%BC%94%E8%BF%9B/" title="01. 基础概念与范式演进"><img src="/img/covers/photo-02.jpg" onerror="this.onerror=null;this.src='/img/theme/404.jpg'" alt="01. 基础概念与范式演进"/></a><div class="content"><a class="title" href="/2026/12/04/obs-Technotes-VLA_%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%8A%A5%E5%91%8A-01_%E5%9F%BA%E7%A1%80%E6%A6%82%E5%BF%B5%E4%B8%8E%E8%8C%83%E5%BC%8F%E6%BC%94%E8%BF%9B/" title="01. 基础概念与范式演进">01. 基础概念与范式演进</a><time datetime="2026-12-04T10:55:28.000Z" title="发表于 2026-12-04 18:55:28">2026-12-04</time></div></div></div></div></div></div></main><footer id="footer" style="background-image: url(/img/covers/photo-02.jpg);"><div id="footer-wrap"><div class="copyright">&copy;2024 - 2026 By Zhou Chenyu</div><div class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="translateLink" type="button" title="简繁转换">繁</button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><script src="/js/tw_cn.js"></script><script src="https://cdn.jsdelivr.net/npm/medium-zoom/dist/medium-zoom.min.js"></script><script src="https://cdn.jsdelivr.net/npm/instant.page/instantpage.min.js" type="module"></script><script src="https://cdn.jsdelivr.net/npm/node-snackbar/dist/snackbar.min.js"></script><script>(() => {
+  const panguFn = () => {
+    if (typeof pangu === 'object') pangu.autoSpacingPage()
+    else {
+      btf.getScript('https://cdn.jsdelivr.net/npm/pangu/dist/browser/pangu.min.js')
+        .then(() => {
+          pangu.autoSpacingPage()
+        })
+    }
+  }
+
+  const panguInit = () => {
+    if (false){
+      GLOBAL_CONFIG_SITE.isPost && panguFn()
+    } else {
+      panguFn()
+    }
+  }
+
+  btf.addGlobalFn('pjaxComplete', panguInit, 'pangu')
+  document.addEventListener('DOMContentLoaded', panguInit)
+})()</script><div class="js-pjax"><script>(() => {
+  const loadMathjax = () => {
+    if (!window.MathJax) {
+      window.MathJax = {
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          tags: 'none',
+        },
+        chtml: {
+          scale: 1.1
+        },
+        options: {
+          enableMenu: true,
+          renderActions: {
+            findScript: [10, doc => {
+              for (const node of document.querySelectorAll('script[type^="math/tex"]')) {
+                const display = !!node.type.match(/; *mode=display/)
+                const math = new doc.options.MathItem(node.textContent, doc.inputJax[0], display)
+                const text = document.createTextNode('')
+                node.parentNode.replaceChild(text, node)
+                math.start = {node: text, delim: '', n: 0}
+                math.end = {node: text, delim: '', n: 0}
+                doc.math.push(math)
+              }
+            }, '']
+          }
+        }
+      }
+      
+      const script = document.createElement('script')
+      script.src = 'https://cdn.jsdelivr.net/npm/mathjax/es5/tex-mml-chtml.min.js'
+      script.id = 'MathJax-script'
+      script.async = true
+      document.head.appendChild(script)
+    } else {
+      MathJax.startup.document.state(0)
+      MathJax.texReset()
+      MathJax.typesetPromise()
+    }
+  }
+
+  btf.addGlobalFn('encrypt', loadMathjax, 'mathjax')
+  window.pjax ? loadMathjax() : window.addEventListener('load', loadMathjax)
+})()</script><script>(() => {
+  const runMermaid = ele => {
+    window.loadMermaid = true
+    const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default'
+
+    ele.forEach((item, index) => {
+      const mermaidSrc = item.firstElementChild
+      const mermaidThemeConfig = `%%{init:{ 'theme':'${theme}'}}%%\n`
+      const mermaidID = `mermaid-${index}`
+      const mermaidDefinition = mermaidThemeConfig + mermaidSrc.textContent
+
+      const renderFn = mermaid.render(mermaidID, mermaidDefinition)
+      const renderMermaid = svg => {
+        mermaidSrc.insertAdjacentHTML('afterend', svg)
+      }
+
+      // mermaid v9 and v10 compatibility
+      typeof renderFn === 'string' ? renderMermaid(renderFn) : renderFn.then(({ svg }) => renderMermaid(svg))
+    })
+  }
+
+  const codeToMermaid = () => {
+    const codeMermaidEle = document.querySelectorAll('pre > code.mermaid')
+    if (codeMermaidEle.length === 0) return
+
+    codeMermaidEle.forEach(ele => {
+      const preEle = document.createElement('pre')
+      preEle.className = 'mermaid-src'
+      preEle.hidden = true
+      preEle.textContent = ele.textContent
+      const newEle = document.createElement('div')
+      newEle.className = 'mermaid-wrap'
+      newEle.appendChild(preEle)
+      ele.parentNode.replaceWith(newEle)
+    })
+  }
+
+  const loadMermaid = () => {
+    if (false) codeToMermaid()
+    const $mermaid = document.querySelectorAll('#article-container .mermaid-wrap')
+    if ($mermaid.length === 0) return
+
+    const runMermaidFn = () => runMermaid($mermaid)
+    btf.addGlobalFn('themeChange', runMermaidFn, 'mermaid')
+    window.loadMermaid ? runMermaidFn() : btf.getScript('https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js').then(runMermaidFn)
+  }
+
+  btf.addGlobalFn('encrypt', loadMermaid, 'mermaid')
+  window.pjax ? loadMermaid() : document.addEventListener('DOMContentLoaded', loadMermaid)
+})()</script></div><script id="canvas_nest" defer="defer" color="0,0,255" opacity="0.7" zIndex="-1" count="99" mobile="false" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/canvas-nest.min.js"></script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>

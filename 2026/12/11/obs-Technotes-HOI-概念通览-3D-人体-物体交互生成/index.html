@@ -1,0 +1,680 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>HOI 概念通览：3D 人体-物体交互生成 | 悲伤虾滑蛋</title><meta name="author" content="Zhou Chenyu"><meta name="copyright" content="Zhou Chenyu"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="这份文档是一个入门地图，用 InterAct（Xu 等, 2025）这篇论文作为主线，把 HOI 领域里”没写出来但必须懂”的东西补齐：术语、形式化、表示、任务谱系、方法流派、评测陷阱。凡是”论文说的”和”我补充的领域常识”会尽量分开标注。   1. HOI 到底指什么HOI &#x3D; Human-Object Interaction，字面就是”人与物体的交互”。在 3D 视觉&#x2F;图">
+<meta property="og:type" content="article">
+<meta property="og:title" content="HOI 概念通览：3D 人体-物体交互生成">
+<meta property="og:url" content="https://captainjack-ai.github.io/2026/12/11/obs-Technotes-HOI-%E6%A6%82%E5%BF%B5%E9%80%9A%E8%A7%88-3D-%E4%BA%BA%E4%BD%93-%E7%89%A9%E4%BD%93%E4%BA%A4%E4%BA%92%E7%94%9F%E6%88%90/index.html">
+<meta property="og:site_name" content="悲伤虾滑蛋">
+<meta property="og:description" content="这份文档是一个入门地图，用 InterAct（Xu 等, 2025）这篇论文作为主线，把 HOI 领域里”没写出来但必须懂”的东西补齐：术语、形式化、表示、任务谱系、方法流派、评测陷阱。凡是”论文说的”和”我补充的领域常识”会尽量分开标注。   1. HOI 到底指什么HOI &#x3D; Human-Object Interaction，字面就是”人与物体的交互”。在 3D 视觉&#x2F;图">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://captainjack-ai.github.io/img/covers/photo-04.jpg">
+<meta property="article:published_time" content="2026-12-10T16:36:09.000Z">
+<meta property="article:modified_time" content="2026-12-10T16:36:09.000Z">
+<meta property="article:author" content="Zhou Chenyu">
+<meta property="article:tag" content="技术笔记">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://captainjack-ai.github.io/img/covers/photo-04.jpg"><link rel="shortcut icon" href="/img/theme/favicon.ico"><link rel="canonical" href="https://captainjack-ai.github.io/2026/12/11/obs-Technotes-HOI-%E6%A6%82%E5%BF%B5%E9%80%9A%E8%A7%88-3D-%E4%BA%BA%E4%BD%93-%E7%89%A9%E4%BD%93%E4%BA%A4%E4%BA%92%E7%94%9F%E6%88%90/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/node-snackbar/dist/snackbar.min.css" media="print" onload="this.media='all'"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: {"defaultEncoding":2,"translateDelay":0,"msgToTraditionalChinese":"繁","msgToSimplifiedChinese":"簡"},
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":400,"highlightFullpage":true,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: {"limitCount":250,"languages":{"author":"作者: Zhou Chenyu","link":"链接: ","source":"来源: 悲伤虾滑蛋","info":"著作权归作者所有。商业转载请联系作者获得授权，非商业转载请注明出处。"}},
+  lightbox: 'medium_zoom',
+  Snackbar: {"chs_to_cht":"已切换为繁体中文","cht_to_chs":"已切换为简体中文","day_to_night":"已切换为深色模式","night_to_day":"已切换为浅色模式","bgLight":"#49b1f5","bgDark":"#1f1f1f","position":"bottom-left"},
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyload: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'HOI 概念通览：3D 人体-物体交互生成',
+  isPost: true,
+  isHome: false,
+  isHighlightShrink: undefined,
+  isToc: true,
+  isShuoshuo: false
+}</script><meta name="generator" content="Hexo 7.3.0"></head><body><div id="web_bg" style="background-image: url(/img/banner/background.jpeg);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/theme/avatar.jpg" onerror="onerror=null;src='/img/theme/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">40</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">57</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">5</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-heartbeat"></i><span> 清单</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/music/"><i class="fa-fw fas fa-music"></i><span> 音乐</span></a></li><li><a class="site-page child" href="/Gallery/"><i class="fa-fw fas fa-images"></i><span> 照片</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background-image: url(/img/covers/photo-04.jpg);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">悲伤虾滑蛋</span></a><a class="nav-page-title" href="/"><span class="site-name">HOI 概念通览：3D 人体-物体交互生成</span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-heartbeat"></i><span> 清单</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/music/"><i class="fa-fw fas fa-music"></i><span> 音乐</span></a></li><li><a class="site-page child" href="/Gallery/"><i class="fa-fw fas fa-images"></i><span> 照片</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">HOI 概念通览：3D 人体-物体交互生成</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-10T16:36:09.000Z" title="发表于 2026-12-11 00:36:09">2026-12-11</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-10T16:36:09.000Z" title="更新于 2026-12-11 00:36:09">2026-12-11</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%8A%80%E6%9C%AF%E7%AC%94%E8%AE%B0/">技术笔记</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">3.7k</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>13分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><blockquote>
+<p>这份文档是一个<strong>入门地图</strong>，用 InterAct（Xu 等, 2025）这篇论文作为主线，把 HOI 领域里”没写出来但必须懂”的东西补齐：术语、形式化、表示、任务谱系、方法流派、评测陷阱。<br>凡是”论文说的”和”我补充的领域常识”会尽量分开标注。</p>
+</blockquote>
+<hr>
+<h2 id="1-HOI-到底指什么"><a href="#1-HOI-到底指什么" class="headerlink" title="1. HOI 到底指什么"></a>1. HOI 到底指什么</h2><p><strong>HOI &#x3D; Human-Object Interaction</strong>，字面就是”人与物体的交互”。在 3D 视觉&#x2F;图形学里，它通常指一段<strong>时间序列</strong>：</p>
+<p>$$<br>\mathcal S &#x3D; {(H_t, O_t)}_{t&#x3D;1}^{L}<br>$$</p>
+<ul>
+<li>$H_t$：第 $t$ 帧的人体状态（网格 &#x2F; 参数 &#x2F; 关节 &#x2F; marker）；</li>
+<li>$O_t$：第 $t$ 帧的物体状态（6-DoF 位姿 + 形状）。</li>
+</ul>
+<p><strong>它和相邻概念的区别</strong>（这是最容易混淆的地方）：</p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>交互对象</th>
+<th>典型数据</th>
+<th>关键难点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>人体运动生成（text-to-motion）</td>
+<td>无 &#x2F; 只有地面</td>
+<td>HumanML3D、AMASS</td>
+<td>语言-运动对齐</td>
+</tr>
+<tr>
+<td><strong>手-物交互（HOI，狭义）</strong></td>
+<td>小物体、手部</td>
+<td>GRAB、DexYCB</td>
+<td>手指精细接触、抓握稳定性</td>
+</tr>
+<tr>
+<td><strong>全身-物交互（whole-body HOI）</strong></td>
+<td>可移动的中大型物体</td>
+<td>BEHAVE、OMOMO、InterAct</td>
+<td>全身多部位接触 + 物体动力学</td>
+</tr>
+<tr>
+<td>人-场景交互（HSI）</td>
+<td>静态场景&#x2F;家具</td>
+<td>PROX、Replica</td>
+<td>场景几何约束、导航</td>
+</tr>
+<tr>
+<td>人-人交互（HHI）</td>
+<td>另一个虚拟人</td>
+<td>InterHuman、Inter-X</td>
+<td>双人耦合、避免互穿</td>
+</tr>
+<tr>
+<td>物理角色控制（physics-based control）</td>
+<td>物体 + 仿真器</td>
+<td>同上 + IsaacGym</td>
+<td>可执行性、sim-to-real</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>论文的定位（原文）：聚焦<strong>单人对单个动态物体的全身交互</strong>，从”接近、操作”这类低动态，到”多身体部位参与”的高动态。</p>
+</blockquote>
+<hr>
+<h2 id="2-为什么-HOI-比”生成一段走路”难得多"><a href="#2-为什么-HOI-比”生成一段走路”难得多" class="headerlink" title="2. 为什么 HOI 比”生成一段走路”难得多"></a>2. 为什么 HOI 比”生成一段走路”难得多</h2><p>原文列了四个难点，我把它展开成”设计决策”：</p>
+<ol>
+<li><strong>自由度</strong>：人要控几十个关节，手再叠 15×2 个手指关节，物体还有 6-DoF + 形状。→ 输出空间巨大，必须先选一个<strong>低维但不丢接触信息</strong>的表示。</li>
+<li><strong>几何多样性</strong>：同一个”坐下”动作，凳子、沙发、箱子、瑜伽球的接触部位完全不同。→ 模型必须<strong>以物体为条件</strong>，而物体形状要编码成固定维度（BPS、点云、SDF、隐式场）。</li>
+<li><strong>动态性</strong>：接触是<strong>随时间建立&#x2F;保持&#x2F;释放</strong>的事件，不是静态姿态。→ 需要时序模型 + 接触状态序列。</li>
+<li><strong>物理正确性</strong>：贴住（contact）而不能穿进去（penetration），也不能悬空（floating）。→ 需要显式的接触&#x2F;穿透损失，或者干脆放进物理仿真里。</li>
+</ol>
+<p><strong>一句话总结</strong>：运动生成的目标是”看起来对”，HOI 的目标是”看起来对 <strong>且</strong> 物理上成立”。</p>
+<hr>
+<h2 id="3-形式化：几个必须会的量"><a href="#3-形式化：几个必须会的量" class="headerlink" title="3. 形式化：几个必须会的量"></a>3. 形式化：几个必须会的量</h2><h3 id="3-1-接触（contact）"><a href="#3-1-接触（contact）" class="headerlink" title="3.1 接触（contact）"></a>3.1 接触（contact）</h3><p>人体顶点集 ${v_h^j}$ 与物体表面之间的最小距离：<br>$$<br>d &#x3D; \min_{j,k}|v_h^j - v_o^k|<br>$$<br>当 $d &lt; \epsilon$（常用 0.02 m，来自 BEHAVE 约定）判定为接触。真实数据里接触是”标签&#x2F;指示量”，生成时要预测它。</p>
+<h3 id="3-2-有符号距离（signed-distance-SDF）"><a href="#3-2-有符号距离（signed-distance-SDF）" class="headerlink" title="3.2 有符号距离（signed distance &#x2F; SDF）"></a>3.2 有符号距离（signed distance &#x2F; SDF）</h3><p>某点相对物体表面的距离，<strong>内部为负</strong>。于是：</p>
+<ul>
+<li><strong>穿透深度</strong> &#x3D; 所有人体顶点 SDF 的<strong>负值最大值</strong>；</li>
+<li>InterAct 的穿透损失就是 $E\_{\mathrm{pene}} = -\sum\_i\sum\_k \min(\mathrm{sdf}\_i(v\_{o}[k]),0)$ —— 只罚”陷进去的那部分”。</li>
+</ul>
+<blockquote>
+<p>门槛点：为什么用 SDF 而不是欧氏距离？因为欧氏距离无法区分”贴着”和”陷进去”，而 SDF 的符号天然编码了内外。所有”接触建模”的论文最终都要落到这个量上。</p>
+</blockquote>
+<h3 id="3-3-接触率（contact-ratio）"><a href="#3-3-接触率（contact-ratio）" class="headerlink" title="3.3 接触率（contact ratio）"></a>3.3 接触率（contact ratio）</h3><p>人体顶点中距离小于阈值的比例，序列上平均。<strong>它没有方向性</strong>——不是越高越好，而是要匹配真值。这一点在 InterAct 的 Table 5 里就能看到：marker 表示的 contact ratio（0.028）低于 joint（0.032），但穿透更低、整体伪影更少。</p>
+<h3 id="3-4-接触不变性（contact-interaction-invariance）"><a href="#3-4-接触不变性（contact-interaction-invariance）" class="headerlink" title="3.4 接触不变性（contact &#x2F; interaction invariance）"></a>3.4 接触不变性（contact &#x2F; interaction invariance）</h3><p>InterAct 提出的概念：<strong>核心交互在运动细节扰动下应当保持不变</strong>。抱箱子的步态变了，手-箱接触关系不该变。它被用作数据增强的理论依据，也用 $\mathbf D_{jk}$ 距离矩阵的加权保真来实现（近距离顶点对权重 $\propto 1&#x2F;(D+\epsilon)^2$）。</p>
+<hr>
+<h2 id="4-表示层：HOI-论文的”坐标系统一”问题"><a href="#4-表示层：HOI-论文的”坐标系统一”问题" class="headerlink" title="4. 表示层：HOI 论文的”坐标系统一”问题"></a>4. 表示层：HOI 论文的”坐标系统一”问题</h2><p>这是读 HOI 论文时<strong>最容易被跳过、但最影响复现</strong>的一层。</p>
+<h3 id="4-1-人体表示"><a href="#4-1-人体表示" class="headerlink" title="4.1 人体表示"></a>4.1 人体表示</h3><table>
+<thead>
+<tr>
+<th>表示</th>
+<th>是什么</th>
+<th>优点</th>
+<th>缺点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SMPL 参数（$\beta,\theta$）</td>
+<td>形状 + 关节旋转</td>
+<td>紧凑、可驱动</td>
+<td>位置需 FK 计算；不直接给表面</td>
+</tr>
+<tr>
+<td>关节位置&#x2F;速度（joints）</td>
+<td>关键点轨迹</td>
+<td>简单、通用（HumanML3D）</td>
+<td><strong>关节在体表内，不参与接触</strong></td>
+</tr>
+<tr>
+<td>网格顶点</td>
+<td>6890&#x2F;10475 个点</td>
+<td>最精确</td>
+<td>维度高、冗余</td>
+</tr>
+<tr>
+<td><strong>Marker（本文选择）</strong></td>
+<td>一组选定的体表顶点</td>
+<td>低维 + 在表面上 + 能直接算穿透&#x2F;接触</td>
+<td>与形状耦合，不能独立控体型</td>
+</tr>
+</tbody></table>
+<p><strong>SMPL 家族的区别</strong>（必背）：</p>
+<ul>
+<li><strong>SMPL</strong>：身体，无手部细节；</li>
+<li><strong>SMPL-H</strong>：SMPL + MANO 手；</li>
+<li><strong>SMPL-X</strong>：SMPL + 手 + 表情 + 更细关节。</li>
+</ul>
+<p>七个源数据集里，有的用 SMPL-H、有的用 SMPL-X，<strong>必须先把人体表示对齐</strong>，否则不能混训。InterAct 的做法是：在 SMPL-H 上定义 marker，再用官方顶点映射取 SMPL-X 最近点，实测最大对应误差 &lt; 1 cm；因为 marker 刚性附着、关闭软形变，同一刚性变换即可保持对应。</p>
+<h3 id="4-2-物体表示"><a href="#4-2-物体表示" class="headerlink" title="4.2 物体表示"></a>4.2 物体表示</h3><table>
+<thead>
+<tr>
+<th>表示</th>
+<th>说明</th>
+<th>用在哪</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>6-DoF 位姿（R, t）</td>
+<td>物体的运动本身</td>
+<td>所有任务的输出&#x2F;输入</td>
+</tr>
+<tr>
+<td>点云 &#x2F; mesh</td>
+<td>原始几何</td>
+<td>需要接触计算时</td>
+</tr>
+<tr>
+<td><strong>BPS</strong>（Basis Point Set）</td>
+<td>到一组固定基点的距离向量</td>
+<td>InterAct 用它替代 PointNet++</td>
+</tr>
+<tr>
+<td>SDF &#x2F; 隐式场</td>
+<td>连续内外场</td>
+<td>穿透损失、接触查询</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>门槛点：为什么 BPS 好用？它对点云重采样、密度变化鲁棒，维度固定，且<strong>不需要预训练</strong>——而 PointNet++ 如果在与交互无关的数据上预训练，编码出来的形状特征对”该抓哪里”没有帮助（论文正是这个理由换掉了它）。</p>
+</blockquote>
+<h3 id="4-3-交互表示：把”关系”显式化"><a href="#4-3-交互表示：把”关系”显式化" class="headerlink" title="4.3 交互表示：把”关系”显式化"></a>4.3 交互表示：把”关系”显式化</h3><p>InterAct 的关键招式：给每个人体 marker 到物体表面的<strong>最近点向量</strong> $\eta$，作为额外输入&#x2F;输出。</p>
+<ul>
+<li>它把”隐性学到的空间关系”变成<strong>显式监督</strong>；</li>
+<li>于是五个运动学任务可以统一成 $\mathcal G(\cdot)\mapsto\langle h,o,\eta\rangle$；</li>
+<li>实验里 $\eta$ 用<strong>连续值</strong>（距离+方向）优于<strong>离散接触标签</strong>（Table 6：MPMPE 35.69 vs 36.95）。</li>
+</ul>
+<hr>
+<h2 id="5-任务谱系：HOI-能”生成”什么"><a href="#5-任务谱系：HOI-能”生成”什么" class="headerlink" title="5. 任务谱系：HOI 能”生成”什么"></a>5. 任务谱系：HOI 能”生成”什么</h2><p>InterAct 定义了 6 个任务，可以按”输入是什么”排成一条谱：</p>
+<div class="mermaid-wrap"><pre class="mermaid-src" hidden>
+  flowchart TD
+    T[文本 t] --&gt; T2I[Text-to-Interaction&lt;br&#x2F;&gt;生成 人+物]
+    A[动作标签 a] --&gt; A2I[Action-to-Interaction&lt;br&#x2F;&gt;生成 人+物]
+    O[物体运动 o] --&gt; O2H[Object-to-Human&lt;br&#x2F;&gt;生成 人体]
+    H[人体运动 h] --&gt; H2O[Human-to-Object&lt;br&#x2F;&gt;生成 物体]
+    P[历史 h_p, o_p] --&gt; P2F[Interaction Prediction&lt;br&#x2F;&gt;预测未来]
+    R[参考交互 h,o] --&gt; I2F[Interaction Imitation&lt;br&#x2F;&gt;物理仿真控制]
+    T2I --&gt; K[运动学 kinematic&lt;br&#x2F;&gt;全都可以用扩散模型]
+    A2I --&gt; K
+    O2H --&gt; K
+    H2O --&gt; K
+    P2F --&gt; K
+    I2F --&gt; PH[物理 physics&lt;br&#x2F;&gt;RL + 仿真器]
+  </pre></div>
+
+
+<p><strong>任务的血缘</strong>（按论文的引用说明）：</p>
+<ul>
+<li>Text-to-Interaction &#x2F; Interaction Prediction → 由 InterDiff（Xu et al., 2023）开创，HOI-Diff（Peng et al., 2023）等推进；</li>
+<li>Object-to-Human → OMOMO（Li et al., 2023）提出；</li>
+<li>Interaction Imitation → PhysHOI（Wang et al., 2023）一系；</li>
+<li>CHOIS（Li et al., 2023）做”可控”HOI，但需要文本之外的条件，所以本文没拿它做基线。</li>
+</ul>
+<blockquote>
+<p>注意：<strong>任务 1 和任务 2 高度重叠</strong>。action label 只有 15 类（Carry&#x2F;Sit&#x2F;Swing&#x2F;…&#x2F;Manipulate），本质是”粗粒度文本条件”。它的价值是提供一个可控接口，而不是新的科学问题。</p>
+</blockquote>
+<hr>
+<h2 id="6-方法流派：两条路"><a href="#6-方法流派：两条路" class="headerlink" title="6. 方法流派：两条路"></a>6. 方法流派：两条路</h2><h3 id="6-1-运动学生成（kinematic-扩散模型为主）"><a href="#6-1-运动学生成（kinematic-扩散模型为主）" class="headerlink" title="6.1 运动学生成（kinematic, 扩散模型为主）"></a>6.1 运动学生成（kinematic, 扩散模型为主）</h3><p>思路：直接在人体&#x2F;物体参数空间上做条件扩散，条件可以是文本、物体、历史。</p>
+<ul>
+<li>代表：InterDiff、HOI-Diff、CHOIS、OMOMO、InterDreamer；</li>
+<li>优点：多样性好、可控、能生成”风格”；</li>
+<li>缺点：<strong>不保证物理可行</strong>（会有滑步、穿透、漂浮），需要额外的接触损失&#x2F;引导来补救。</li>
+</ul>
+<p><strong>InterAct 的做法</strong>（本文）：HOI-Diff 骨架（transformer 扩散）+ 四处改动</p>
+<ol>
+<li>换成对比学习预训练的 HOI-aware 文本编码器；</li>
+<li>用 BPS 编码物体形状；</li>
+<li>用多任务回归 $\eta$（而不是 affordance 引导）；</li>
+<li>在去噪<strong>最后 30&#x2F;1000 步</strong>用”直接从人体推物体”的一致性损失做 classifier guidance。</li>
+</ol>
+<h3 id="6-2-物理控制（physics-based-RL-为主）"><a href="#6-2-物理控制（physics-based-RL-为主）" class="headerlink" title="6.2 物理控制（physics-based, RL 为主）"></a>6.2 物理控制（physics-based, RL 为主）</h3><p>思路：在仿真器里学策略，奖励 &#x3D; 跟踪参考动作 + 保持接触。</p>
+<ul>
+<li>代表：PhysHOI、InterMimic（Xu et al., 2025）、各类技能学习工作；</li>
+<li>优点：<strong>物理必然成立</strong>（穿模会被仿真器拒绝）；</li>
+<li>缺点：多样性差、训练慢、依赖参考动作质量。</li>
+</ul>
+<blockquote>
+<p>关键洞察（本文用它做卖点）：<strong>物理方法对数据质量极其敏感</strong>。修正后数据把模仿成功率从 84.4% 提到 90.7%——几毫米的穿透在运动学指标上微不足道，但对 RL 策略是致命的。</p>
+</blockquote>
+<h3 id="6-3-混合与”以数据为中心”的第三条路"><a href="#6-3-混合与”以数据为中心”的第三条路" class="headerlink" title="6.3 混合与”以数据为中心”的第三条路"></a>6.3 混合与”以数据为中心”的第三条路</h3><p>InterAct 的路线不属于上面两条：它<strong>不提出新的生成范式</strong>，而是：</p>
+<ol>
+<li>先修数据（优化式纠错）；</li>
+<li>再扩数据（接触不变性合成）；</li>
+<li>最后用最简单的多任务统一建模证明”数据本身就能带来 SOTA”。</li>
+</ol>
+<p>这在方法论文泛滥的领域里是一种”基础设施型”贡献——它的价值会随别人使用而增长。</p>
+<hr>
+<h2 id="7-数据：HOI-领域的真正瓶颈"><a href="#7-数据：HOI-领域的真正瓶颈" class="headerlink" title="7. 数据：HOI 领域的真正瓶颈"></a>7. 数据：HOI 领域的真正瓶颈</h2><h3 id="7-1-为什么数据比模型更卡"><a href="#7-1-为什么数据比模型更卡" class="headerlink" title="7.1 为什么数据比模型更卡"></a>7.1 为什么数据比模型更卡</h3><ul>
+<li>采集难：要同时捕捉<strong>人体 + 物体</strong>的 6-DoF，多视角 RGBD &#x2F; Vicon &#x2F; IMU 混合；</li>
+<li>标注贵：要标”哪个部位碰哪里”，还要写自然语言描述；</li>
+<li>伪影多：遮挡导致手部姿态错，物体跟踪漂移导致”漂浮”，重建误差导致”穿透”。</li>
+</ul>
+<h3 id="7-2-伪影的三种典型形态（论文的动机）"><a href="#7-2-伪影的三种典型形态（论文的动机）" class="headerlink" title="7.2 伪影的三种典型形态（论文的动机）"></a>7.2 伪影的三种典型形态（论文的动机）</h3><ol>
+<li><strong>穿透（penetration）</strong>：人体陷进物体，或物体陷进人体；</li>
+<li><strong>漂浮（floating）</strong>：接触时手&#x2F;身体悬在物体外 2–5 cm，运动学上”看起来在摸”，物理上没接触；</li>
+<li><strong>手部错误</strong>：手指姿态不自然，抓握不符合物体形状。</li>
+</ol>
+<h3 id="7-3-InterAct-的修法，抽象成通用配方"><a href="#7-3-InterAct-的修法，抽象成通用配方" class="headerlink" title="7.3 InterAct 的修法，抽象成通用配方"></a>7.3 InterAct 的修法，抽象成通用配方</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">contact 促进  +  penetration 惩罚  +  smoothness  +  physiological prior  +  reconstruction 锚定</span><br></pre></td></tr></table></figure>
+
+<p>这是”带物理约束的轨迹优化”：不做学习，直接在每条序列上做梯度下降。<strong>任何 MoCap 后处理都能借用这个配方</strong>——这是我认为本文最可迁移的部分。</p>
+<hr>
+<h2 id="8-评测：HOI-指标里的陷阱"><a href="#8-评测：HOI-指标里的陷阱" class="headerlink" title="8. 评测：HOI 指标里的陷阱"></a>8. 评测：HOI 指标里的陷阱</h2><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>衡量</th>
+<th>陷阱</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>FID</td>
+<td>生成分布 vs 真值分布</td>
+<td>依赖特征提取器；<strong>换了提取器就不能跨论文比</strong></td>
+</tr>
+<tr>
+<td>R-Precision</td>
+<td>文-动检索对齐</td>
+<td>受 batch 大小影响（本文用 64）</td>
+</tr>
+<tr>
+<td>MM Dist</td>
+<td>文本-运动语义距离</td>
+<td>不同编码器不可比</td>
+</tr>
+<tr>
+<td>Multimodality &#x2F; Diversity</td>
+<td>多样性</td>
+<td>提高多样性可能牺牲真实度，两者要一起看</td>
+</tr>
+<tr>
+<td>MPMPE</td>
+<td>位置误差</td>
+<td>global 与 local 差别大，报告要说明</td>
+</tr>
+<tr>
+<td>Foot Sliding</td>
+<td>脚滑</td>
+<td>只测脚，不测手-物滑移</td>
+</tr>
+<tr>
+<td>$C\_{\mathrm{prec}}/C\_{\mathrm{rec}}/F\_1$</td>
+<td>接触质量</td>
+<td>阈值敏感（0.02 m）</td>
+</tr>
+<tr>
+<td>Penetration &#x2F; Contact Ratio</td>
+<td>数据质量</td>
+<td><strong>接触率没有方向性</strong>，需与真值对照</td>
+</tr>
+<tr>
+<td>User Study</td>
+<td>主观质量</td>
+<td>样本小，只能说明相对排序</td>
+</tr>
+</tbody></table>
+<p><strong>读表的三条纪律</strong>：</p>
+<ol>
+<li>先看”真值行”：真值的 FID 恒为 0，所以 FID 只能看<strong>相对差距</strong>；</li>
+<li>看消融是否<strong>同设定</strong>：本文 Table 3 的逐行消融比跨论文对比可信得多；</li>
+<li>看”代价”：接触率升高时，穿透是否也升高？本文增强数据就出现了这个权衡（OMOMO 0.009 → 0.011）。</li>
+</ol>
+<hr>
+<h2 id="9-术语速查表"><a href="#9-术语速查表" class="headerlink" title="9. 术语速查表"></a>9. 术语速查表</h2><table>
+<thead>
+<tr>
+<th>术语</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MoCap</td>
+<td>动作捕捉，HOI 数据的主要来源</td>
+</tr>
+<tr>
+<td>SMPL &#x2F; -H &#x2F; -X</td>
+<td>参数化人体模型（身体 &#x2F; +手 &#x2F; +手+表情）</td>
+</tr>
+<tr>
+<td>marker</td>
+<td>选定的一组体表顶点，本文的统一人体表示</td>
+</tr>
+<tr>
+<td>BPS</td>
+<td>Basis Point Set，点云到固定基点的距离编码</td>
+</tr>
+<tr>
+<td>SDF</td>
+<td>有符号距离场，内部为负</td>
+</tr>
+<tr>
+<td>contact ratio</td>
+<td>处于接触阈值内的人体顶点比例</td>
+</tr>
+<tr>
+<td>penetration</td>
+<td>最大负 SDF（穿透深度）</td>
+</tr>
+<tr>
+<td>floating</td>
+<td>该接触却悬空</td>
+</tr>
+<tr>
+<td>contact invariance</td>
+<td>接触结构在运动扰动下保持不变</td>
+</tr>
+<tr>
+<td>classifier guidance</td>
+<td>用分类器&#x2F;损失梯度在去噪中修正采样</td>
+</tr>
+<tr>
+<td>PD target</td>
+<td>物理仿真里的关节比例-微分控制目标</td>
+</tr>
+<tr>
+<td>p2f &#x2F; i2f</td>
+<td>past-to-future（预测）&#x2F; interaction-to-force（模仿）</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="10-建议的阅读路径"><a href="#10-建议的阅读路径" class="headerlink" title="10. 建议的阅读路径"></a>10. 建议的阅读路径</h2><ol>
+<li><strong>先读数据</strong>：InterAct 的 Sec. 3 + 补充材料 B（数据修正配方最完整）；</li>
+<li><strong>再读任务定义</strong>：Sec. 4，把 6 个任务的输入&#x2F;输出抄成一张表（本文档第 5 节）；</li>
+<li><strong>然后读基线</strong>：OMOMO（物体条件）、HOI-Diff（文本条件）、InterDiff（预测）——这三篇把”运动学 HOI 生成”的框架讲清楚了；</li>
+<li><strong>最后读物理路线</strong>：PhysHOI、InterMimic，理解”为什么物理方法对数据质量这么敏感”；</li>
+<li><strong>回到本文的 Table 5&#x2F;6&#x2F;7</strong>，体会”表示选择 &gt; 网络结构”这个在 HOI 领域反复出现的规律。</li>
+</ol>
+<hr>
+<h2 id="11-与本文的关系（一页总结）"><a href="#11-与本文的关系（一页总结）" class="headerlink" title="11. 与本文的关系（一页总结）"></a>11. 与本文的关系（一页总结）</h2><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>InterAct 的答案</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>数据从哪来</td>
+<td>合并 7 个既有 MoCap 数据集，统一到 marker + 30fps + 全局坐标</td>
+</tr>
+<tr>
+<td>数据质量怎么修</td>
+<td>手部修正 → 全身修正（接触&#x2F;穿透&#x2F;平滑&#x2F;重建）</td>
+</tr>
+<tr>
+<td>数据怎么扩</td>
+<td>物体位移 + 距离矩阵保真的对齐优化 + 过滤（+≈9 小时）</td>
+</tr>
+<tr>
+<td>人体怎么表示</td>
+<td>体表 marker（跨 SMPL-H&#x2F;SMPL-X，误差 &lt; 1 cm）</td>
+</tr>
+<tr>
+<td>物体怎么表示</td>
+<td>位姿 + BPS 形状编码</td>
+</tr>
+<tr>
+<td>任务怎么统一</td>
+<td>显式接触特征 $\eta$ + 多任务回归，$\mathcal G(\cdot)\mapsto\langle h,o,\eta\rangle$</td>
+</tr>
+<tr>
+<td>模型</td>
+<td>transformer 扩散（HOI-Diff 骨架）+ 四处改造 + 30 步引导</td>
+</tr>
+<tr>
+<td>证据</td>
+<td>6 任务 SOTA；预测任务上验证规模定律；物理模仿 90.7% vs 84.4%</td>
+</tr>
+<tr>
+<td>局限</td>
+<td>217 物体仍有限；大幅漂浮无法修正；统一超参；marker 与体型耦合</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="References"><a href="#References" class="headerlink" title="References"></a>References</h2><ul>
+<li>Xu, S., Li, D., Zhang, Y., Xu, X., Long, Q., Wang, Z., Lu, Y., Dong, S., Jiang, H., Gupta, A., Wang, Y.-X., &amp; Gui, L.-Y. (2025). <em>InterAct: Advancing Large-Scale Versatile 3D Human-Object Interaction Generation.</em> arXiv:2509.09555.</li>
+<li>本文引用的相关数据集&#x2F;方法（按论文参考文献）：GRAB（Taheri et al., ECCV 2020）、BEHAVE（Bhatnagar et al., CVPR 2022）、InterCap（Huang et al., GCPR 2022）、Chairs（Jiang et al., ICCV 2023）、HODome&#x2F;NeuralDome（Zhang et al., CVPR 2023）、OMOMO（Li et al., TOG 2023）、IMHD（Zhao et al., CVPR 2024）、InterDiff（Xu et al., ICCV 2023）、InterDreamer（Xu et al., 2024）、InterMimic（Xu et al., CVPR 2025）、HOI-Diff（Peng et al., 2023）、CHOIS（Li et al., 2023）、PhysHOI（Wang et al., 2023）、BPS（Prokudin et al., ICCV 2019）、SAGA（Wu et al., ECCV 2022）。</li>
+</ul>
+<hr>
+<p><em>Written by LLM-for-Zotero.</em></p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://captainjack-ai.github.io">Zhou Chenyu</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://captainjack-ai.github.io/2026/12/11/obs-Technotes-HOI-%E6%A6%82%E5%BF%B5%E9%80%9A%E8%A7%88-3D-%E4%BA%BA%E4%BD%93-%E7%89%A9%E4%BD%93%E4%BA%A4%E4%BA%92%E7%94%9F%E6%88%90/">https://captainjack-ai.github.io/2026/12/11/obs-Technotes-HOI-%E6%A6%82%E5%BF%B5%E9%80%9A%E8%A7%88-3D-%E4%BA%BA%E4%BD%93-%E7%89%A9%E4%BD%93%E4%BA%A4%E4%BA%92%E7%94%9F%E6%88%90/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://captainjack-ai.github.io" target="_blank">悲伤虾滑蛋</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E6%8A%80%E6%9C%AF%E7%AC%94%E8%AE%B0/">技术笔记</a></div><div class="post-share"><div class="social-share" data-image="/img/covers/photo-04.jpg" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2026/12/11/obs-Papernotes-FunHSI-%E7%AC%94%E8%AE%B0/" title="Open-Vocabulary Functional 3D Human-Scene Interaction Generation"><img class="cover" src="/img/covers/cover-paper.jpg" onerror="onerror=null;src='/img/theme/404.jpg'" alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">Open-Vocabulary Functional 3D Human-Scene Interaction Generation</div></div><div class="info-2"><div class="info-item-1"> 一句话：给定「若干张带位姿的 RGB-D 图 + 一句任务指令」，不训练任何模型，生成一个 3D 人体（SMPL-X），让他的手真正落在能完成该任务的功能部件上（旋钮、门把手、电话按键），同时让身体在场景里不穿模、脚踩得稳。  配套的领域入门笔记见 HSI-人-场景交互-入门-笔记。 0. 元信息   项目 内容    作者 Jie Liu, Yu Sun, Alpar Cseke, Yao Feng, Nicolas Heron, Michael J. Black, Yan Zhang   机构 Meshcapade、University of Amsterdam、Max Planck Institute for Intelligent Systems、Stanford University   任务 文本条件 + 场景条件的 3D 人-场景交互（HSI）单帧静态生成   关键卖点 训练无关（training-free）、开放词汇任务、功能性（functional） 而非只是”坐在沙发上”   输入 一组带位姿的 RGB-D 图像（主实验用 3 个视角）、相机参数、一句任务...</div></div></div></a><a class="pagination-related" href="/2026/12/11/obs-Papernotes-InterAct-(Xu-et-al.,-2025)-%E5%A4%A7%E8%A7%84%E6%A8%A1-3D-%E4%BA%BA-%E7%89%A9%E4%BA%A4%E4%BA%92%E5%9F%BA%E5%87%86%E7%B2%BE%E8%AF%BB/" title="InterAct: Advancing Large-Scale Versatile 3D Human-Object Interaction Generation"><img class="cover" src="/img/covers/photo-06.jpg" onerror="onerror=null;src='/img/theme/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">InterAct: Advancing Large-Scale Versatile 3D Human-Object Interaction Generation</div></div><div class="info-2"><div class="info-item-1"> 一句话：这篇论文的核心不是”提出了一个新生成网络”，而是先把 3D 人-物交互（HOI）的数据基础修好——把 7 个现成数据集合并、统一、纠错、再用”接触不变性”合成扩增，然后在统一表示下定义 6 个基准任务，并用一个多任务扩散模型证明”数据 + 统一建模”能同时打赢文本&#x2F;动作&#x2F;物体&#x2F;人体条件生成和交互预测。   Figure 1（原文）：InterAct 作为大规模 3D HOI 基准，覆盖六个 HOI 生成任务。  一、问题动机：HOI 生成的瓶颈在数据，不在模型论文的立论很直接：人体运动生成之所以能规模化，是因为有大规模 MoCap 数据集（AMASS、HumanML3D 等）。但一旦把”物体”加进来，问题变成四重叠加：  自由度增加（人有几十个关节 + 手部关节，物体还有 6-DoF...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/2026/11/27/obs-Technotes-CS224N_PPT%E9%80%90%E9%A1%B5%E5%AD%A6%E4%B9%A0%E6%8C%87%E5%AF%BC/" title="Stanford CS224N 汇报 PPT 逐页学习指导（理解优先版）"><img class="cover" src="/img/covers/photo-04.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-27</div><div class="info-item-2">Stanford CS224N 汇报 PPT 逐页学习指导（理解优先版）</div></div><div class="info-2"><div class="info-item-1"> 本文档与汇报演示文稿 CS224N_课程核心汇报.pptx 严格逐页对应（Slide 1 – Slide 14）。每一页都按照 “① 先讲人话（直觉与类比） → ② 再上专业原理与公式推导（把公式翻译成人话） → ③ 汇报自然衔接话术” 的顺序编排，确保你不仅自己能彻底听懂、能讲给同门听明白，还能在老师追问时给出严谨准确的数学推导。   Slide 1：Stanford CS224N 课程学习汇报（封面）① 先讲人话：这一页要解决什么听众疑问？老师和组员拿到一份涵盖 20 讲的大课汇报，心里第一个疑问一定是：“这门课这么长，你今天打算讲到哪？为什么停在这里？”  用一句话讲明白：CS224N 一共 20 讲，但到 Lecture 14 为止，现代 NLP（包括今天的大语言模型）最底层的四大基石——词向量、循环神经网络、注意力机制、Transformer 与预训练模型（BERT&#x2F;GPT）——就已经全部讲完了。后面的 15–20 讲属于在特定细分任务上的拓展（如指代消解、句法树网络、伦理偏见等）。汇报时主动“掐头留干”，老师反而会觉得你重点抓得准、有主次取舍意识。  ②...</div></div></div></a><a class="pagination-related" href="/2026/11/26/obs-Technotes-CS224N_%E6%A0%B8%E5%BF%83%E7%B2%BE%E8%A6%81%E7%AC%94%E8%AE%B0/" title="Stanford CS224N 核心精要笔记"><img class="cover" src="/img/covers/photo-04.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-26</div><div class="info-item-2">Stanford CS224N 核心精要笔记</div></div><div class="info-2"><div class="info-item-1"> 基于 Stanford CS224N（Natural Language Processing with Deep Learning）课程讲义与经典开源中文笔记（LooperXX、Datawhale、ApacheCN）提炼整理。聚焦核心原理、关键推导、工程直觉与易错点，辅以实例帮助理解。   一、词表示与词向量（Word Vectors）1.1 为什么需要词向量？ 传统离散表示（One-Hot Vector）的缺陷： 词表大小 $|V|$ 通常达数十万，向量维度极高且极度稀疏。 正交性（无语义相似性）：任意两个不同词的 One-Hot 向量内积为 0。 例子：motel = [0,0,0,0,1,0,0,0]，hotel = [0,0,0,0,0,0,0,1]，两者语义相近但内积为 0，模型无法泛化。   分布式语义（Distributional Semantics）： 核心思想（J.R. Firth）：*”You shall know a word by the company it...</div></div></div></a><a class="pagination-related" href="/2026/03/18/obs-Technotes-GitGuide/" title="Git 使用与分支管理完全指南"><img class="cover" src="/img/covers/photo-04.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-03-18</div><div class="info-item-2">Git 使用与分支管理完全指南</div></div><div class="info-2"><div class="info-item-1">Mar ,28 ,2026 Shanghai 1.创建Git仓库初始化一个Git仓库，使用git init命令。 添加文件到Git仓库，分两步：  使用命令git add &lt;file&gt;，注意，可反复多次使用，添加多个文件； 使用命令git commit -m &lt;message&gt;，完成。   2.撤销修改 场景1：当你改乱了工作区某个文件的内容，想直接丢弃工作区的修改时，用命令git checkout -- file。  场景2：当你不但改乱了工作区某个文件的内容，还添加到了暂存区时，想丢弃修改，分两步，第一步用命令git reset HEAD &lt;file&gt;，就回到了场景1，第二步按场景1操作。  场景3：已经提交了不合适的修改到版本库时，想要撤销本次提交，使用命令 git reset --hard commit_id    穿梭前，用git log可以查看提交历史，以便确定要回退到哪个版本。 要重返未来，用git reflog查看命令历史，以便确定要回到未来的哪个版本。 1$ git reset --hard...</div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/theme/avatar.jpg" onerror="this.onerror=null;this.src='/img/theme/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Zhou Chenyu</div><div class="author-info-description">AI、具身智能、论文精读与计算机科学个人知识库</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">40</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">57</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">5</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/xxxxxx"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/CaptainJack-ai" target="_blank" title="Github"><i class="fab fa-github" style="color: #24292e;"></i></a><a class="social-icon" href="mailto:shuzhouchenyu@icloud.com" target="_blank" title="Email"><i class="fas fa-envelope" style="color: #4a7dbe;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content"><p>欢迎来到我的个人网站！</p>
+<p>🙋‍♂️是谁？<br>—— 一个代码工匠,热衷解决“BUG星人”的入侵;</p>
+<p>🎵 会做啥？<br>—— 不止会码代码，还会弹吉他和玩架子鼓！</p>
+<p>🏓 兴趣？<br>—— 乒乓球、音乐、写博客，偶尔研究新技术，整点小创新！</p>
+<p>欢迎探索我的网站，有疑问或建议，直接留言吧！😄<br>Enjoy your stay 🎉</p>
+</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-HOI-%E5%88%B0%E5%BA%95%E6%8C%87%E4%BB%80%E4%B9%88"><span class="toc-number">1.</span> <span class="toc-text">1. HOI 到底指什么</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E4%B8%BA%E4%BB%80%E4%B9%88-HOI-%E6%AF%94%E2%80%9D%E7%94%9F%E6%88%90%E4%B8%80%E6%AE%B5%E8%B5%B0%E8%B7%AF%E2%80%9D%E9%9A%BE%E5%BE%97%E5%A4%9A"><span class="toc-number">2.</span> <span class="toc-text">2. 为什么 HOI 比”生成一段走路”难得多</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E5%BD%A2%E5%BC%8F%E5%8C%96%EF%BC%9A%E5%87%A0%E4%B8%AA%E5%BF%85%E9%A1%BB%E4%BC%9A%E7%9A%84%E9%87%8F"><span class="toc-number">3.</span> <span class="toc-text">3. 形式化：几个必须会的量</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-%E6%8E%A5%E8%A7%A6%EF%BC%88contact%EF%BC%89"><span class="toc-number">3.1.</span> <span class="toc-text">3.1 接触（contact）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-%E6%9C%89%E7%AC%A6%E5%8F%B7%E8%B7%9D%E7%A6%BB%EF%BC%88signed-distance-SDF%EF%BC%89"><span class="toc-number">3.2.</span> <span class="toc-text">3.2 有符号距离（signed distance &#x2F; SDF）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-3-%E6%8E%A5%E8%A7%A6%E7%8E%87%EF%BC%88contact-ratio%EF%BC%89"><span class="toc-number">3.3.</span> <span class="toc-text">3.3 接触率（contact ratio）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-4-%E6%8E%A5%E8%A7%A6%E4%B8%8D%E5%8F%98%E6%80%A7%EF%BC%88contact-interaction-invariance%EF%BC%89"><span class="toc-number">3.4.</span> <span class="toc-text">3.4 接触不变性（contact &#x2F; interaction invariance）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E8%A1%A8%E7%A4%BA%E5%B1%82%EF%BC%9AHOI-%E8%AE%BA%E6%96%87%E7%9A%84%E2%80%9D%E5%9D%90%E6%A0%87%E7%B3%BB%E7%BB%9F%E4%B8%80%E2%80%9D%E9%97%AE%E9%A2%98"><span class="toc-number">4.</span> <span class="toc-text">4. 表示层：HOI 论文的”坐标系统一”问题</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#4-1-%E4%BA%BA%E4%BD%93%E8%A1%A8%E7%A4%BA"><span class="toc-number">4.1.</span> <span class="toc-text">4.1 人体表示</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-2-%E7%89%A9%E4%BD%93%E8%A1%A8%E7%A4%BA"><span class="toc-number">4.2.</span> <span class="toc-text">4.2 物体表示</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-3-%E4%BA%A4%E4%BA%92%E8%A1%A8%E7%A4%BA%EF%BC%9A%E6%8A%8A%E2%80%9D%E5%85%B3%E7%B3%BB%E2%80%9D%E6%98%BE%E5%BC%8F%E5%8C%96"><span class="toc-number">4.3.</span> <span class="toc-text">4.3 交互表示：把”关系”显式化</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E4%BB%BB%E5%8A%A1%E8%B0%B1%E7%B3%BB%EF%BC%9AHOI-%E8%83%BD%E2%80%9D%E7%94%9F%E6%88%90%E2%80%9D%E4%BB%80%E4%B9%88"><span class="toc-number">5.</span> <span class="toc-text">5. 任务谱系：HOI 能”生成”什么</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-%E6%96%B9%E6%B3%95%E6%B5%81%E6%B4%BE%EF%BC%9A%E4%B8%A4%E6%9D%A1%E8%B7%AF"><span class="toc-number">6.</span> <span class="toc-text">6. 方法流派：两条路</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#6-1-%E8%BF%90%E5%8A%A8%E5%AD%A6%E7%94%9F%E6%88%90%EF%BC%88kinematic-%E6%89%A9%E6%95%A3%E6%A8%A1%E5%9E%8B%E4%B8%BA%E4%B8%BB%EF%BC%89"><span class="toc-number">6.1.</span> <span class="toc-text">6.1 运动学生成（kinematic, 扩散模型为主）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-%E7%89%A9%E7%90%86%E6%8E%A7%E5%88%B6%EF%BC%88physics-based-RL-%E4%B8%BA%E4%B8%BB%EF%BC%89"><span class="toc-number">6.2.</span> <span class="toc-text">6.2 物理控制（physics-based, RL 为主）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-3-%E6%B7%B7%E5%90%88%E4%B8%8E%E2%80%9D%E4%BB%A5%E6%95%B0%E6%8D%AE%E4%B8%BA%E4%B8%AD%E5%BF%83%E2%80%9D%E7%9A%84%E7%AC%AC%E4%B8%89%E6%9D%A1%E8%B7%AF"><span class="toc-number">6.3.</span> <span class="toc-text">6.3 混合与”以数据为中心”的第三条路</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-%E6%95%B0%E6%8D%AE%EF%BC%9AHOI-%E9%A2%86%E5%9F%9F%E7%9A%84%E7%9C%9F%E6%AD%A3%E7%93%B6%E9%A2%88"><span class="toc-number">7.</span> <span class="toc-text">7. 数据：HOI 领域的真正瓶颈</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#7-1-%E4%B8%BA%E4%BB%80%E4%B9%88%E6%95%B0%E6%8D%AE%E6%AF%94%E6%A8%A1%E5%9E%8B%E6%9B%B4%E5%8D%A1"><span class="toc-number">7.1.</span> <span class="toc-text">7.1 为什么数据比模型更卡</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-2-%E4%BC%AA%E5%BD%B1%E7%9A%84%E4%B8%89%E7%A7%8D%E5%85%B8%E5%9E%8B%E5%BD%A2%E6%80%81%EF%BC%88%E8%AE%BA%E6%96%87%E7%9A%84%E5%8A%A8%E6%9C%BA%EF%BC%89"><span class="toc-number">7.2.</span> <span class="toc-text">7.2 伪影的三种典型形态（论文的动机）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-3-InterAct-%E7%9A%84%E4%BF%AE%E6%B3%95%EF%BC%8C%E6%8A%BD%E8%B1%A1%E6%88%90%E9%80%9A%E7%94%A8%E9%85%8D%E6%96%B9"><span class="toc-number">7.3.</span> <span class="toc-text">7.3 InterAct 的修法，抽象成通用配方</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#8-%E8%AF%84%E6%B5%8B%EF%BC%9AHOI-%E6%8C%87%E6%A0%87%E9%87%8C%E7%9A%84%E9%99%B7%E9%98%B1"><span class="toc-number">8.</span> <span class="toc-text">8. 评测：HOI 指标里的陷阱</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#9-%E6%9C%AF%E8%AF%AD%E9%80%9F%E6%9F%A5%E8%A1%A8"><span class="toc-number">9.</span> <span class="toc-text">9. 术语速查表</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#10-%E5%BB%BA%E8%AE%AE%E7%9A%84%E9%98%85%E8%AF%BB%E8%B7%AF%E5%BE%84"><span class="toc-number">10.</span> <span class="toc-text">10. 建议的阅读路径</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#11-%E4%B8%8E%E6%9C%AC%E6%96%87%E7%9A%84%E5%85%B3%E7%B3%BB%EF%BC%88%E4%B8%80%E9%A1%B5%E6%80%BB%E7%BB%93%EF%BC%89"><span class="toc-number">11.</span> <span class="toc-text">11. 与本文的关系（一页总结）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#References"><span class="toc-number">12.</span> <span class="toc-text">References</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/2026/12/11/obs-Papernotes-HSI-%E4%BA%BA-%E5%9C%BA%E6%99%AF%E4%BA%A4%E4%BA%92-%E5%85%A5%E9%97%A8-%E7%AC%94%E8%AE%B0/" title="HSI（人-场景交互）入门笔记：概念、表征、路线与评测"><img src="/img/covers/cover-paper.jpg" onerror="this.onerror=null;this.src='/img/theme/404.jpg'" alt="HSI（人-场景交互）入门笔记：概念、表征、路线与评测"/></a><div class="content"><a class="title" href="/2026/12/11/obs-Papernotes-HSI-%E4%BA%BA-%E5%9C%BA%E6%99%AF%E4%BA%A4%E4%BA%92-%E5%85%A5%E9%97%A8-%E7%AC%94%E8%AE%B0/" title="HSI（人-场景交互）入门笔记：概念、表征、路线与评测">HSI（人-场景交互）入门笔记：概念、表征、路线与评测</a><time datetime="2026-12-10T16:36:46.000Z" title="发表于 2026-12-11 00:36:46">2026-12-11</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/11/obs-Papernotes-FunHSI-%E7%AC%94%E8%AE%B0/" title="Open-Vocabulary Functional 3D Human-Scene Interaction Generation"><img src="/img/covers/cover-paper.jpg" onerror="this.onerror=null;this.src='/img/theme/404.jpg'" alt="Open-Vocabulary Functional 3D Human-Scene Interaction Generation"/></a><div class="content"><a class="title" href="/2026/12/11/obs-Papernotes-FunHSI-%E7%AC%94%E8%AE%B0/" title="Open-Vocabulary Functional 3D Human-Scene Interaction Generation">Open-Vocabulary Functional 3D Human-Scene Interaction Generation</a><time datetime="2026-12-10T16:36:46.000Z" title="发表于 2026-12-11 00:36:46">2026-12-11</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/11/obs-Technotes-HOI-%E6%A6%82%E5%BF%B5%E9%80%9A%E8%A7%88-3D-%E4%BA%BA%E4%BD%93-%E7%89%A9%E4%BD%93%E4%BA%A4%E4%BA%92%E7%94%9F%E6%88%90/" title="HOI 概念通览：3D 人体-物体交互生成"><img src="/img/covers/photo-04.jpg" onerror="this.onerror=null;this.src='/img/theme/404.jpg'" alt="HOI 概念通览：3D 人体-物体交互生成"/></a><div class="content"><a class="title" href="/2026/12/11/obs-Technotes-HOI-%E6%A6%82%E5%BF%B5%E9%80%9A%E8%A7%88-3D-%E4%BA%BA%E4%BD%93-%E7%89%A9%E4%BD%93%E4%BA%A4%E4%BA%92%E7%94%9F%E6%88%90/" title="HOI 概念通览：3D 人体-物体交互生成">HOI 概念通览：3D 人体-物体交互生成</a><time datetime="2026-12-10T16:36:09.000Z" title="发表于 2026-12-11 00:36:09">2026-12-11</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/11/obs-Papernotes-InterAct-(Xu-et-al.,-2025)-%E5%A4%A7%E8%A7%84%E6%A8%A1-3D-%E4%BA%BA-%E7%89%A9%E4%BA%A4%E4%BA%92%E5%9F%BA%E5%87%86%E7%B2%BE%E8%AF%BB/" title="InterAct: Advancing Large-Scale Versatile 3D Human-Object Interaction Generation"><img src="/img/covers/photo-06.jpg" onerror="this.onerror=null;this.src='/img/theme/404.jpg'" alt="InterAct: Advancing Large-Scale Versatile 3D Human-Object Interaction Generation"/></a><div class="content"><a class="title" href="/2026/12/11/obs-Papernotes-InterAct-(Xu-et-al.,-2025)-%E5%A4%A7%E8%A7%84%E6%A8%A1-3D-%E4%BA%BA-%E7%89%A9%E4%BA%A4%E4%BA%92%E5%9F%BA%E5%87%86%E7%B2%BE%E8%AF%BB/" title="InterAct: Advancing Large-Scale Versatile 3D Human-Object Interaction Generation">InterAct: Advancing Large-Scale Versatile 3D Human-Object Interaction Generation</a><time datetime="2026-12-10T16:35:47.000Z" title="发表于 2026-12-11 00:35:47">2026-12-11</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/11/obs-Papernotes-Agentic-Robots-2026-00-%E5%AF%BC%E8%AF%BB%E4%B8%8E%E6%80%BB%E8%A7%88/" title="Agentic Robots 综述 · 00 导读与总览"><img src="/img/covers/photo-05.jpg" onerror="this.onerror=null;this.src='/img/theme/404.jpg'" alt="Agentic Robots 综述 · 00 导读与总览"/></a><div class="content"><a class="title" href="/2026/12/11/obs-Papernotes-Agentic-Robots-2026-00-%E5%AF%BC%E8%AF%BB%E4%B8%8E%E6%80%BB%E8%A7%88/" title="Agentic Robots 综述 · 00 导读与总览">Agentic Robots 综述 · 00 导读与总览</a><time datetime="2026-12-10T16:23:00.000Z" title="发表于 2026-12-11 00:23:00">2026-12-11</time></div></div></div></div></div></div></main><footer id="footer" style="background-image: url(/img/covers/photo-04.jpg);"><div id="footer-wrap"><div class="copyright">&copy;2024 - 2026 By Zhou Chenyu</div><div class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="translateLink" type="button" title="简繁转换">繁</button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><script src="/js/tw_cn.js"></script><script src="https://cdn.jsdelivr.net/npm/medium-zoom/dist/medium-zoom.min.js"></script><script src="https://cdn.jsdelivr.net/npm/instant.page/instantpage.min.js" type="module"></script><script src="https://cdn.jsdelivr.net/npm/node-snackbar/dist/snackbar.min.js"></script><script>(() => {
+  const panguFn = () => {
+    if (typeof pangu === 'object') pangu.autoSpacingPage()
+    else {
+      btf.getScript('https://cdn.jsdelivr.net/npm/pangu/dist/browser/pangu.min.js')
+        .then(() => {
+          pangu.autoSpacingPage()
+        })
+    }
+  }
+
+  const panguInit = () => {
+    if (false){
+      GLOBAL_CONFIG_SITE.isPost && panguFn()
+    } else {
+      panguFn()
+    }
+  }
+
+  btf.addGlobalFn('pjaxComplete', panguInit, 'pangu')
+  document.addEventListener('DOMContentLoaded', panguInit)
+})()</script><div class="js-pjax"><script>(() => {
+  const loadMathjax = () => {
+    if (!window.MathJax) {
+      window.MathJax = {
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          tags: 'none',
+        },
+        chtml: {
+          scale: 1.1
+        },
+        options: {
+          enableMenu: true,
+          renderActions: {
+            findScript: [10, doc => {
+              for (const node of document.querySelectorAll('script[type^="math/tex"]')) {
+                const display = !!node.type.match(/; *mode=display/)
+                const math = new doc.options.MathItem(node.textContent, doc.inputJax[0], display)
+                const text = document.createTextNode('')
+                node.parentNode.replaceChild(text, node)
+                math.start = {node: text, delim: '', n: 0}
+                math.end = {node: text, delim: '', n: 0}
+                doc.math.push(math)
+              }
+            }, '']
+          }
+        }
+      }
+      
+      const script = document.createElement('script')
+      script.src = 'https://cdn.jsdelivr.net/npm/mathjax/es5/tex-mml-chtml.min.js'
+      script.id = 'MathJax-script'
+      script.async = true
+      document.head.appendChild(script)
+    } else {
+      MathJax.startup.document.state(0)
+      MathJax.texReset()
+      MathJax.typesetPromise()
+    }
+  }
+
+  btf.addGlobalFn('encrypt', loadMathjax, 'mathjax')
+  window.pjax ? loadMathjax() : window.addEventListener('load', loadMathjax)
+})()</script><script>(() => {
+  const runMermaid = ele => {
+    window.loadMermaid = true
+    const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default'
+
+    ele.forEach((item, index) => {
+      const mermaidSrc = item.firstElementChild
+      const mermaidThemeConfig = `%%{init:{ 'theme':'${theme}'}}%%\n`
+      const mermaidID = `mermaid-${index}`
+      const mermaidDefinition = mermaidThemeConfig + mermaidSrc.textContent
+
+      const renderFn = mermaid.render(mermaidID, mermaidDefinition)
+      const renderMermaid = svg => {
+        mermaidSrc.insertAdjacentHTML('afterend', svg)
+      }
+
+      // mermaid v9 and v10 compatibility
+      typeof renderFn === 'string' ? renderMermaid(renderFn) : renderFn.then(({ svg }) => renderMermaid(svg))
+    })
+  }
+
+  const codeToMermaid = () => {
+    const codeMermaidEle = document.querySelectorAll('pre > code.mermaid')
+    if (codeMermaidEle.length === 0) return
+
+    codeMermaidEle.forEach(ele => {
+      const preEle = document.createElement('pre')
+      preEle.className = 'mermaid-src'
+      preEle.hidden = true
+      preEle.textContent = ele.textContent
+      const newEle = document.createElement('div')
+      newEle.className = 'mermaid-wrap'
+      newEle.appendChild(preEle)
+      ele.parentNode.replaceWith(newEle)
+    })
+  }
+
+  const loadMermaid = () => {
+    if (false) codeToMermaid()
+    const $mermaid = document.querySelectorAll('#article-container .mermaid-wrap')
+    if ($mermaid.length === 0) return
+
+    const runMermaidFn = () => runMermaid($mermaid)
+    btf.addGlobalFn('themeChange', runMermaidFn, 'mermaid')
+    window.loadMermaid ? runMermaidFn() : btf.getScript('https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js').then(runMermaidFn)
+  }
+
+  btf.addGlobalFn('encrypt', loadMermaid, 'mermaid')
+  window.pjax ? loadMermaid() : document.addEventListener('DOMContentLoaded', loadMermaid)
+})()</script></div><script id="canvas_nest" defer="defer" color="0,0,255" opacity="0.7" zIndex="-1" count="99" mobile="false" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/canvas-nest.min.js"></script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>

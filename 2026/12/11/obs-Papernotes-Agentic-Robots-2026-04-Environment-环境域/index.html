@@ -1,0 +1,833 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>Agentic Robots 综述 · 04 Environment 域：世界、任务与测试 | 悲伤虾滑蛋</title><meta name="author" content="Zhou Chenyu"><meta name="copyright" content="Zhou Chenyu"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="本域回答的问题 智能体应构建什么世界、什么任务、什么测试？三类：Reconstruction（重建）｜Task Generation（任务生成）｜Benchmarking（评测）。论文的立场很鲜明：**”环境”不是背景板，而是 agent 可以直接编辑的对象**——它造世界、造任务、造考卷。 返回 00-导读与总览｜上一篇 03-Data-数据域｜下一篇 05-Harness-运行时域    0.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Agentic Robots 综述 · 04 Environment 域：世界、任务与测试">
+<meta property="og:url" content="https://captainjack-ai.github.io/2026/12/11/obs-Papernotes-Agentic-Robots-2026-04-Environment-%E7%8E%AF%E5%A2%83%E5%9F%9F/index.html">
+<meta property="og:site_name" content="悲伤虾滑蛋">
+<meta property="og:description" content="本域回答的问题 智能体应构建什么世界、什么任务、什么测试？三类：Reconstruction（重建）｜Task Generation（任务生成）｜Benchmarking（评测）。论文的立场很鲜明：**”环境”不是背景板，而是 agent 可以直接编辑的对象**——它造世界、造任务、造考卷。 返回 00-导读与总览｜上一篇 03-Data-数据域｜下一篇 05-Harness-运行时域    0.">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://captainjack-ai.github.io/img/covers/cover-paper.jpg">
+<meta property="article:published_time" content="2026-12-10T16:23:00.000Z">
+<meta property="article:modified_time" content="2026-12-10T16:23:00.000Z">
+<meta property="article:author" content="Zhou Chenyu">
+<meta property="article:tag" content="agentic-robotics">
+<meta property="article:tag" content="论文精读">
+<meta property="article:tag" content="simulation">
+<meta property="article:tag" content="benchmark">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://captainjack-ai.github.io/img/covers/cover-paper.jpg"><link rel="shortcut icon" href="/img/theme/favicon.ico"><link rel="canonical" href="https://captainjack-ai.github.io/2026/12/11/obs-Papernotes-Agentic-Robots-2026-04-Environment-%E7%8E%AF%E5%A2%83%E5%9F%9F/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/node-snackbar/dist/snackbar.min.css" media="print" onload="this.media='all'"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: {"defaultEncoding":2,"translateDelay":0,"msgToTraditionalChinese":"繁","msgToSimplifiedChinese":"簡"},
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":400,"highlightFullpage":true,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: {"limitCount":250,"languages":{"author":"作者: Zhou Chenyu","link":"链接: ","source":"来源: 悲伤虾滑蛋","info":"著作权归作者所有。商业转载请联系作者获得授权，非商业转载请注明出处。"}},
+  lightbox: 'medium_zoom',
+  Snackbar: {"chs_to_cht":"已切换为繁体中文","cht_to_chs":"已切换为简体中文","day_to_night":"已切换为深色模式","night_to_day":"已切换为浅色模式","bgLight":"#49b1f5","bgDark":"#1f1f1f","position":"bottom-left"},
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyload: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'Agentic Robots 综述 · 04 Environment 域：世界、任务与测试',
+  isPost: true,
+  isHome: false,
+  isHighlightShrink: undefined,
+  isToc: true,
+  isShuoshuo: false
+}</script><meta name="generator" content="Hexo 7.3.0"></head><body><div id="web_bg" style="background-image: url(/img/banner/background.jpeg);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/theme/avatar.jpg" onerror="onerror=null;src='/img/theme/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">40</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">57</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">5</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-heartbeat"></i><span> 清单</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/music/"><i class="fa-fw fas fa-music"></i><span> 音乐</span></a></li><li><a class="site-page child" href="/Gallery/"><i class="fa-fw fas fa-images"></i><span> 照片</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background-image: url(/img/covers/cover-paper.jpg);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">悲伤虾滑蛋</span></a><a class="nav-page-title" href="/"><span class="site-name">Agentic Robots 综述 · 04 Environment 域：世界、任务与测试</span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-heartbeat"></i><span> 清单</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/music/"><i class="fa-fw fas fa-music"></i><span> 音乐</span></a></li><li><a class="site-page child" href="/Gallery/"><i class="fa-fw fas fa-images"></i><span> 照片</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">Agentic Robots 综述 · 04 Environment 域：世界、任务与测试</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-10T16:23:00.000Z" title="发表于 2026-12-11 00:23:00">2026-12-11</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-10T16:23:00.000Z" title="更新于 2026-12-11 00:23:00">2026-12-11</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BB/">论文精读</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">4.5k</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>14分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><div class="note info flat"><p><strong>本域回答的问题</strong></p>
+<p><strong>智能体应构建什么世界、什么任务、什么测试？</strong><br>三类：Reconstruction（重建）｜Task Generation（任务生成）｜Benchmarking（评测）。<br>论文的立场很鲜明：**”环境”不是背景板，而是 agent 可以直接编辑的对象**——它造世界、造任务、造考卷。</p>
+<p>返回 <a href="/2026/12/11/obs-Papernotes-Agentic-Robots-2026-00-%E5%AF%BC%E8%AF%BB%E4%B8%8E%E6%80%BB%E8%A7%88/">00-导读与总览</a>｜上一篇 <a href="/2026/12/11/obs-Papernotes-Agentic-Robots-2026-03-Data-%E6%95%B0%E6%8D%AE%E5%9F%9F/">03-Data-数据域</a>｜下一篇 <a href="/2026/12/11/obs-Papernotes-Agentic-Robots-2026-05-Harness-%E8%BF%90%E8%A1%8C%E6%97%B6%E5%9F%9F/">05-Harness-运行时域</a></p>
+</div>
+
+<hr>
+<h2 id="0-一个贯穿全章的实例（Figure-6）"><a href="#0-一个贯穿全章的实例（Figure-6）" class="headerlink" title="0. 一个贯穿全章的实例（Figure 6）"></a>0. 一个贯穿全章的实例（Figure 6）</h2><p>抽屉任务要三样东西同时成立：</p>
+<table>
+<thead>
+<tr>
+<th>要素</th>
+<th>出问题时的现象</th>
+<th>归哪个类别修</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>场景</strong></td>
+<td>仿真抽屉卡住不动</td>
+<td>Reconstruction：回去查关节模型</td>
+</tr>
+<tr>
+<td><strong>任务</strong></td>
+<td>移动障碍物后托盘够不到</td>
+<td>Task Generation：生成了不可行任务</td>
+</tr>
+<tr>
+<td><strong>评测</strong></td>
+<td>方块最后停在托盘外</td>
+<td>Benchmarking：协议规定”进托盘才算成功”</td>
+</tr>
+</tbody></table>
+<div class="note primary flat"><p><strong>这张图的核心</strong></p>
+<p><strong>“机器人失败了”这句话没有信息量</strong>，必须能定位到”世界错了、任务错了、还是判分错了”。三类分开检查，失败才可归因。</p>
+</div>
+
+<hr>
+<h2 id="一、6-1-Reconstruction：把观测变成”能跑”的场景"><a href="#一、6-1-Reconstruction：把观测变成”能跑”的场景" class="headerlink" title="一、6.1 Reconstruction：把观测变成”能跑”的场景"></a>一、6.1 Reconstruction：把观测变成”能跑”的场景</h2><p>定义：重建把观测、演示或指定布局变成<strong>可执行场景</strong>。它必须恢复三样东西：<strong>任务用到的结构</strong>、<strong>交互引起的变化</strong>、<strong>agent 可检查与修订的接口</strong>。</p>
+<p>判据（原文）：<strong>检查应暴露”影响执行”的错误，而不是只奖励视觉相似</strong>。</p>
+<h3 id="1-1-静态结构（Static-Structure）"><a href="#1-1-静态结构（Static-Structure）" class="headerlink" title="1.1 静态结构（Static Structure）"></a>1.1 静态结构（Static Structure）</h3><p>包含物体、位姿、支撑关系、以及”让场景稳定”的属性。</p>
+<table>
+<thead>
+<tr>
+<th>系统</th>
+<th>机制</th>
+<th>检查什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>ARSTAG</strong></td>
+<td>重建指令相关物体与支撑关系，把身份链到分割 mask，采演示前先修位姿</td>
+<td>身份与位姿一致性</td>
+</tr>
+<tr>
+<td><strong>SimFoundry</strong></td>
+<td>视频分解为 mesh 与关节部件，稳定场景，生成 digital-cousin 变体</td>
+<td>稳定性</td>
+</tr>
+<tr>
+<td><strong>Genie Sim 3.0</strong></td>
+<td>从资产库组装场景</td>
+<td>资产拼接</td>
+</tr>
+<tr>
+<td><strong>RoboLab</strong></td>
+<td>把稳定性仿真的<strong>位移误差</strong>回传给生成器</td>
+<td>位移</td>
+</tr>
+<tr>
+<td><strong>RoboPlayground</strong></td>
+<td>让目标构型沉降稳定，若成功谓词失败则修任务代码</td>
+<td>谓词</td>
+</tr>
+<tr>
+<td><strong>GIF</strong></td>
+<td>物体沉降后检查请求的关系，再生成演示</td>
+<td>关系</td>
+</tr>
+</tbody></table>
+<p>→ 这些检查把重建”绑在支撑、接触、任务可行性”上，而不是渲染好看。</p>
+<p><strong>GR00T 2 的装配环境</strong>给了一个很具体的洞见：<strong>同一个物体可能需要两套碰撞模型</strong>。抓玩具拖拉机机体只需整体外形；插入与穿线需要更细的孔与螺纹模型。作者让人类专家审阅交互，并在仿真中回放真机演示来测抓取、插入、紧固。</p>
+<h3 id="1-2-动态与关节结构（Dynamic-Articulated）"><a href="#1-2-动态与关节结构（Dynamic-Articulated）" class="headerlink" title="1.2 动态与关节结构（Dynamic &#x2F; Articulated）"></a>1.2 动态与关节结构（Dynamic &#x2F; Articulated）</h3><p>静态正确 ≠ 对新动作响应正确。</p>
+<table>
+<thead>
+<tr>
+<th>系统</th>
+<th>做什么</th>
+<th>论文的限定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Agentic Real2Sim</strong></td>
+<td>识别任务相关物体、重建 mesh、跟踪 6-DoF 位姿，可选 VLM 精修</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Video2World</strong></td>
+<td>评测”从具身视频恢复场景 + 控制程序”的编码 agent</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>4DCodeBench</strong></td>
+<td>测代码式动态重建（解析运动 &#x2F; 关键帧 &#x2F; 仿真）</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Real2Worlds2Real</strong></td>
+<td>从 RGB 图像或视频建数字孪生，可改物体与布局但保留任务所需交互；看到”物体滑动”就用仿真试摩擦系数并与录像比对</td>
+<td>见下</td>
+</tr>
+<tr>
+<td><strong>Gym-Anything for Robotics</strong></td>
+<td>给编码 agent 一个物理活动去仿真；倒酒例子建模”空气如何进入倾斜瓶”并对照测量校空瓶速率；另一些 agent 测试”合法机器人动作能否弄坏它”</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Articulate-Anything</strong></td>
+<td>渲染生成连杆&#x2F;关节代码，与输入比对，修订后导出 URDF</td>
+<td>需运动学测试</td>
+</tr>
+<tr>
+<td><strong>Articraft</strong></td>
+<td>用代码指定部件、关节、测试，靠编译与几何诊断指导修复</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>CoDimRecon</strong></td>
+<td>可变形资产：曲线、曲面、体，通过仿真测试</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>DiagGen</strong></td>
+<td>把诊断失败路由到分割&#x2F;材质&#x2F;mesh 修复</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>DexAgent</strong></td>
+<td>先为刚体&#x2F;关节&#x2F;可变形物体选重建技能与验证器，再生成轨迹与训练数据</td>
+<td>—</td>
+</tr>
+</tbody></table>
+<div class="note primary flat"><p><strong>关键区分（论文原话的要点）</strong></p>
+<p>**”匹配观测到的运动”不等于”对新动作响应正确”**，所以这是两种不同的检查。回放能对上，只说明”像”，不说明”能用”。</p>
+</div>
+
+<p><strong>Real2Worlds2Real 的齿轮插入实验（全章最硬的对照之一）</strong>：用同一批视频，分别用 Real2Worlds2Real、PolaRiS、SimFoundry 建三个孪生场景；从 60 条真机演示训练的策略出发，用相同流程与数据预算在各孪生里精修。每方法 30 次试验：</p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>成功次数</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Real2Worlds2Real 孪生</td>
+<td><strong>28 &#x2F; 30</strong></td>
+</tr>
+<tr>
+<td>PolaRiS 孪生</td>
+<td>18 &#x2F; 30</td>
+</tr>
+<tr>
+<td>SimFoundry 孪生</td>
+<td>12 &#x2F; 30</td>
+</tr>
+<tr>
+<td>只用初始策略</td>
+<td>13 &#x2F; 30</td>
+</tr>
+<tr>
+<td>直接在真机继续训练</td>
+<td>26 &#x2F; 30</td>
+</tr>
+</tbody></table>
+<p>作者把 SimFoundry 迁移差归因于<strong>重建缺了齿轮齿、轴间距不对</strong>。→ 这是”重建误差 → 策略迁移失败”的因果链证据，比”渲染像不像”有说服力得多。</p>
+<h3 id="1-3-构建接口与修订（Interfaces-and-Revision）"><a href="#1-3-构建接口与修订（Interfaces-and-Revision）" class="headerlink" title="1.3 构建接口与修订（Interfaces and Revision）"></a>1.3 构建接口与修订（Interfaces and Revision）</h3><p>接口决定 agent”能改什么”。</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>代表</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>结构化编辑</strong></td>
+<td>SceneSmith（designer &#x2F; critic &#x2F; orchestrator 三角色 + 回滚）、SAGE（放置&#x2F;移动&#x2F;删除，拒绝或修复不稳定布局）、EmbodiedGen V2（持久世界状态上的类型化场景图操作）</td>
+<td><strong>受约束的 API 缩小错误空间</strong>，但表达力有限</td>
+</tr>
+<tr>
+<td><strong>代码生成</strong></td>
+<td>ChronoAgentic（PyChrono 代码生成与修复）、SimCoder（编译&#x2F;碰撞&#x2F;物理&#x2F;视觉反馈）、LEGO-Anything（Blender 反复执行重建图像）、Code4Scene（Unreal 场景编辑检查支撑&#x2F;穿插&#x2F;导航可用性）</td>
+<td>表达力强，但<strong>需要软件、几何、物理三层检查</strong></td>
+</tr>
+</tbody></table>
+<p><strong>两个”检查驱动修订”的例子</strong>：</p>
+<ul>
+<li><strong>LiteReality-Agent</strong>：编辑从 RGB-D 扫描重建的房间；编码 agent 把渲染视图与同视角照片比对，再检查物体是否相交、家具是否有支撑。10 个房间、611 个视图：平均绝对深度误差 <strong>10.50 cm vs LiteReality 15.03 cm</strong>；另在 MuJoCo 厨房里演示了摇晃与抓取。</li>
+<li><strong>RoboUniverse-10K</strong>：从真机演示出发，编码 agent 建 Isaac Sim 场景 + 参考控制器 + 验证器；第二个 agent 比对”仿真交互与视频”，再重置场景重跑控制器；还检查”验证器是否拒绝失败尝试、接受其他合法解”。检查失败就把环境退回修订。最终 <strong>10,807 个环境：10,307 训练 + 500 留出</strong>。</li>
+</ul>
+<h3 id="1-4-修订要匹配下游用途"><a href="#1-4-修订要匹配下游用途" class="headerlink" title="1.4 修订要匹配下游用途"></a>1.4 修订要匹配下游用途</h3><ul>
+<li><strong>RAPID</strong>：用 agent 写的可行性过滤器筛”扰动后的仿真变体”，部署时把产生的原语与策略代码固定。</li>
+<li><strong>Awomo-SimDataEngine</strong>：分阶段建世界，带验收检查与依赖感知修复。</li>
+<li><strong>DexSim2Real</strong>：VLM 真实感评论家 + LLM 技能课程，调仿真随机化以利 sim2real。</li>
+</ul>
+<div class="note warning flat"><p><strong>论文的收尾判断</strong></p>
+<p>“Appearance and stability checks cannot replace contact, friction, reachability, or downstream execution tests.”（§6.1）<br>外观与稳定性检查，替代不了接触、摩擦、可达性与下游执行测试。<strong>这是重建评测的分级原则</strong>：视觉级 → 物理级 → 任务级，越往后越贵也越可信。</p>
+</div>
+
+<hr>
+<h2 id="二、6-2-Task-Generation：定义”要做什么”和”练什么”"><a href="#二、6-2-Task-Generation：定义”要做什么”和”练什么”" class="headerlink" title="二、6.2 Task Generation：定义”要做什么”和”练什么”"></a>二、6.2 Task Generation：定义”要做什么”和”练什么”</h2><p>任务生成规定：<strong>目标、初始状态、约束、成功条件</strong>。它既包括”造出可执行任务”，也包括”随学习者变化调整任务分布”。</p>
+<h3 id="2-1-可执行任务构建"><a href="#2-1-可执行任务构建" class="headerlink" title="2.1 可执行任务构建"></a>2.1 可执行任务构建</h3><table>
+<thead>
+<tr>
+<th>系统</th>
+<th>输入 → 输出</th>
+<th>检查点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>GenSim</strong></td>
+<td>写仿真任务库代码</td>
+<td>代码可执行</td>
+</tr>
+<tr>
+<td><strong>RoboGen</strong></td>
+<td>任务提议 + 场景 + 监督</td>
+<td>端到端可跑</td>
+</tr>
+<tr>
+<td><strong>Video2Policy</strong></td>
+<td>互联网视频 → 任务代码 + 奖励</td>
+<td>视频语义对齐</td>
+</tr>
+<tr>
+<td><strong>RoboLab</strong></td>
+<td>能力轴 + 谓词 + 资产约束 → 任务；语法与资产错误回传生成器</td>
+<td>语法&#x2F;资产</td>
+</tr>
+<tr>
+<td><strong>HARBOR</strong></td>
+<td>检查场景阶段、初始化、终止、动作、观测</td>
+<td>接口契约</td>
+</tr>
+<tr>
+<td><strong>Scene2Demo</strong></td>
+<td>用”物体-动作图”串联子任务，生成可执行初始与目标条件</td>
+<td>图连通性</td>
+</tr>
+<tr>
+<td><strong>PARTNR</strong></td>
+<td>过滤生成指令与初始状态，为命题&#x2F;依赖&#x2F;时序约束建评估器</td>
+<td>约束可判定</td>
+</tr>
+</tbody></table>
+<p><strong>单个场景可支撑多个目标</strong>：Gym-Anything 里 agent 选初始状态、写指令、建验证器；倒酒任务同时检查”倒进目标杯多少、有没有洒、瓶子有没有放回杯垫”。</p>
+<p><strong>人机交互与物理可行性</strong>：</p>
+<ul>
+<li><strong>FATE</strong>：把静态语义检查、几何检查、前置条件检查，与动态执行检查分开，修失败的那个部件。</li>
+<li><strong>GenPHRI</strong>：text→sim→real 管线生成”人 + 场景 + 辅助任务”，用碰撞与运动学检查约束摆放与运动。</li>
+<li>论文的提醒：<strong>修复可能改变任务难度或含义</strong>，所以”可行性”与”目标保持”要一起查。</li>
+</ul>
+<div class="note primary flat"><p><strong>“生成解” ≠ “生成任务”</strong></p>
+<p><strong>EmbodiedSmith</strong> 把技能组合成任务图，改计划与初始摆放，但<strong>资产、布局、成功标准固定</strong>；<strong>Scene2Demo</strong> 从 rollout 批评修动作流、从存档状态重启当前子任务。这类产物属于<strong>数据生成</strong>（§5.1），不是新任务定义。这个区分在文献里经常被混淆。</p>
+</div>
+
+<h3 id="2-2-自适应任务分布（课程）"><a href="#2-2-自适应任务分布（课程）" class="headerlink" title="2.2 自适应任务分布（课程）"></a>2.2 自适应任务分布（课程）</h3><table>
+<thead>
+<tr>
+<th>系统</th>
+<th>调整什么</th>
+<th>风险</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>CurricuLLM</strong></td>
+<td>生成子任务序列 + 候选奖励&#x2F;目标分布代码，把选中策略传给下一子任务</td>
+<td>课程依赖学习者自身信号</td>
+</tr>
+<tr>
+<td><strong>RATs</strong></td>
+<td>从场景信息、代码技能库、失败记忆里选练习任务，平衡新颖性与难度</td>
+<td>同上</td>
+</tr>
+<tr>
+<td><strong>SimWorld Studio</strong></td>
+<td>把具身 agent 的表现喂给环境生成器，改环境与难度</td>
+<td>同上</td>
+</tr>
+<tr>
+<td><strong>RALLY</strong></td>
+<td>任务提议者 Alice + 编码 agent Bob：Alice 读 Bob 当前程序决定练什么；对抗模式改 LIBERO 场景以暴露程序弱点<strong>但保留原目标</strong>；合作模式写共享步骤的新目标与成功条件</td>
+<td>需在独立任务上评估</td>
+</tr>
+</tbody></table>
+<p><strong>RALLY 的效果</strong>：用作者的编码 harness，对抗式练习让 Bob 在留出 LIBERO 扰动上的平均成功提升 <strong>17.7 个百分点</strong>。</p>
+<div class="note warning flat"><p><strong>论文对课程的警告（很重要）</strong></p>
+<p>“a curriculum optimized from the learner’s own success signal can become easier without improving the target ability.”（§6.2）<br>用学习者自己的成功信号优化课程，可能只是”把题出简单了”，目标能力没长。所以<strong>必须在一套独立指定的任务上评估</strong>。</p>
+</div>
+
+<hr>
+<h2 id="三、6-3-Benchmarking：分数是”协议”的函数"><a href="#三、6-3-Benchmarking：分数是”协议”的函数" class="headerlink" title="三、6.3 Benchmarking：分数是”协议”的函数"></a>三、6.3 Benchmarking：分数是”协议”的函数</h2><h3 id="3-1-核心命题"><a href="#3-1-核心命题" class="headerlink" title="3.1 核心命题"></a>3.1 核心命题</h3><blockquote>
+<p>“Benchmarking fixes the task, interface, reset protocol, and scoring rule used to measure an ability.”（§6.3）</p>
+</blockquote>
+<p>由此推出全章最重要的概念——<strong>执行契约（execution contract）</strong>：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">分数 = f(agent 决策, 执行器, 反馈通道, 观测权限, 控制器辅助, 交互预算, 重试规则)</span><br></pre></td></tr></table></figure>
+
+
+<p><strong>同一模型、同一批任务，只改契约，分数可以差一倍以上</strong>（见 3.4 的阶梯表）。</p>
+<h3 id="3-2-测什么：不同基准的”能力切片”"><a href="#3-2-测什么：不同基准的”能力切片”" class="headerlink" title="3.2 测什么：不同基准的”能力切片”"></a>3.2 测什么：不同基准的”能力切片”</h3><table>
+<thead>
+<tr>
+<th>能力</th>
+<th>基准</th>
+<th>关键设计</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>规划（动作抽象）</td>
+<td>EmbodiedBench</td>
+<td>变动作抽象层级、返回环境反馈</td>
+</tr>
+<tr>
+<td>多轮规划</td>
+<td>Embodied Agent Arena</td>
+<td>Planning &#x2F; Manipulation 两个域多轮交互</td>
+</tr>
+<tr>
+<td>空中任务</td>
+<td>MissionBench</td>
+<td>MLLM 选运动原语、幅度、停止决策</td>
+</tr>
+<tr>
+<td>开环技能组合</td>
+<td>KinDER</td>
+<td><strong>只测参数化技能的开环组合</strong>，因此分数<strong>不衡量反馈驱动的重规划</strong></td>
+</tr>
+<tr>
+<td>工具使用</td>
+<td>EmbodiedToolBench</td>
+<td>拆成工具识别&#x2F;选择&#x2F;执行&#x2F;输出使用&#x2F;工具链组合</td>
+</tr>
+<tr>
+<td>编程</td>
+<td>CaP-X、CaP-Bench、EmbodiedSWE</td>
+<td>变状态访问、API 抽象、示例、视觉接地；或在另一环境给程序打分</td>
+</tr>
+<tr>
+<td>记忆</td>
+<td>RoboGraph、RoboMemArena、EvoNav-Bench、MEMOBench</td>
+<td>依赖控制 &#x2F; 观测权限 &#x2F; 外部事件；<strong>隐藏场景变化使旧证据过期</strong>；MEMOBench 加可执行检查点分离”记忆保真”与”最终成功”</td>
+</tr>
+<tr>
+<td>主动感知</td>
+<td>VABench、ActiveArena-Plan</td>
+<td>前者直接测取证；后者还测”选的历史如何引导进度”</td>
+</tr>
+<tr>
+<td>物理测量</td>
+<td>EmbodiedLab</td>
+<td>在仿真仪器台上测隐变量（如焦距），评分核对”声称读数 vs 仪器日志”</td>
+</tr>
+<tr>
+<td>安全</td>
+<td>ReactHuman、ManiGuard、RoboRisk</td>
+<td>前者把运动计划与仿真真值比对；后两者把安全与任务成功<strong>分开报告</strong></td>
+</tr>
+<tr>
+<td>多机协作</td>
+<td>RoboTeam</td>
+<td>36 个仿真任务；<strong>物理持续运行</strong>，比”一个 agent 统管&#x2F;主管+工人&#x2F;直接协调&#x2F;可重分配”</td>
+</tr>
+</tbody></table>
+<h3 id="3-3-谁在测：被评测者-vs-评测构造者"><a href="#3-3-谁在测：被评测者-vs-评测构造者" class="headerlink" title="3.3 谁在测：被评测者 vs 评测构造者"></a>3.3 谁在测：被评测者 vs 评测构造者</h3><ul>
+<li><strong>作为被测系统</strong>：EFE、RoboARC、RoboUniverse-Verified、Embodied Playground、LLM4Robot-Bench、DexHoldem、RoboWild、EBench 等。</li>
+<li><strong>作为评测构造者</strong>：ManipEvalAgent（拆解评测请求→生成任务与评测工具→用 rollout 结果提议更多测试或总结被测策略）、Embodied-BenchForge（生成任务模板&#x2F;数据&#x2F;可执行验证器；交互任务要可恢复状态与终止检查，离线任务要接地证据与可执行评分；依赖图支持定点回滚）、A2Eval（按能力分组具身推理问题，生成推理与评分代码，用执行反馈修代码）。</li>
+</ul>
+<div class="note info flat"><p><strong>术语：Verifier（验证器）</strong></p>
+<p>判定”任务是否成功”的可执行程序或模型。它的质量直接决定分数含义：<strong>验证器错了，整套评测都错</strong>。论文因此把”验证器能否拒绝失败、接受其他合法解”当成环境构建的一环（RoboUniverse-10K）。</p>
+</div>
+
+<h3 id="3-4-同一模型、不同协议的阶梯（Table-13-精读）"><a href="#3-4-同一模型、不同协议的阶梯（Table-13-精读）" class="headerlink" title="3.4 同一模型、不同协议的阶梯（Table 13 精读）"></a>3.4 同一模型、不同协议的阶梯（Table 13 精读）</h3><table>
+<thead>
+<tr>
+<th>研究</th>
+<th>模型&#x2F;任务</th>
+<th>协议变化</th>
+<th>成功（%）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>EFE</strong></td>
+<td>GPT-6 Astra in Codex，391 核心任务</td>
+<td>Standard 接口</td>
+<td>28</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>+ 精确物体状态</td>
+<td>45</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>+ 存&#x2F;读档（1000 次重置上限）</td>
+<td>53</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>+ 两者都有</td>
+<td><strong>68</strong></td>
+</tr>
+<tr>
+<td><strong>RoboARC</strong></td>
+<td>GPT-6 Astra（high），15 个刚体谜题，3 次&#x2F;谜题</td>
+<td>Standard，无重置</td>
+<td>24.4</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>+ 物体位姿</td>
+<td>28.9</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>+ 零件几何</td>
+<td>37.8</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>+ 两者都有</td>
+<td><strong>60.0</strong></td>
+</tr>
+<tr>
+<td><strong>CaP-Bench</strong></td>
+<td>GPT-5.2，100 次&#x2F;协议</td>
+<td>Cube Stack：提交一次程序</td>
+<td>45</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>Cube Stack：读反馈后修订</td>
+<td><strong>69</strong></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>Cube Lift：提交一次程序</td>
+<td>87</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>Cube Lift：读反馈后修订</td>
+<td>87</td>
+</tr>
+<tr>
+<td><strong>Embodied Playground</strong></td>
+<td>GPT-6 Astra in Codex，100 任务，4 种初始条件</td>
+<td>首次有效尝试</td>
+<td>13.80</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>两次有效尝试内</td>
+<td><strong>19.94</strong></td>
+</tr>
+<tr>
+<td><strong>EBench</strong></td>
+<td>GPT-6 Astra（high），26 任务</td>
+<td>直接路点（3000 步）</td>
+<td>46.7</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>路点 + π0.5（3000 &#x2F; 5000 步）</td>
+<td>52.4 &#x2F; 53.0</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>路点 + InternW0-Δ（3000 &#x2F; 5000）</td>
+<td>55.8 &#x2F; 56.0</td>
+</tr>
+<tr>
+<td><strong>RoboWild</strong></td>
+<td>Claude Opus 5.5（max），239 个 Dexmate 设置</td>
+<td>ReAct（一次调用）</td>
+<td>6.28</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>Claude Code（分次调用）</td>
+<td><strong>12.13</strong></td>
+</tr>
+</tbody></table>
+<div class="note primary flat"><p><strong>三组对照说明三件不同的事</strong></p>
+<ul>
+<li><strong>EFE</strong>：信息与权限（状态、存读档）比”更会推理”更能提分；且 <strong>66% 的成功发生在”从存档恢复”之后</strong>。</li>
+<li><strong>RoboARC</strong>：几何证据的<strong>互补性</strong>——位姿与部件几何单独给都只涨几个点，一起给涨 35 个点。</li>
+<li><strong>CaP-Bench</strong>：反馈带来的收益<strong>依任务而变</strong>（Stack +24，Lift +0），不是普遍真理。</li>
+<li><strong>Embodied Playground</strong>：允许第二次尝试，分数从 13.80 → 19.94；且在 645 个计分失败中，<strong>574 个可归因于指令未讲清的规则或阈值</strong>。</li>
+</ul>
+</div>
+
+<h3 id="3-5-评测本身的偏差源（论文点出的）"><a href="#3-5-评测本身的偏差源（论文点出的）" class="headerlink" title="3.5 评测本身的偏差源（论文点出的）"></a>3.5 评测本身的偏差源（论文点出的）</h3><table>
+<thead>
+<tr>
+<th>偏差源</th>
+<th>例证</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>测试集泄漏</td>
+<td>EBench 510 个 episode 中 31 个在演示里就展示了测试场景本身</td>
+</tr>
+<tr>
+<td>计分口径</td>
+<td>RoboWild 先按机器人平均、再按 239 个 setup 等权平均；换平均方式分数就变</td>
+</tr>
+<tr>
+<td>只测一种提交方式</td>
+<td>CaP-X 区分”固定程序”与”按 trace 修订”，ASPIRE 用两套协议</td>
+</tr>
+<tr>
+<td>部分成功是否给分</td>
+<td>DexHoldem：抓取失败则对应放置也计失败；RoboARCade：放上板得分，即使没关盖&#x2F;没上锁</td>
+</tr>
+<tr>
+<td>物理是否暂停</td>
+<td>Mind2Act World 推理时暂停物理；RoboTeam 持续运行并报 3&#x2F;6&#x2F;12&#x2F;24 小时完成数</td>
+</tr>
+<tr>
+<td>步数预算</td>
+<td>EBench 的 Bottle&#x2F;Shop 在 3000 步内无人完成，5000 步时 π0.5 完成 3&#x2F;20、InternW0-Δ 1&#x2F;20</td>
+</tr>
+<tr>
+<td>单位与统计</td>
+<td>论文自己声明 Table 7 的计数”保留各论文的单位与范围”</td>
+</tr>
+</tbody></table>
+<p><strong>其他值得记的单点结果</strong>：</p>
+<ul>
+<li><strong>LLM4Robot-Bench</strong>：16 个任务，仿真与真机各 3 次。真机上 GPT-6 Astra 在 L1 放置&#x2F;对齐任务 <strong>12&#x2F;15（80%）</strong>，在需要”边调力边改接触”的 L3 任务 <strong>0&#x2F;12</strong>；16 个任务里 10 个仿真与真机成功数相同，其中 7 个是”两边都全败”。→ **仿真-真机一致性不能只看”相同”，要看”是否都在地板”**。</li>
+<li><strong>DexHoldem</strong>：80 次计划原语试验&#x2F;策略；GPT-5.5 + π0 完成 33 手牌中的 4 手，其中只有 1 手<strong>没有</strong>重试或求助。</li>
+<li><strong>RoboWorld</strong>：25 个测试任务，GPT-6 Astra、GPT-6.1 Terra、Claude Opus 5.5 <strong>全部失败</strong>；但都能解出训练集的较简单任务。→ 这是很强的”泛化缺口”信号。</li>
+<li><strong>RoboWild</strong>：239 个 setup 生成 341 个 setup-具身配对；先对每个 setup 上测的机器人取平均，再对 239 个 setup 等权平均。</li>
+</ul>
+<hr>
+<h2 id="四、术语小抄"><a href="#四、术语小抄" class="headerlink" title="四、术语小抄"></a>四、术语小抄</h2><table>
+<thead>
+<tr>
+<th>术语</th>
+<th>一句话</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Digital Cousin</td>
+<td>与原场景”同族但不同实例”的变体场景，用于增加多样性</td>
+</tr>
+<tr>
+<td>URDF</td>
+<td>关节-连杆的机器可读描述，可导出给仿真器</td>
+</tr>
+<tr>
+<td>Feasibility Filter</td>
+<td>筛掉物理&#x2F;几何不可行变体的程序</td>
+</tr>
+<tr>
+<td>Success Predicate</td>
+<td>判定成功的条件表达式（常写成代码）</td>
+</tr>
+<tr>
+<td>Execution Contract</td>
+<td>agent+执行器+反馈+观测+预算+重试的总和</td>
+</tr>
+<tr>
+<td>Privileged State</td>
+<td>评测时额外给的真值状态（仿真代码&#x2F;全状态）</td>
+</tr>
+<tr>
+<td>Open-loop Skill Composition</td>
+<td>只把技能串起来、不做反馈重规划</td>
+</tr>
+<tr>
+<td>Runtime Monitor</td>
+<td>运行中持续检查约束的程序</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="五、我的评注（推断）"><a href="#五、我的评注（推断）" class="headerlink" title="五、我的评注（推断）"></a>五、我的评注（推断）</h2><ol>
+<li><strong>本章是整篇综述最有”方法论价值”的一章。</strong> 它把 benchmark 从”排行榜”重新定义为”实验设计”，并提出”执行契约”这个可操作的报告清单。若只读一章，读这章。</li>
+<li>**但论文没有给出”契约报告模板”**。它列了该报告什么（额外观测、算力、执行时间、人工协助），却没有像 CONSORT 那样的结构化清单。这是很自然的后续工作。</li>
+<li>**”重建”一节的证据质量高于”任务生成”**。齿轮实验有明确因果归因，任务生成多是机制描述 + 单点效果（RALLY +17.7）。原因大概是任务难度的度量本身没有共识。</li>
+<li><strong>一个隐藏张力</strong>：论文既主张”固定条件才能公平比较”（§8.1），又赞赏”自适应出题能暴露弱点”（RALLY、SimWorld Studio）。二者不矛盾，但需要区分用途——<strong>诊断用自适应，比较用固定</strong>。论文没有把这句挑明。</li>
+</ol>
+<hr>
+<p>Written by LLM-for-Zotero.</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://captainjack-ai.github.io">Zhou Chenyu</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://captainjack-ai.github.io/2026/12/11/obs-Papernotes-Agentic-Robots-2026-04-Environment-%E7%8E%AF%E5%A2%83%E5%9F%9F/">https://captainjack-ai.github.io/2026/12/11/obs-Papernotes-Agentic-Robots-2026-04-Environment-%E7%8E%AF%E5%A2%83%E5%9F%9F/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://captainjack-ai.github.io" target="_blank">悲伤虾滑蛋</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/agentic-robotics/">agentic-robotics</a><a class="post-meta__tags" href="/tags/%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BB/">论文精读</a><a class="post-meta__tags" href="/tags/simulation/">simulation</a><a class="post-meta__tags" href="/tags/benchmark/">benchmark</a></div><div class="post-share"><div class="social-share" data-image="/img/covers/cover-paper.jpg" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2026/12/11/obs-Papernotes-Agentic-Robots-2026-06-%E5%B1%95%E6%9C%9B%E4%B8%8E%E6%89%B9%E5%88%A4%E6%80%A7%E8%AF%84%E4%BB%B7/" title="Agentic Robots 综述 · 06 展望与批判性评价"><img class="cover" src="/img/covers/photo-05.jpg" onerror="onerror=null;src='/img/theme/404.jpg'" alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">Agentic Robots 综述 · 06 展望与批判性评价</div></div><div class="info-2"><div class="info-item-1">本篇两件事  论文自己提的四个未来方向（§8）及其证据。 我对这篇综述的批判性评估、阅读时的坑，以及可执行的研究选题。标注规则：凡”论文说”的都有小节号；凡”我认为”的都写明是推断。  返回 00-导读与总览｜上一篇 05-Harness-运行时域    一、§8.1 公平评测：一个成功率说明不了什么1.1 问题陈述论文用一个很干净的思想实验开头：两个系统在同一操作基准上得分相同，一个靠更强的 VLA 执行器，另一个靠 agent 协调多个较弱技能 + 追观测 + 恢复。分数相同，能力完全不同。 对应到具体工作：CaP-X 评的是”生成机器人控制程序的 agent”，Harness VLA 与 RoboHarness 研究的是”agent 如何协调策略与技能”。它们的成绩同时取决于底层执行器、可用工具、观测权限、允许的重试。 1.2 三个”同条件、换一个变量”的证据   证据 变量 效应    RoboWild（239 个 Dexmate 设置，同 RGB、同 Claude Opus 5.5 max） 接口：ReAct 一次调用（只看最近两条含相机视图的消息）vs Claude...</div></div></div></a><a class="pagination-related" href="/2026/12/11/obs-Papernotes-Agentic-Robots-2026-05-Harness-%E8%BF%90%E8%A1%8C%E6%97%B6%E5%9F%9F/" title="Agentic Robots 综述 · 05 Harness 域：编排、记忆、恢复、技能、基础设施、分层"><img class="cover" src="/img/covers/cover-paper.jpg" onerror="onerror=null;src='/img/theme/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">Agentic Robots 综述 · 05 Harness 域：编排、记忆、恢复、技能、基础设施、分层</div></div><div class="info-2"><div class="info-item-1">本域回答的问题 机器人能力应如何被编排、恢复与演化？六个类别：Orchestration｜Memory｜Monitoring &amp; Recovery｜Skills｜Infrastructure｜Layered Systems。这是全篇最有增量的一章：其他三域在别处也有综述，而”harness”作为一等公民的系统性梳理，是这篇的原创框架。 返回 00-导读与总览｜上一篇 04-Environment-环境域｜下一篇 06-展望与批判性评价    0. 什么是 harness，为什么它值得单独成章论文的定义（§7 开头）：管理”调用哪些组件、给它们什么信息、如何检查执行、什么可复用”的软件。 判据句很关键：  “A robot may have capable models and policies yet still fail if they are poorly organized around execution.”（§7）有强的模型和策略，也可能因为”围绕执行的组织方式”糟糕而失败。   Figure 7...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/2026/12/11/obs-Papernotes-Agentic-Robots-2026-00-%E5%AF%BC%E8%AF%BB%E4%B8%8E%E6%80%BB%E8%A7%88/" title="Agentic Robots 综述 · 00 导读与总览"><img class="cover" src="/img/covers/photo-05.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-11</div><div class="info-item-2">Agentic Robots 综述 · 00 导读与总览</div></div><div class="info-2"><div class="info-item-1">这篇笔记在做什么 这是整套笔记的入口：先给你论文的定位、一句话结论、必须懂的术语、四域十七类总表、最该记住的数字，以及四篇分册的阅读路线。分册见：01-演化脉络与核心定义、02-Model-模型域、03-Data-数据域、04-Environment-环境域、05-Harness-运行时域、06-展望与批判性评价。    1. 论文档案   项目 内容    标题 Towards Agentic Robots: Model, Data, Environment, and Harness   作者 Chonghan Qin, Dongming Wu, Kaituo Feng, Jiaxu Wang, Xinlei Yu, Peiwen Sun, Yijia Fan, Xilin He, Bingao Chen, Weitong Lian, Ryan Ji, Wenqi Ren, Xiaobin Hu, Dahua Lin†, Yu-Gang Jiang†, Xiangyu Yue†   单位 MMLab, CUHK；FDU；NovaXBot；THU；ZJU；SYSU   时间...</div></div></div></a><a class="pagination-related" href="/2026/12/11/obs-Papernotes-Agentic-Robots-2026-01-%E6%BC%94%E5%8C%96%E8%84%89%E7%BB%9C%E4%B8%8E%E6%A0%B8%E5%BF%83%E5%AE%9A%E4%B9%89/" title="Agentic Robots 综述 · 01 演化脉络与核心定义"><img class="cover" src="/img/covers/photo-05.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-11</div><div class="info-item-2">Agentic Robots 综述 · 01 演化脉络与核心定义</div></div><div class="info-2"><div class="info-item-1">本篇回答两个问题  机器人学习是怎么一步步走到”agentic”的？每一环解决了什么、又留下了什么缺口？ “agentic robot”到底怎么定义？它和 embodied AI、自主机器人、机器人基础模型的边界在哪？  返回 00-导读与总览｜下一篇 02-Model-模型域    一、§2 的四段式演化（原文自己的分期）论文把演化分成四段，并强调它们是重叠的传统、互补的能力，不是替代关系：    分期 一句话 留下的缺口    2.1 传统机器人策略 从演示或奖励经验学”可执行行为” 场景&#x2F;任务泛化有限，不会自我监控   2.2 VLA 把预训练视觉-语言表征接到动作生成 单次前向难以支撑长程；缺进度跟踪与恢复   2.3 世界模型 &#x2F; WAM 预测”动作之后世界会怎样” 预测可信度、逆动力学可执行性、推理成本   2.4 Agentic robots 组织能力、选执行器、用反馈改进 评测不可比、真机可靠性、成本    二、2.1 传统机器人策略：按”场景表征”分家论文给了一个很干净的分法：看它怎么表征场景，而不是看动作维度。 2.1.1...</div></div></div></a><a class="pagination-related" href="/2026/12/11/obs-Papernotes-Agentic-Robots-2026-02-Model-%E6%A8%A1%E5%9E%8B%E5%9F%9F/" title="Agentic Robots 综述 · 02 Model 域：学什么、看什么、怎么规划与控制"><img class="cover" src="/img/covers/cover-paper.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-11</div><div class="info-item-2">Agentic Robots 综述 · 02 Model 域：学什么、看什么、怎么规划与控制</div></div><div class="info-2"><div class="info-item-1">本域回答的问题 智能体应该学什么、理解什么、决定什么、控制什么？五个类别：Training（训练）｜Perception（感知）｜Planning（规划）｜Robot Control（控制）｜Adaptation（自适应）。 返回 00-导读与总览｜上一篇 01-演化脉络与核心定义｜下一篇 03-Data-数据域    0. 一个贯穿全章的实例论文用”从抽屉里取方块”这一个任务串起五类（Figure 4）：    时刻 涉及类别 agent 在做什么    看到把手 Perception 判断”这个视角够不够”，不够就再要一个视角   决定步骤 Planning 检查”开抽屉→伸手→抓取”是否可行   指定抓取与拉动 Robot...</div></div></div></a><a class="pagination-related" href="/2026/12/11/obs-Papernotes-Agentic-Robots-2026-03-Data-%E6%95%B0%E6%8D%AE%E5%9F%9F/" title="Agentic Robots 综述 · 03 Data 域：采集、标注、精炼"><img class="cover" src="/img/covers/cover-paper.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-11</div><div class="info-item-2">Agentic Robots 综述 · 03 Data 域：采集、标注、精炼</div></div><div class="info-2"><div class="info-item-1">本域回答的问题 智能体应如何采集、标注、精炼机器人数据？三类：Collection（采集）｜Annotation（标注）｜Refinement（精炼）。 返回 00-导读与总览｜上一篇 02-Model-模型域｜下一篇 04-Environment-环境域    0. 一个贯穿全章的实例（Figure 5）机器人第一次抓方块抓空了，最后把方块举起来。同一条记录，在三个类别里各有用途：    类别 对这条记录的处置    Collection 变化方块初始位置，多采几次   Annotation 方块被举起 → 标记为”成功”   Refinement 把”抓空”重新标注，把”重抓 + 举起”保留为恢复样例   这张图的要点 “一次尝试”不是一条数据，而是可切分、可重标、可分别利用的多段证据。 失败片段在”训练成功策略”时是噪声，在”训练恢复能力”时是金矿。    一、5.1 Collection：三条路线   路线 定义 成本特征 主要风险    物理采集 真机交互 +...</div></div></div></a><a class="pagination-related" href="/2026/12/11/obs-Papernotes-Agentic-Robots-2026-06-%E5%B1%95%E6%9C%9B%E4%B8%8E%E6%89%B9%E5%88%A4%E6%80%A7%E8%AF%84%E4%BB%B7/" title="Agentic Robots 综述 · 06 展望与批判性评价"><img class="cover" src="/img/covers/photo-05.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-11</div><div class="info-item-2">Agentic Robots 综述 · 06 展望与批判性评价</div></div><div class="info-2"><div class="info-item-1">本篇两件事  论文自己提的四个未来方向（§8）及其证据。 我对这篇综述的批判性评估、阅读时的坑，以及可执行的研究选题。标注规则：凡”论文说”的都有小节号；凡”我认为”的都写明是推断。  返回 00-导读与总览｜上一篇 05-Harness-运行时域    一、§8.1 公平评测：一个成功率说明不了什么1.1 问题陈述论文用一个很干净的思想实验开头：两个系统在同一操作基准上得分相同，一个靠更强的 VLA 执行器，另一个靠 agent 协调多个较弱技能 + 追观测 + 恢复。分数相同，能力完全不同。 对应到具体工作：CaP-X 评的是”生成机器人控制程序的 agent”，Harness VLA 与 RoboHarness 研究的是”agent 如何协调策略与技能”。它们的成绩同时取决于底层执行器、可用工具、观测权限、允许的重试。 1.2 三个”同条件、换一个变量”的证据   证据 变量 效应    RoboWild（239 个 Dexmate 设置，同 RGB、同 Claude Opus 5.5 max） 接口：ReAct 一次调用（只看最近两条含相机视图的消息）vs Claude...</div></div></div></a><a class="pagination-related" href="/2026/12/11/obs-Papernotes-Agentic-Robots-2026-05-Harness-%E8%BF%90%E8%A1%8C%E6%97%B6%E5%9F%9F/" title="Agentic Robots 综述 · 05 Harness 域：编排、记忆、恢复、技能、基础设施、分层"><img class="cover" src="/img/covers/cover-paper.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-11</div><div class="info-item-2">Agentic Robots 综述 · 05 Harness 域：编排、记忆、恢复、技能、基础设施、分层</div></div><div class="info-2"><div class="info-item-1">本域回答的问题 机器人能力应如何被编排、恢复与演化？六个类别：Orchestration｜Memory｜Monitoring &amp; Recovery｜Skills｜Infrastructure｜Layered Systems。这是全篇最有增量的一章：其他三域在别处也有综述，而”harness”作为一等公民的系统性梳理，是这篇的原创框架。 返回 00-导读与总览｜上一篇 04-Environment-环境域｜下一篇 06-展望与批判性评价    0. 什么是 harness，为什么它值得单独成章论文的定义（§7 开头）：管理”调用哪些组件、给它们什么信息、如何检查执行、什么可复用”的软件。 判据句很关键：  “A robot may have capable models and policies yet still fail if they are poorly organized around execution.”（§7）有强的模型和策略，也可能因为”围绕执行的组织方式”糟糕而失败。   Figure 7...</div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/theme/avatar.jpg" onerror="this.onerror=null;this.src='/img/theme/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Zhou Chenyu</div><div class="author-info-description">AI、具身智能、论文精读与计算机科学个人知识库</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">40</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">57</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">5</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/xxxxxx"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/CaptainJack-ai" target="_blank" title="Github"><i class="fab fa-github" style="color: #24292e;"></i></a><a class="social-icon" href="mailto:shuzhouchenyu@icloud.com" target="_blank" title="Email"><i class="fas fa-envelope" style="color: #4a7dbe;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content"><p>欢迎来到我的个人网站！</p>
+<p>🙋‍♂️是谁？<br>—— 一个代码工匠,热衷解决“BUG星人”的入侵;</p>
+<p>🎵 会做啥？<br>—— 不止会码代码，还会弹吉他和玩架子鼓！</p>
+<p>🏓 兴趣？<br>—— 乒乓球、音乐、写博客，偶尔研究新技术，整点小创新！</p>
+<p>欢迎探索我的网站，有疑问或建议，直接留言吧！😄<br>Enjoy your stay 🎉</p>
+</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#0-%E4%B8%80%E4%B8%AA%E8%B4%AF%E7%A9%BF%E5%85%A8%E7%AB%A0%E7%9A%84%E5%AE%9E%E4%BE%8B%EF%BC%88Figure-6%EF%BC%89"><span class="toc-number">1.</span> <span class="toc-text">0. 一个贯穿全章的实例（Figure 6）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%816-1-Reconstruction%EF%BC%9A%E6%8A%8A%E8%A7%82%E6%B5%8B%E5%8F%98%E6%88%90%E2%80%9D%E8%83%BD%E8%B7%91%E2%80%9D%E7%9A%84%E5%9C%BA%E6%99%AF"><span class="toc-number">2.</span> <span class="toc-text">一、6.1 Reconstruction：把观测变成”能跑”的场景</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-1-%E9%9D%99%E6%80%81%E7%BB%93%E6%9E%84%EF%BC%88Static-Structure%EF%BC%89"><span class="toc-number">2.1.</span> <span class="toc-text">1.1 静态结构（Static Structure）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-2-%E5%8A%A8%E6%80%81%E4%B8%8E%E5%85%B3%E8%8A%82%E7%BB%93%E6%9E%84%EF%BC%88Dynamic-Articulated%EF%BC%89"><span class="toc-number">2.2.</span> <span class="toc-text">1.2 动态与关节结构（Dynamic &#x2F; Articulated）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-3-%E6%9E%84%E5%BB%BA%E6%8E%A5%E5%8F%A3%E4%B8%8E%E4%BF%AE%E8%AE%A2%EF%BC%88Interfaces-and-Revision%EF%BC%89"><span class="toc-number">2.3.</span> <span class="toc-text">1.3 构建接口与修订（Interfaces and Revision）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-4-%E4%BF%AE%E8%AE%A2%E8%A6%81%E5%8C%B9%E9%85%8D%E4%B8%8B%E6%B8%B8%E7%94%A8%E9%80%94"><span class="toc-number">2.4.</span> <span class="toc-text">1.4 修订要匹配下游用途</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%816-2-Task-Generation%EF%BC%9A%E5%AE%9A%E4%B9%89%E2%80%9D%E8%A6%81%E5%81%9A%E4%BB%80%E4%B9%88%E2%80%9D%E5%92%8C%E2%80%9D%E7%BB%83%E4%BB%80%E4%B9%88%E2%80%9D"><span class="toc-number">3.</span> <span class="toc-text">二、6.2 Task Generation：定义”要做什么”和”练什么”</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#2-1-%E5%8F%AF%E6%89%A7%E8%A1%8C%E4%BB%BB%E5%8A%A1%E6%9E%84%E5%BB%BA"><span class="toc-number">3.1.</span> <span class="toc-text">2.1 可执行任务构建</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-2-%E8%87%AA%E9%80%82%E5%BA%94%E4%BB%BB%E5%8A%A1%E5%88%86%E5%B8%83%EF%BC%88%E8%AF%BE%E7%A8%8B%EF%BC%89"><span class="toc-number">3.2.</span> <span class="toc-text">2.2 自适应任务分布（课程）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E3%80%816-3-Benchmarking%EF%BC%9A%E5%88%86%E6%95%B0%E6%98%AF%E2%80%9D%E5%8D%8F%E8%AE%AE%E2%80%9D%E7%9A%84%E5%87%BD%E6%95%B0"><span class="toc-number">4.</span> <span class="toc-text">三、6.3 Benchmarking：分数是”协议”的函数</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-%E6%A0%B8%E5%BF%83%E5%91%BD%E9%A2%98"><span class="toc-number">4.1.</span> <span class="toc-text">3.1 核心命题</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-%E6%B5%8B%E4%BB%80%E4%B9%88%EF%BC%9A%E4%B8%8D%E5%90%8C%E5%9F%BA%E5%87%86%E7%9A%84%E2%80%9D%E8%83%BD%E5%8A%9B%E5%88%87%E7%89%87%E2%80%9D"><span class="toc-number">4.2.</span> <span class="toc-text">3.2 测什么：不同基准的”能力切片”</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-3-%E8%B0%81%E5%9C%A8%E6%B5%8B%EF%BC%9A%E8%A2%AB%E8%AF%84%E6%B5%8B%E8%80%85-vs-%E8%AF%84%E6%B5%8B%E6%9E%84%E9%80%A0%E8%80%85"><span class="toc-number">4.3.</span> <span class="toc-text">3.3 谁在测：被评测者 vs 评测构造者</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-4-%E5%90%8C%E4%B8%80%E6%A8%A1%E5%9E%8B%E3%80%81%E4%B8%8D%E5%90%8C%E5%8D%8F%E8%AE%AE%E7%9A%84%E9%98%B6%E6%A2%AF%EF%BC%88Table-13-%E7%B2%BE%E8%AF%BB%EF%BC%89"><span class="toc-number">4.4.</span> <span class="toc-text">3.4 同一模型、不同协议的阶梯（Table 13 精读）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-5-%E8%AF%84%E6%B5%8B%E6%9C%AC%E8%BA%AB%E7%9A%84%E5%81%8F%E5%B7%AE%E6%BA%90%EF%BC%88%E8%AE%BA%E6%96%87%E7%82%B9%E5%87%BA%E7%9A%84%EF%BC%89"><span class="toc-number">4.5.</span> <span class="toc-text">3.5 评测本身的偏差源（论文点出的）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9B%E3%80%81%E6%9C%AF%E8%AF%AD%E5%B0%8F%E6%8A%84"><span class="toc-number">5.</span> <span class="toc-text">四、术语小抄</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%94%E3%80%81%E6%88%91%E7%9A%84%E8%AF%84%E6%B3%A8%EF%BC%88%E6%8E%A8%E6%96%AD%EF%BC%89"><span class="toc-number">6.</span> <span class="toc-text">五、我的评注（推断）</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/2026/12/11/obs-Papernotes-HSI-%E4%BA%BA-%E5%9C%BA%E6%99%AF%E4%BA%A4%E4%BA%92-%E5%85%A5%E9%97%A8-%E7%AC%94%E8%AE%B0/" title="HSI（人-场景交互）入门笔记：概念、表征、路线与评测"><img src="/img/covers/cover-paper.jpg" onerror="this.onerror=null;this.src='/img/theme/404.jpg'" alt="HSI（人-场景交互）入门笔记：概念、表征、路线与评测"/></a><div class="content"><a class="title" href="/2026/12/11/obs-Papernotes-HSI-%E4%BA%BA-%E5%9C%BA%E6%99%AF%E4%BA%A4%E4%BA%92-%E5%85%A5%E9%97%A8-%E7%AC%94%E8%AE%B0/" title="HSI（人-场景交互）入门笔记：概念、表征、路线与评测">HSI（人-场景交互）入门笔记：概念、表征、路线与评测</a><time datetime="2026-12-10T16:36:46.000Z" title="发表于 2026-12-11 00:36:46">2026-12-11</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/11/obs-Papernotes-FunHSI-%E7%AC%94%E8%AE%B0/" title="Open-Vocabulary Functional 3D Human-Scene Interaction Generation"><img src="/img/covers/cover-paper.jpg" onerror="this.onerror=null;this.src='/img/theme/404.jpg'" alt="Open-Vocabulary Functional 3D Human-Scene Interaction Generation"/></a><div class="content"><a class="title" href="/2026/12/11/obs-Papernotes-FunHSI-%E7%AC%94%E8%AE%B0/" title="Open-Vocabulary Functional 3D Human-Scene Interaction Generation">Open-Vocabulary Functional 3D Human-Scene Interaction Generation</a><time datetime="2026-12-10T16:36:46.000Z" title="发表于 2026-12-11 00:36:46">2026-12-11</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/11/obs-Technotes-HOI-%E6%A6%82%E5%BF%B5%E9%80%9A%E8%A7%88-3D-%E4%BA%BA%E4%BD%93-%E7%89%A9%E4%BD%93%E4%BA%A4%E4%BA%92%E7%94%9F%E6%88%90/" title="HOI 概念通览：3D 人体-物体交互生成"><img src="/img/covers/photo-04.jpg" onerror="this.onerror=null;this.src='/img/theme/404.jpg'" alt="HOI 概念通览：3D 人体-物体交互生成"/></a><div class="content"><a class="title" href="/2026/12/11/obs-Technotes-HOI-%E6%A6%82%E5%BF%B5%E9%80%9A%E8%A7%88-3D-%E4%BA%BA%E4%BD%93-%E7%89%A9%E4%BD%93%E4%BA%A4%E4%BA%92%E7%94%9F%E6%88%90/" title="HOI 概念通览：3D 人体-物体交互生成">HOI 概念通览：3D 人体-物体交互生成</a><time datetime="2026-12-10T16:36:09.000Z" title="发表于 2026-12-11 00:36:09">2026-12-11</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/11/obs-Papernotes-InterAct-(Xu-et-al.,-2025)-%E5%A4%A7%E8%A7%84%E6%A8%A1-3D-%E4%BA%BA-%E7%89%A9%E4%BA%A4%E4%BA%92%E5%9F%BA%E5%87%86%E7%B2%BE%E8%AF%BB/" title="InterAct: Advancing Large-Scale Versatile 3D Human-Object Interaction Generation"><img src="/img/covers/photo-06.jpg" onerror="this.onerror=null;this.src='/img/theme/404.jpg'" alt="InterAct: Advancing Large-Scale Versatile 3D Human-Object Interaction Generation"/></a><div class="content"><a class="title" href="/2026/12/11/obs-Papernotes-InterAct-(Xu-et-al.,-2025)-%E5%A4%A7%E8%A7%84%E6%A8%A1-3D-%E4%BA%BA-%E7%89%A9%E4%BA%A4%E4%BA%92%E5%9F%BA%E5%87%86%E7%B2%BE%E8%AF%BB/" title="InterAct: Advancing Large-Scale Versatile 3D Human-Object Interaction Generation">InterAct: Advancing Large-Scale Versatile 3D Human-Object Interaction Generation</a><time datetime="2026-12-10T16:35:47.000Z" title="发表于 2026-12-11 00:35:47">2026-12-11</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/11/obs-Papernotes-Agentic-Robots-2026-00-%E5%AF%BC%E8%AF%BB%E4%B8%8E%E6%80%BB%E8%A7%88/" title="Agentic Robots 综述 · 00 导读与总览"><img src="/img/covers/photo-05.jpg" onerror="this.onerror=null;this.src='/img/theme/404.jpg'" alt="Agentic Robots 综述 · 00 导读与总览"/></a><div class="content"><a class="title" href="/2026/12/11/obs-Papernotes-Agentic-Robots-2026-00-%E5%AF%BC%E8%AF%BB%E4%B8%8E%E6%80%BB%E8%A7%88/" title="Agentic Robots 综述 · 00 导读与总览">Agentic Robots 综述 · 00 导读与总览</a><time datetime="2026-12-10T16:23:00.000Z" title="发表于 2026-12-11 00:23:00">2026-12-11</time></div></div></div></div></div></div></main><footer id="footer" style="background-image: url(/img/covers/cover-paper.jpg);"><div id="footer-wrap"><div class="copyright">&copy;2024 - 2026 By Zhou Chenyu</div><div class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="translateLink" type="button" title="简繁转换">繁</button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><script src="/js/tw_cn.js"></script><script src="https://cdn.jsdelivr.net/npm/medium-zoom/dist/medium-zoom.min.js"></script><script src="https://cdn.jsdelivr.net/npm/instant.page/instantpage.min.js" type="module"></script><script src="https://cdn.jsdelivr.net/npm/node-snackbar/dist/snackbar.min.js"></script><script>(() => {
+  const panguFn = () => {
+    if (typeof pangu === 'object') pangu.autoSpacingPage()
+    else {
+      btf.getScript('https://cdn.jsdelivr.net/npm/pangu/dist/browser/pangu.min.js')
+        .then(() => {
+          pangu.autoSpacingPage()
+        })
+    }
+  }
+
+  const panguInit = () => {
+    if (false){
+      GLOBAL_CONFIG_SITE.isPost && panguFn()
+    } else {
+      panguFn()
+    }
+  }
+
+  btf.addGlobalFn('pjaxComplete', panguInit, 'pangu')
+  document.addEventListener('DOMContentLoaded', panguInit)
+})()</script><div class="js-pjax"><script>(() => {
+  const runMermaid = ele => {
+    window.loadMermaid = true
+    const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default'
+
+    ele.forEach((item, index) => {
+      const mermaidSrc = item.firstElementChild
+      const mermaidThemeConfig = `%%{init:{ 'theme':'${theme}'}}%%\n`
+      const mermaidID = `mermaid-${index}`
+      const mermaidDefinition = mermaidThemeConfig + mermaidSrc.textContent
+
+      const renderFn = mermaid.render(mermaidID, mermaidDefinition)
+      const renderMermaid = svg => {
+        mermaidSrc.insertAdjacentHTML('afterend', svg)
+      }
+
+      // mermaid v9 and v10 compatibility
+      typeof renderFn === 'string' ? renderMermaid(renderFn) : renderFn.then(({ svg }) => renderMermaid(svg))
+    })
+  }
+
+  const codeToMermaid = () => {
+    const codeMermaidEle = document.querySelectorAll('pre > code.mermaid')
+    if (codeMermaidEle.length === 0) return
+
+    codeMermaidEle.forEach(ele => {
+      const preEle = document.createElement('pre')
+      preEle.className = 'mermaid-src'
+      preEle.hidden = true
+      preEle.textContent = ele.textContent
+      const newEle = document.createElement('div')
+      newEle.className = 'mermaid-wrap'
+      newEle.appendChild(preEle)
+      ele.parentNode.replaceWith(newEle)
+    })
+  }
+
+  const loadMermaid = () => {
+    if (false) codeToMermaid()
+    const $mermaid = document.querySelectorAll('#article-container .mermaid-wrap')
+    if ($mermaid.length === 0) return
+
+    const runMermaidFn = () => runMermaid($mermaid)
+    btf.addGlobalFn('themeChange', runMermaidFn, 'mermaid')
+    window.loadMermaid ? runMermaidFn() : btf.getScript('https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js').then(runMermaidFn)
+  }
+
+  btf.addGlobalFn('encrypt', loadMermaid, 'mermaid')
+  window.pjax ? loadMermaid() : document.addEventListener('DOMContentLoaded', loadMermaid)
+})()</script></div><script id="canvas_nest" defer="defer" color="0,0,255" opacity="0.7" zIndex="-1" count="99" mobile="false" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/canvas-nest.min.js"></script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>

@@ -1,0 +1,629 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>Agentic Robots 综述 · 01 演化脉络与核心定义 | 悲伤虾滑蛋</title><meta name="author" content="Zhou Chenyu"><meta name="copyright" content="Zhou Chenyu"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="本篇回答两个问题  机器人学习是怎么一步步走到”agentic”的？每一环解决了什么、又留下了什么缺口？ “agentic robot”到底怎么定义？它和 embodied AI、自主机器人、机器人基础模型的边界在哪？  返回 00-导读与总览｜下一篇 02-Model-模型域    一、§2 的四段式演化（原文自己的分期）论文把演化分成四段，并强调它们是重叠的传统、互补的能力，不是替代关系：">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Agentic Robots 综述 · 01 演化脉络与核心定义">
+<meta property="og:url" content="https://captainjack-ai.github.io/2026/12/11/obs-Papernotes-Agentic-Robots-2026-01-%E6%BC%94%E5%8C%96%E8%84%89%E7%BB%9C%E4%B8%8E%E6%A0%B8%E5%BF%83%E5%AE%9A%E4%B9%89/index.html">
+<meta property="og:site_name" content="悲伤虾滑蛋">
+<meta property="og:description" content="本篇回答两个问题  机器人学习是怎么一步步走到”agentic”的？每一环解决了什么、又留下了什么缺口？ “agentic robot”到底怎么定义？它和 embodied AI、自主机器人、机器人基础模型的边界在哪？  返回 00-导读与总览｜下一篇 02-Model-模型域    一、§2 的四段式演化（原文自己的分期）论文把演化分成四段，并强调它们是重叠的传统、互补的能力，不是替代关系：">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://captainjack-ai.github.io/img/covers/photo-05.jpg">
+<meta property="article:published_time" content="2026-12-10T16:23:00.000Z">
+<meta property="article:modified_time" content="2026-12-10T16:23:00.000Z">
+<meta property="article:author" content="Zhou Chenyu">
+<meta property="article:tag" content="agentic-robotics">
+<meta property="article:tag" content="论文精读">
+<meta property="article:tag" content="evolution">
+<meta property="article:tag" content="definition">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://captainjack-ai.github.io/img/covers/photo-05.jpg"><link rel="shortcut icon" href="/img/theme/favicon.ico"><link rel="canonical" href="https://captainjack-ai.github.io/2026/12/11/obs-Papernotes-Agentic-Robots-2026-01-%E6%BC%94%E5%8C%96%E8%84%89%E7%BB%9C%E4%B8%8E%E6%A0%B8%E5%BF%83%E5%AE%9A%E4%B9%89/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/node-snackbar/dist/snackbar.min.css" media="print" onload="this.media='all'"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: {"defaultEncoding":2,"translateDelay":0,"msgToTraditionalChinese":"繁","msgToSimplifiedChinese":"簡"},
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":400,"highlightFullpage":true,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: {"limitCount":250,"languages":{"author":"作者: Zhou Chenyu","link":"链接: ","source":"来源: 悲伤虾滑蛋","info":"著作权归作者所有。商业转载请联系作者获得授权，非商业转载请注明出处。"}},
+  lightbox: 'medium_zoom',
+  Snackbar: {"chs_to_cht":"已切换为繁体中文","cht_to_chs":"已切换为简体中文","day_to_night":"已切换为深色模式","night_to_day":"已切换为浅色模式","bgLight":"#49b1f5","bgDark":"#1f1f1f","position":"bottom-left"},
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyload: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'Agentic Robots 综述 · 01 演化脉络与核心定义',
+  isPost: true,
+  isHome: false,
+  isHighlightShrink: undefined,
+  isToc: true,
+  isShuoshuo: false
+}</script><meta name="generator" content="Hexo 7.3.0"></head><body><div id="web_bg" style="background-image: url(/img/banner/background.jpeg);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/theme/avatar.jpg" onerror="onerror=null;src='/img/theme/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">40</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">57</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">5</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-heartbeat"></i><span> 清单</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/music/"><i class="fa-fw fas fa-music"></i><span> 音乐</span></a></li><li><a class="site-page child" href="/Gallery/"><i class="fa-fw fas fa-images"></i><span> 照片</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background-image: url(/img/covers/photo-05.jpg);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">悲伤虾滑蛋</span></a><a class="nav-page-title" href="/"><span class="site-name">Agentic Robots 综述 · 01 演化脉络与核心定义</span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-heartbeat"></i><span> 清单</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/music/"><i class="fa-fw fas fa-music"></i><span> 音乐</span></a></li><li><a class="site-page child" href="/Gallery/"><i class="fa-fw fas fa-images"></i><span> 照片</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">Agentic Robots 综述 · 01 演化脉络与核心定义</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-10T16:23:00.000Z" title="发表于 2026-12-11 00:23:00">2026-12-11</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-10T16:23:00.000Z" title="更新于 2026-12-11 00:23:00">2026-12-11</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BB/">论文精读</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">4k</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>13分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><div class="note info flat"><p><strong>本篇回答两个问题</strong></p>
+<ol>
+<li>机器人学习是怎么一步步走到”agentic”的？每一环解决了什么、又留下了什么缺口？</li>
+<li>“agentic robot”到底怎么定义？它和 embodied AI、自主机器人、机器人基础模型的边界在哪？</li>
+</ol>
+<p>返回 <a href="/2026/12/11/obs-Papernotes-Agentic-Robots-2026-00-%E5%AF%BC%E8%AF%BB%E4%B8%8E%E6%80%BB%E8%A7%88/">00-导读与总览</a>｜下一篇 <a href="/2026/12/11/obs-Papernotes-Agentic-Robots-2026-02-Model-%E6%A8%A1%E5%9E%8B%E5%9F%9F/">02-Model-模型域</a></p>
+</div>
+
+<hr>
+<h2 id="一、§2-的四段式演化（原文自己的分期）"><a href="#一、§2-的四段式演化（原文自己的分期）" class="headerlink" title="一、§2 的四段式演化（原文自己的分期）"></a>一、§2 的四段式演化（原文自己的分期）</h2><p>论文把演化分成四段，并强调它们是<strong>重叠的传统、互补的能力</strong>，不是替代关系：</p>
+<table>
+<thead>
+<tr>
+<th>分期</th>
+<th>一句话</th>
+<th>留下的缺口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>2.1 传统机器人策略</td>
+<td>从演示或奖励经验学”可执行行为”</td>
+<td>场景&#x2F;任务泛化有限，不会自我监控</td>
+</tr>
+<tr>
+<td>2.2 VLA</td>
+<td>把预训练视觉-语言表征接到动作生成</td>
+<td>单次前向难以支撑长程；缺进度跟踪与恢复</td>
+</tr>
+<tr>
+<td>2.3 世界模型 &#x2F; WAM</td>
+<td>预测”动作之后世界会怎样”</td>
+<td>预测可信度、逆动力学可执行性、推理成本</td>
+</tr>
+<tr>
+<td>2.4 Agentic robots</td>
+<td>组织能力、选执行器、用反馈改进</td>
+<td>评测不可比、真机可靠性、成本</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="二、2-1-传统机器人策略：按”场景表征”分家"><a href="#二、2-1-传统机器人策略：按”场景表征”分家" class="headerlink" title="二、2.1 传统机器人策略：按”场景表征”分家"></a>二、2.1 传统机器人策略：按”场景表征”分家</h2><p>论文给了一个很干净的分法：<strong>看它怎么表征场景，而不是看动作维度</strong>。</p>
+<h3 id="2-1-1-Image-based（图像式）"><a href="#2-1-1-Image-based（图像式）" class="headerlink" title="2.1.1 Image-based（图像式）"></a>2.1.1 Image-based（图像式）</h3><ul>
+<li><strong>Guided Policy Search</strong>：图像 + 机器人状态 → 关节力矩。</li>
+<li><strong>QT-Opt</strong>：学”图像条件下的动作价值函数”，用于抓取。</li>
+<li><strong>RoboMimic</strong>：离线演示的视觉行为克隆（behavior cloning，BC）。</li>
+<li><strong>R3M</strong>：先在人类视频上预训练图像编码器，再迁移到下游模仿学习——<strong>视觉预训练提供可复用的策略特征</strong>。</li>
+<li><strong>动作序列建模</strong>：ACT 用条件 VAE，Diffusion Policy 用条件扩散，直接建模动作序列而非单步动作。</li>
+<li><strong>任务条件化</strong>：BC-Z、RT-1 用任务描述；VIMA 把多模态提示与以物体为中心的图像 token 结合。</li>
+<li><strong>跨机器人数据</strong>：RT-1-X 用 Open X-Embodiment 的跨机器人数据；Octo 用异构图像观测 + Transformer + 扩散动作头。</li>
+</ul>
+<div class="note info flat"><p><strong>术语：行为克隆（BC）</strong></p>
+<p>把”观测→动作”当监督学习问题，直接用专家演示做回归&#x2F;分类。优点是简单稳定；缺点是<strong>误差会累积</strong>（covariate shift），且只能模仿演示分布内的行为。</p>
+</div>
+
+<h3 id="2-1-2-3D-aware（三维感知式）"><a href="#2-1-2-3D-aware（三维感知式）" class="headerlink" title="2.1.2 3D-aware（三维感知式）"></a>2.1.2 3D-aware（三维感知式）</h3><p>用场景几何来预测动作，这条线的演进很值得看：</p>
+<table>
+<thead>
+<tr>
+<th>工作</th>
+<th>表征</th>
+<th>关键做法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Transporter Networks</td>
+<td>2.5D 彩色高度图</td>
+<td>从 RGB-D 构造正交彩色高度图，预测空间 pick-and-place</td>
+</tr>
+<tr>
+<td>PerAct</td>
+<td>3D 体素</td>
+<td>观测与动作位置都用体素表示</td>
+</tr>
+<tr>
+<td>RVT</td>
+<td>重建点云的虚拟视图</td>
+<td>渲染多视角、在 3D 中合并预测</td>
+</tr>
+<tr>
+<td>Act3D</td>
+<td>3D 特征场</td>
+<td>图像特征提升到 3D，由粗到细采样动作位置</td>
+</tr>
+<tr>
+<td>DP3</td>
+<td>稀疏点云特征</td>
+<td>用点云特征条件化动作扩散</td>
+</tr>
+<tr>
+<td>3D Diffuser Actor</td>
+<td>空间场景 token + 3D 注意力</td>
+<td>去噪末端执行器轨迹</td>
+</tr>
+<tr>
+<td>Mamba Policy</td>
+<td>点云 + 选择性状态空间</td>
+<td>去噪网络中结合 SSM 与注意力</td>
+</tr>
+<tr>
+<td>GSRL</td>
+<td>3D Gaussian 表征</td>
+<td>预训练并冻结 Gaussian 预测器，供离线 RL 使用</td>
+</tr>
+<tr>
+<td>结构潜点预训练</td>
+<td>点坐标&#x2F;特征的潜变量</td>
+<td>点级 VAE + Gaussian 渲染监督，潜表征供 ACT 使用</td>
+</tr>
+</tbody></table>
+<div class="note success flat"><p><strong>这段的真正结论</strong></p>
+<p>“场景表征、学习目标、动作解码器是<strong>三个可分离、可组合的设计选择</strong>“（原文）。也就是说，你不必在”图像派”和”3D 派”之间选边，表征可以换、解码器可以换。</p>
+</div>
+
+<hr>
+<h2 id="三、2-2-VLA：四个增强方向"><a href="#三、2-2-VLA：四个增强方向" class="headerlink" title="三、2.2 VLA：四个增强方向"></a>三、2.2 VLA：四个增强方向</h2><p>VLA 的定义：<strong>改造大规模预训练的视觉-语言骨干，使其生成机器人动作</strong>（RT-2、OpenVLA、RoboFlamingo）。</p>
+<h3 id="3-1-动作表征（Action-Representation）"><a href="#3-1-动作表征（Action-Representation）" class="headerlink" title="3.1 动作表征（Action Representation）"></a>3.1 动作表征（Action Representation）</h3><table>
+<thead>
+<tr>
+<th>路线</th>
+<th>做法</th>
+<th>代表</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>离散 token</td>
+<td>把连续动作离散成 token，做序列生成</td>
+<td>RT-2、OpenVLA</td>
+</tr>
+<tr>
+<td>连续解码</td>
+<td>扩散 &#x2F; 流匹配动作专家，条件于视觉-语言特征</td>
+<td>RDT-1B、π0、π0.5、CogACT、TinyVLA、GR00T N1、SmolVLA、DexVLA、InternVLA-M1、Qwen-VLA</td>
+</tr>
+<tr>
+<td>压缩 token</td>
+<td>FAST 把动作序列压成紧凑 token</td>
+<td>FAST</td>
+</tr>
+<tr>
+<td>并行解码 + 动作块</td>
+<td>一次前向预测多步未来动作</td>
+<td>OpenVLA-OFT</td>
+</tr>
+<tr>
+<td>曲线参数化</td>
+<td>用三次 B 样条表示未来运动，联合预测控制点与时间跨度</td>
+<td>Vela</td>
+</tr>
+<tr>
+<td>模块化框架</td>
+<td>骨干与动作头可自由组合</td>
+<td>StarVLA</td>
+</tr>
+</tbody></table>
+<div class="note info flat"><p><strong>术语：Flow Matching（流匹配）</strong></p>
+<p>学一个把噪声”连续搬运”到动作分布的向量场，推理时用 ODE 积分生成动作。相比扩散，采样步数可更少、更稳，是当前 VLA 动作头的主流之一。</p>
+</div>
+
+<h3 id="3-2-记忆（Memory）"><a href="#3-2-记忆（Memory）" class="headerlink" title="3.2 记忆（Memory）"></a>3.2 记忆（Memory）</h3><p>单帧观测看不到”之前做过什么、做到哪了”。四类做法：</p>
+<ul>
+<li><strong>RoboFlamingo</strong>：LSTM 策略头聚合连续视觉-语言特征。</li>
+<li><strong>MemoryVLA</strong>：从记忆库检索感知与认知特征，与当前表征融合后条件化扩散动作专家。</li>
+<li><strong>MEM</strong>：低层策略用视频编码器看短期观测历史，高层策略用语言摘要记过去事件——<strong>双时间尺度</strong>。</li>
+<li><strong>NativeMEM</strong>：复用 VLA 自己的视觉编码器，把每个历史帧压成一个 memory token，让策略能注意长期视觉历史。</li>
+</ul>
+<h3 id="3-3-推理（Reasoning）"><a href="#3-3-推理（Reasoning）" class="headerlink" title="3.3 推理（Reasoning）"></a>3.3 推理（Reasoning）</h3><p>在”指令”和”动作”之间插入显式中间表征：</p>
+<ul>
+<li><strong>语言子任务</strong>：RT-H（运动描述）、π0.5（语义子任务）。</li>
+<li><strong>空间推理</strong>：ECoT 把任务推理与物体位置、末端位置结合。</li>
+<li><strong>统一推理+动作</strong>：OneTwoVLA、Gemini Robotics 1.5。</li>
+<li><strong>视觉子目标</strong>：CoT-VLA 先预测目标图像，再以”期望的场景构型”为条件生成动作。</li>
+</ul>
+<p>论文的总结很到位：这些方法提供<strong>不同层级的显式中间引导</strong>——从任务分解、运动描述，到空间推理、视觉目标。</p>
+<h3 id="3-4-想象（Imagination）"><a href="#3-4-想象（Imagination）" class="headerlink" title="3.4 想象（Imagination）"></a>3.4 想象（Imagination）</h3><p>把”未来预测”变成动作学习的额外监督：</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>做法</th>
+<th>代表</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>像素级预测</td>
+<td>联合学习动作与未来图像</td>
+<td>GR-1、GR-2、UP-VLA、WorldVLA、RynnVLA-002</td>
+</tr>
+<tr>
+<td>潜空间预测</td>
+<td>不重建图像，只预测特征&#x2F;状态转移</td>
+<td>FLARE、VLA-JEPA、World Guidance</td>
+</tr>
+<tr>
+<td>交错生成</td>
+<td>语言推理、视觉预测、动作生成交错</td>
+<td>BagelVLA</td>
+</tr>
+</tbody></table>
+<div class="note primary flat"><p><strong>关键限定</strong></p>
+<p>“这些目标把未来信息纳入策略表征，<strong>但执行时并不需要生成未来图像</strong>“（原文）。所以”有世界模型”和”推理时要跑视频生成”是两件事——这一点常被混淆。</p>
+</div>
+
+<hr>
+<h2 id="四、2-3-世界模型与-WAM：四种用法"><a href="#四、2-3-世界模型与-WAM：四种用法" class="headerlink" title="四、2.3 世界模型与 WAM：四种用法"></a>四、2.3 世界模型与 WAM：四种用法</h2><h3 id="4-1-世界模型当环境（World-Model-as-Environment）"><a href="#4-1-世界模型当环境（World-Model-as-Environment）" class="headerlink" title="4.1 世界模型当环境（World Model as Environment）"></a>4.1 世界模型当环境（World Model as Environment）</h3><p>用动作条件化的视频模型<strong>模拟交互</strong>，用于策略学习与评测：</p>
+<ul>
+<li><strong>UniSim</strong>：模拟指令与低层控制的视觉结果，训练具身规划器与策略。</li>
+<li><strong>Cosmos &#x2F; Cosmos-Predict2.5 &#x2F; Cosmos 3</strong>：预训练扩散与自回归视频模型，适配后支持动作条件化的机器人 rollout。</li>
+<li><strong>Genie Envisioner、DreamDojo</strong>：动作条件视频预测用于策略评测；DreamDojo 还能从人类视频学交互动力学（先推断潜在动作，再适配到目标机器人）。</li>
+</ul>
+<h3 id="4-2-4D-世界模型（几何随时间演化）"><a href="#4-2-4D-世界模型（几何随时间演化）" class="headerlink" title="4.2 4D 世界模型（几何随时间演化）"></a>4.2 4D 世界模型（几何随时间演化）</h3><ul>
+<li><strong>PointWorld</strong>：把动作表示为 3D 点流，预测场景点位移，支持采样式轨迹优化。</li>
+<li><strong>Tesseract</strong>：联合生成 RGB、深度、表面法线视频，重建时序一致的 3D 点云，再用点云逆动力学反推动作。</li>
+<li><strong>4DGen</strong>：跨视角 pointmap 监督，生成几何一致的多视角 RGB-D 未来，位姿跟踪器恢复末端轨迹。</li>
+<li><strong>MVISTA-4D</strong>：单视角生成同步、视角一致的 RGB-D 未来；测试时优化轨迹潜变量以匹配想象未来，再用残差逆动力学精修动作。</li>
+<li><strong>Kinema4D</strong>：把机器人指令换算成运动学 4D 轨迹，用其投影 pointmap 条件化 RGB 与 pointmap 联合生成。</li>
+</ul>
+<div class="note info flat"><p><strong>术语：Pointmap</strong></p>
+<p>每个像素对应一个 3D 点的图（而非仅有深度值），天然带跨视角对应关系，因此适合做几何一致性约束。</p>
+</div>
+
+<h3 id="4-3-世界模型当规划器（World-Model-as-Planner）"><a href="#4-3-世界模型当规划器（World-Model-as-Planner）" class="headerlink" title="4.3 世界模型当规划器（World Model as Planner）"></a>4.3 世界模型当规划器（World Model as Planner）</h3><ul>
+<li><strong>UniPi &#x2F; RoboDreamer</strong>：语言条件的视觉计划 → 逆动力学 → 动作。</li>
+<li><strong>Seer</strong>：视觉预见与逆动力学端到端耦合，动作预测以”预测视觉状态的潜表征”为条件。</li>
+<li><strong>GE-Act 2.0</strong>：单次生成器前向预测未来视觉潜变量，再与当前视觉潜变量、本体感受一起送入逆动力学，输出动作块。</li>
+</ul>
+<p>论文的限定：这类方法**同时依赖”预测未来的可行性”和”把未来翻译成机器人特定控制的能力”**。</p>
+<h3 id="4-4-联合视频-动作建模（WAM）"><a href="#4-4-联合视频-动作建模（WAM）" class="headerlink" title="4.4 联合视频-动作建模（WAM）"></a>4.4 联合视频-动作建模（WAM）</h3><ul>
+<li><strong>UVA、UWM、Motus</strong>：共享框架内联合学视频预测与动作生成。</li>
+<li><strong>π-WM</strong>：统一视频-动作生成与动作条件仿真；测试时用”预测的任务进度”给候选未来打分，初始候选不可靠时，选中的未来再引导动作精修。</li>
+<li><strong>DreamZero、LingBot-VA、Cosmos Policy、GigaWorld-Policy、Being-H0.7</strong>：通过观测预测或潜空间对齐，把动作学习接到未来视觉信息上。</li>
+<li><strong>效率派</strong>：Fast-WAM（视频协同训练但推理不做未来想象）、ImageWAM（用图像编辑特征引导，不解码未来图像）、MaskWAM（可选初始 mask + 未来 mask&#x2F;RGB&#x2F;动作联合预测，把控制聚焦到任务相关区域）。</li>
+<li><strong>三模态</strong>：UniWAM 用联合多模态注意力连接物理推理器、世界生成器、动作预测器。</li>
+</ul>
+<hr>
+<h2 id="五、2-4-Agentic-robots：从”预测”到”组织”"><a href="#五、2-4-Agentic-robots：从”预测”到”组织”" class="headerlink" title="五、2.4 Agentic robots：从”预测”到”组织”"></a>五、2.4 Agentic robots：从”预测”到”组织”</h2><p>这是全篇的转折点。论文的表述：</p>
+<blockquote>
+<p>“Given a goal, they coordinate capabilities, interpret execution feedback, and adjust subsequent operations.”（§2.4）</p>
+</blockquote>
+<p>三个关键词：<strong>协调能力、解释反馈、调整后续操作</strong>。学到的策略（VLA、WAM）在这里降级为”可执行能力”，研究焦点转到 <strong>行为如何被选择、协调、修订</strong>。</p>
+<p>而且这种组织不只发生在执行时，也发生在<strong>能力建设</strong>时：agent 组织经验采集、指导学习实验、用评测反馈改进能力（§2.4）。</p>
+<hr>
+<h2 id="六、§3-1-定义：逐句拆解"><a href="#六、§3-1-定义：逐句拆解" class="headerlink" title="六、§3.1 定义：逐句拆解"></a>六、§3.1 定义：逐句拆解</h2><p>原文定义：</p>
+<blockquote>
+<p>“We define agentic robots as robotic systems in which agents autonomously plan and coordinate task execution using environmental observations and execution feedback.”</p>
+</blockquote>
+<p>拆成可检验的四个条件：</p>
+<table>
+<thead>
+<tr>
+<th>条件</th>
+<th>含义</th>
+<th>反例（不满足就不算）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>① 给定目标后<strong>自主规划步骤</strong></td>
+<td>自己决定”要做哪几步”</td>
+<td>人类逐步遥控</td>
+</tr>
+<tr>
+<td>② <strong>选择并协调</strong>动作&#x2F;技能&#x2F;工具</td>
+<td>决定”用哪个能力、按什么顺序”</td>
+<td>单一策略端到端输出动作</td>
+</tr>
+<tr>
+<td>③ <strong>用新观测与结果</strong>决定继续&#x2F;取证&#x2F;改计划&#x2F;恢复</td>
+<td>执行中有闭环判断</td>
+<td>开环执行固定脚本</td>
+</tr>
+<tr>
+<td>④ <strong>不需要人指定每一步</strong></td>
+<td>人给目标而非给指令序列</td>
+<td>每步都要人确认</td>
+</tr>
+</tbody></table>
+<p>补充三条边界（原文都写了）：</p>
+<ul>
+<li><strong>仿真里的系统也算</strong>（”We consider such systems on both physical robots and in simulation”）。</li>
+<li><strong>可在单一模型内实现，也可由模型+策略+程序+工具组合实现</strong>。所以”是不是一个大一统模型”不是判据。</li>
+<li><strong>“动作预测或低层反馈控制本身不足以构成这些能力”</strong> —— 这是最锋利的划界句。</li>
+</ul>
+<div class="note primary flat"><p><strong>论文给的例子（很好用）</strong></p>
+<p>从抽屉里取物：agent 选”开抽屉”技能 → 检查抽屉是否打开 → 决定”伸手进去”还是”再开一次”。<br>注意：<strong>抓住把手并拉动</strong>这件事本身是策略&#x2F;控制，不算 agentic；**判断”开了没有、要不要重来”**才是 agentic。</p>
+</div>
+
+<div class="note warning flat"><p><strong>常见误读</strong></p>
+<p>✗ “agentic &#x3D; 完全自主” → 论文明确否认：agentic 标记决策组织方式，<strong>不意味着脱离人类指导，也不意味着更高自主等级</strong>。<br>✗ “agentic &#x3D; 用了 LLM” → 用 LLM 但不做闭环判断的系统，只是”LLM 当策略生成器”。<br>✗ “agentic &#x3D; 多智能体” → 多机器人协作是 Orchestration 的一个子情形，不是定义要件。</p>
+</div>
+
+<hr>
+<h2 id="七、§3-2-分类原则：为什么是”功能域”"><a href="#七、§3-2-分类原则：为什么是”功能域”" class="headerlink" title="七、§3.2 分类原则：为什么是”功能域”"></a>七、§3.2 分类原则：为什么是”功能域”</h2><p>论文按”agent 在系统里扮演的角色”划四域：</p>
+<ul>
+<li><strong>Model</strong>：agent 如何使用并改进模型（感知、规划、控制、自适应）。</li>
+<li><strong>Data</strong>：agent 如何采集、标注、精炼数据。</li>
+<li><strong>Environment</strong>：agent 如何构建场景、生成任务、设计评测。</li>
+<li><strong>Harness</strong>：agent 如何协调模型&#x2F;工具&#x2F;技能来执行，并用记忆与反馈监控与恢复。</li>
+</ul>
+<p>三条明说的性质：</p>
+<ol>
+<li><strong>按功能而非按系统归属</strong>：一个系统可跨域（Zero2Skill 连接数据采集与策略训练）。</li>
+<li><strong>同域内可并存多功能</strong>：Harness VLA 把记忆、编排、监控、恢复围绕固定执行器集成。</li>
+<li><strong>一篇论文可出现多次</strong>：只要它对多个功能有贡献。</li>
+</ol>
+<div class="note warning flat"><p><strong>这个设计的代价</strong></p>
+<p>分类”宽进”会让边界模糊：Training 与 Adaptation 都涉及”用经验改模型”；Memory 与 Skills 都涉及”跨任务保留”。论文用”改不改权重”（Adaptation）&#x2F;“记事实还是记做法”（Memory vs Skills）来区分，但实际系统常常两者兼有。<strong>阅读时建议自己加一条判据：改的是权重、上下文、还是程序。</strong></p>
+</div>
+
+<hr>
+<h2 id="八、§3-3-与三个近邻概念的边界（重点）"><a href="#八、§3-3-与三个近邻概念的边界（重点）" class="headerlink" title="八、§3.3 与三个近邻概念的边界（重点）"></a>八、§3.3 与三个近邻概念的边界（重点）</h2><p>这是全篇最容易被引用的一段，建议直接记住这张表：</p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>关注点</th>
+<th>与 agentic robotics 的差别</th>
+<th>论文给的桥接例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Embodied AI</strong></td>
+<td>智能如何通过与环境交互产生（探索、导航、操作、EQA）</td>
+<td>Embodied AI 广泛研究”通过交互学习与行动”；agentic 视角聚焦<strong>如何选择能力、协调执行、用反馈修决策</strong></td>
+<td>AutoRT 用基础模型提议并筛选数据采集任务</td>
+</tr>
+<tr>
+<td><strong>Autonomous Robotics</strong></td>
+<td>无持续人类控制下完成任务</td>
+<td>规划-行动-监控-观测-学习本就是自主机器人的既有基础，<strong>不是 agentic 独有</strong>；agentic 只标记”决策如何组织”</td>
+<td>Inner Monologue 把观测与技能结果回灌语言模型继续规划</td>
+</tr>
+<tr>
+<td><strong>Robot Foundation Models</strong></td>
+<td>通过大规模训练获得可复用能力（感知→规划→控制）</td>
+<td>区别在”模型学到了什么能力” vs “这些能力如何参与一个正在进行的任务”</td>
+<td>Hi Robot：VLM 更新中间指令 + VLA 执行</td>
+</tr>
+</tbody></table>
+<p>一句话记忆：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">Embodied AI      = 智能从哪来（交互）</span><br><span class="line">Autonomous Robots= 任务怎么自己完成（规划-监控-学习）</span><br><span class="line">Robot FM         = 能力怎么获得（大规模预训练）</span><br><span class="line">Agentic Robots   = 决策怎么被组织（选谁、给什么、何时收回、失败怎么办）</span><br></pre></td></tr></table></figure>
+
+
+<div class="note primary flat"><p><strong>一个反直觉的结论</strong></p>
+<p>按这个定义，**”agentic” 不是能力等级，而是系统架构属性**。所以一个能力很弱的系统可以是 agentic 的（比如只会开抽屉但会判断失败重试），一个能力很强的 VLA 也可以完全不是 agentic 的（端到端出动作、不判断进度）。</p>
+</div>
+
+<hr>
+<h2 id="九、本篇术语小抄"><a href="#九、本篇术语小抄" class="headerlink" title="九、本篇术语小抄"></a>九、本篇术语小抄</h2><table>
+<thead>
+<tr>
+<th>术语</th>
+<th>一句话</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Behavior Cloning (BC)</td>
+<td>用专家演示做”观测→动作”的监督学习</td>
+</tr>
+<tr>
+<td>Covariate Shift</td>
+<td>策略偏离演示分布后，误差自我放大的现象</td>
+</tr>
+<tr>
+<td>Action Chunking</td>
+<td>一次预测多步动作，降低调用频率</td>
+</tr>
+<tr>
+<td>Flow Matching</td>
+<td>学噪声到动作分布的连续向量场，ODE 采样</td>
+</tr>
+<tr>
+<td>Visual Foresight</td>
+<td>先”想象”未来画面，再反推动作</td>
+</tr>
+<tr>
+<td>Inverse Dynamics Model</td>
+<td>由状态转移反推动作</td>
+</tr>
+<tr>
+<td>Latent Plan</td>
+<td>不生成像素、只在潜空间表示未来</td>
+</tr>
+<tr>
+<td>2.5D 表征</td>
+<td>彩色高度图等”半三维”表示，介于图像与体素之间</td>
+</tr>
+<tr>
+<td>Pointmap</td>
+<td>每像素对应 3D 点的图，带跨视角对应</td>
+</tr>
+<tr>
+<td>WAM</td>
+<td>联合学习未来视觉预测与动作生成的模型</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="十、我的评注（推断）"><a href="#十、我的评注（推断）" class="headerlink" title="十、我的评注（推断）"></a>十、我的评注（推断）</h2><ol>
+<li><strong>演化链写得像”进步史”，但证据是”能力互补史”。</strong> 论文自己也说四者共存，可是行文的动词（”beyond”、”moving beyond”）仍暗示线性替代。读者应把它读成一个<strong>能力栈</strong>：底层解析控制、中层策略、上层编排。</li>
+<li><strong>“agentic” 的定义留了一个可操作的抓手</strong>：不看模型多大，看<strong>是否存在”执行—观测—判断—再决策”的闭环</strong>。这比很多综述用”自主性等级”定义要干净。</li>
+<li><strong>§3.3 的边界澄清，实际上是在为 §7 铺路</strong>：如果 agentic 的本质是”组织”，那么 Harness 必然是全文的重心——事实也是如此，§7 的篇幅与密度明显高于其他章。</li>
+</ol>
+<hr>
+<p>Written by LLM-for-Zotero.</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://captainjack-ai.github.io">Zhou Chenyu</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://captainjack-ai.github.io/2026/12/11/obs-Papernotes-Agentic-Robots-2026-01-%E6%BC%94%E5%8C%96%E8%84%89%E7%BB%9C%E4%B8%8E%E6%A0%B8%E5%BF%83%E5%AE%9A%E4%B9%89/">https://captainjack-ai.github.io/2026/12/11/obs-Papernotes-Agentic-Robots-2026-01-%E6%BC%94%E5%8C%96%E8%84%89%E7%BB%9C%E4%B8%8E%E6%A0%B8%E5%BF%83%E5%AE%9A%E4%B9%89/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://captainjack-ai.github.io" target="_blank">悲伤虾滑蛋</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/agentic-robotics/">agentic-robotics</a><a class="post-meta__tags" href="/tags/%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BB/">论文精读</a><a class="post-meta__tags" href="/tags/evolution/">evolution</a><a class="post-meta__tags" href="/tags/definition/">definition</a></div><div class="post-share"><div class="social-share" data-image="/img/covers/photo-05.jpg" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2026/12/11/obs-Papernotes-Agentic-Robots-2026-00-%E5%AF%BC%E8%AF%BB%E4%B8%8E%E6%80%BB%E8%A7%88/" title="Agentic Robots 综述 · 00 导读与总览"><img class="cover" src="/img/covers/photo-05.jpg" onerror="onerror=null;src='/img/theme/404.jpg'" alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">Agentic Robots 综述 · 00 导读与总览</div></div><div class="info-2"><div class="info-item-1">这篇笔记在做什么 这是整套笔记的入口：先给你论文的定位、一句话结论、必须懂的术语、四域十七类总表、最该记住的数字，以及四篇分册的阅读路线。分册见：01-演化脉络与核心定义、02-Model-模型域、03-Data-数据域、04-Environment-环境域、05-Harness-运行时域、06-展望与批判性评价。    1. 论文档案   项目 内容    标题 Towards Agentic Robots: Model, Data, Environment, and Harness   作者 Chonghan Qin, Dongming Wu, Kaituo Feng, Jiaxu Wang, Xinlei Yu, Peiwen Sun, Yijia Fan, Xilin He, Bingao Chen, Weitong Lian, Ryan Ji, Wenqi Ren, Xiaobin Hu, Dahua Lin†, Yu-Gang Jiang†, Xiangyu Yue†   单位 MMLab, CUHK；FDU；NovaXBot；THU；ZJU；SYSU   时间...</div></div></div></a><a class="pagination-related" href="/2026/12/11/obs-Papernotes-Agentic-Robots-2026-02-Model-%E6%A8%A1%E5%9E%8B%E5%9F%9F/" title="Agentic Robots 综述 · 02 Model 域：学什么、看什么、怎么规划与控制"><img class="cover" src="/img/covers/cover-paper.jpg" onerror="onerror=null;src='/img/theme/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">Agentic Robots 综述 · 02 Model 域：学什么、看什么、怎么规划与控制</div></div><div class="info-2"><div class="info-item-1">本域回答的问题 智能体应该学什么、理解什么、决定什么、控制什么？五个类别：Training（训练）｜Perception（感知）｜Planning（规划）｜Robot Control（控制）｜Adaptation（自适应）。 返回 00-导读与总览｜上一篇 01-演化脉络与核心定义｜下一篇 03-Data-数据域    0. 一个贯穿全章的实例论文用”从抽屉里取方块”这一个任务串起五类（Figure 4）：    时刻 涉及类别 agent 在做什么    看到把手 Perception 判断”这个视角够不够”，不够就再要一个视角   决定步骤 Planning 检查”开抽屉→伸手→抓取”是否可行   指定抓取与拉动 Robot...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/2026/12/11/obs-Papernotes-Agentic-Robots-2026-00-%E5%AF%BC%E8%AF%BB%E4%B8%8E%E6%80%BB%E8%A7%88/" title="Agentic Robots 综述 · 00 导读与总览"><img class="cover" src="/img/covers/photo-05.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-11</div><div class="info-item-2">Agentic Robots 综述 · 00 导读与总览</div></div><div class="info-2"><div class="info-item-1">这篇笔记在做什么 这是整套笔记的入口：先给你论文的定位、一句话结论、必须懂的术语、四域十七类总表、最该记住的数字，以及四篇分册的阅读路线。分册见：01-演化脉络与核心定义、02-Model-模型域、03-Data-数据域、04-Environment-环境域、05-Harness-运行时域、06-展望与批判性评价。    1. 论文档案   项目 内容    标题 Towards Agentic Robots: Model, Data, Environment, and Harness   作者 Chonghan Qin, Dongming Wu, Kaituo Feng, Jiaxu Wang, Xinlei Yu, Peiwen Sun, Yijia Fan, Xilin He, Bingao Chen, Weitong Lian, Ryan Ji, Wenqi Ren, Xiaobin Hu, Dahua Lin†, Yu-Gang Jiang†, Xiangyu Yue†   单位 MMLab, CUHK；FDU；NovaXBot；THU；ZJU；SYSU   时间...</div></div></div></a><a class="pagination-related" href="/2026/12/11/obs-Papernotes-Agentic-Robots-2026-02-Model-%E6%A8%A1%E5%9E%8B%E5%9F%9F/" title="Agentic Robots 综述 · 02 Model 域：学什么、看什么、怎么规划与控制"><img class="cover" src="/img/covers/cover-paper.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-11</div><div class="info-item-2">Agentic Robots 综述 · 02 Model 域：学什么、看什么、怎么规划与控制</div></div><div class="info-2"><div class="info-item-1">本域回答的问题 智能体应该学什么、理解什么、决定什么、控制什么？五个类别：Training（训练）｜Perception（感知）｜Planning（规划）｜Robot Control（控制）｜Adaptation（自适应）。 返回 00-导读与总览｜上一篇 01-演化脉络与核心定义｜下一篇 03-Data-数据域    0. 一个贯穿全章的实例论文用”从抽屉里取方块”这一个任务串起五类（Figure 4）：    时刻 涉及类别 agent 在做什么    看到把手 Perception 判断”这个视角够不够”，不够就再要一个视角   决定步骤 Planning 检查”开抽屉→伸手→抓取”是否可行   指定抓取与拉动 Robot...</div></div></div></a><a class="pagination-related" href="/2026/12/11/obs-Papernotes-Agentic-Robots-2026-03-Data-%E6%95%B0%E6%8D%AE%E5%9F%9F/" title="Agentic Robots 综述 · 03 Data 域：采集、标注、精炼"><img class="cover" src="/img/covers/cover-paper.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-11</div><div class="info-item-2">Agentic Robots 综述 · 03 Data 域：采集、标注、精炼</div></div><div class="info-2"><div class="info-item-1">本域回答的问题 智能体应如何采集、标注、精炼机器人数据？三类：Collection（采集）｜Annotation（标注）｜Refinement（精炼）。 返回 00-导读与总览｜上一篇 02-Model-模型域｜下一篇 04-Environment-环境域    0. 一个贯穿全章的实例（Figure 5）机器人第一次抓方块抓空了，最后把方块举起来。同一条记录，在三个类别里各有用途：    类别 对这条记录的处置    Collection 变化方块初始位置，多采几次   Annotation 方块被举起 → 标记为”成功”   Refinement 把”抓空”重新标注，把”重抓 + 举起”保留为恢复样例   这张图的要点 “一次尝试”不是一条数据，而是可切分、可重标、可分别利用的多段证据。 失败片段在”训练成功策略”时是噪声，在”训练恢复能力”时是金矿。    一、5.1 Collection：三条路线   路线 定义 成本特征 主要风险    物理采集 真机交互 +...</div></div></div></a><a class="pagination-related" href="/2026/12/11/obs-Papernotes-Agentic-Robots-2026-06-%E5%B1%95%E6%9C%9B%E4%B8%8E%E6%89%B9%E5%88%A4%E6%80%A7%E8%AF%84%E4%BB%B7/" title="Agentic Robots 综述 · 06 展望与批判性评价"><img class="cover" src="/img/covers/photo-05.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-11</div><div class="info-item-2">Agentic Robots 综述 · 06 展望与批判性评价</div></div><div class="info-2"><div class="info-item-1">本篇两件事  论文自己提的四个未来方向（§8）及其证据。 我对这篇综述的批判性评估、阅读时的坑，以及可执行的研究选题。标注规则：凡”论文说”的都有小节号；凡”我认为”的都写明是推断。  返回 00-导读与总览｜上一篇 05-Harness-运行时域    一、§8.1 公平评测：一个成功率说明不了什么1.1 问题陈述论文用一个很干净的思想实验开头：两个系统在同一操作基准上得分相同，一个靠更强的 VLA 执行器，另一个靠 agent 协调多个较弱技能 + 追观测 + 恢复。分数相同，能力完全不同。 对应到具体工作：CaP-X 评的是”生成机器人控制程序的 agent”，Harness VLA 与 RoboHarness 研究的是”agent 如何协调策略与技能”。它们的成绩同时取决于底层执行器、可用工具、观测权限、允许的重试。 1.2 三个”同条件、换一个变量”的证据   证据 变量 效应    RoboWild（239 个 Dexmate 设置，同 RGB、同 Claude Opus 5.5 max） 接口：ReAct 一次调用（只看最近两条含相机视图的消息）vs Claude...</div></div></div></a><a class="pagination-related" href="/2026/12/11/obs-Papernotes-Agentic-Robots-2026-04-Environment-%E7%8E%AF%E5%A2%83%E5%9F%9F/" title="Agentic Robots 综述 · 04 Environment 域：世界、任务与测试"><img class="cover" src="/img/covers/cover-paper.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-11</div><div class="info-item-2">Agentic Robots 综述 · 04 Environment 域：世界、任务与测试</div></div><div class="info-2"><div class="info-item-1">本域回答的问题 智能体应构建什么世界、什么任务、什么测试？三类：Reconstruction（重建）｜Task Generation（任务生成）｜Benchmarking（评测）。论文的立场很鲜明：**”环境”不是背景板，而是 agent 可以直接编辑的对象**——它造世界、造任务、造考卷。 返回 00-导读与总览｜上一篇 03-Data-数据域｜下一篇 05-Harness-运行时域    0. 一个贯穿全章的实例（Figure 6）抽屉任务要三样东西同时成立：    要素 出问题时的现象 归哪个类别修    场景 仿真抽屉卡住不动 Reconstruction：回去查关节模型   任务 移动障碍物后托盘够不到 Task Generation：生成了不可行任务   评测 方块最后停在托盘外 Benchmarking：协议规定”进托盘才算成功”   这张图的核心 “机器人失败了”这句话没有信息量，必须能定位到”世界错了、任务错了、还是判分错了”。三类分开检查，失败才可归因。    一、6.1...</div></div></div></a><a class="pagination-related" href="/2026/12/11/obs-Papernotes-Agentic-Robots-2026-05-Harness-%E8%BF%90%E8%A1%8C%E6%97%B6%E5%9F%9F/" title="Agentic Robots 综述 · 05 Harness 域：编排、记忆、恢复、技能、基础设施、分层"><img class="cover" src="/img/covers/cover-paper.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-11</div><div class="info-item-2">Agentic Robots 综述 · 05 Harness 域：编排、记忆、恢复、技能、基础设施、分层</div></div><div class="info-2"><div class="info-item-1">本域回答的问题 机器人能力应如何被编排、恢复与演化？六个类别：Orchestration｜Memory｜Monitoring &amp; Recovery｜Skills｜Infrastructure｜Layered Systems。这是全篇最有增量的一章：其他三域在别处也有综述，而”harness”作为一等公民的系统性梳理，是这篇的原创框架。 返回 00-导读与总览｜上一篇 04-Environment-环境域｜下一篇 06-展望与批判性评价    0. 什么是 harness，为什么它值得单独成章论文的定义（§7 开头）：管理”调用哪些组件、给它们什么信息、如何检查执行、什么可复用”的软件。 判据句很关键：  “A robot may have capable models and policies yet still fail if they are poorly organized around execution.”（§7）有强的模型和策略，也可能因为”围绕执行的组织方式”糟糕而失败。   Figure 7...</div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/theme/avatar.jpg" onerror="this.onerror=null;this.src='/img/theme/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Zhou Chenyu</div><div class="author-info-description">AI、具身智能、论文精读与计算机科学个人知识库</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">40</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">57</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">5</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/xxxxxx"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/CaptainJack-ai" target="_blank" title="Github"><i class="fab fa-github" style="color: #24292e;"></i></a><a class="social-icon" href="mailto:shuzhouchenyu@icloud.com" target="_blank" title="Email"><i class="fas fa-envelope" style="color: #4a7dbe;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content"><p>欢迎来到我的个人网站！</p>
+<p>🙋‍♂️是谁？<br>—— 一个代码工匠,热衷解决“BUG星人”的入侵;</p>
+<p>🎵 会做啥？<br>—— 不止会码代码，还会弹吉他和玩架子鼓！</p>
+<p>🏓 兴趣？<br>—— 乒乓球、音乐、写博客，偶尔研究新技术，整点小创新！</p>
+<p>欢迎探索我的网站，有疑问或建议，直接留言吧！😄<br>Enjoy your stay 🎉</p>
+</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81%C2%A72-%E7%9A%84%E5%9B%9B%E6%AE%B5%E5%BC%8F%E6%BC%94%E5%8C%96%EF%BC%88%E5%8E%9F%E6%96%87%E8%87%AA%E5%B7%B1%E7%9A%84%E5%88%86%E6%9C%9F%EF%BC%89"><span class="toc-number">1.</span> <span class="toc-text">一、§2 的四段式演化（原文自己的分期）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%812-1-%E4%BC%A0%E7%BB%9F%E6%9C%BA%E5%99%A8%E4%BA%BA%E7%AD%96%E7%95%A5%EF%BC%9A%E6%8C%89%E2%80%9D%E5%9C%BA%E6%99%AF%E8%A1%A8%E5%BE%81%E2%80%9D%E5%88%86%E5%AE%B6"><span class="toc-number">2.</span> <span class="toc-text">二、2.1 传统机器人策略：按”场景表征”分家</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#2-1-1-Image-based%EF%BC%88%E5%9B%BE%E5%83%8F%E5%BC%8F%EF%BC%89"><span class="toc-number">2.1.</span> <span class="toc-text">2.1.1 Image-based（图像式）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-1-2-3D-aware%EF%BC%88%E4%B8%89%E7%BB%B4%E6%84%9F%E7%9F%A5%E5%BC%8F%EF%BC%89"><span class="toc-number">2.2.</span> <span class="toc-text">2.1.2 3D-aware（三维感知式）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E3%80%812-2-VLA%EF%BC%9A%E5%9B%9B%E4%B8%AA%E5%A2%9E%E5%BC%BA%E6%96%B9%E5%90%91"><span class="toc-number">3.</span> <span class="toc-text">三、2.2 VLA：四个增强方向</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-%E5%8A%A8%E4%BD%9C%E8%A1%A8%E5%BE%81%EF%BC%88Action-Representation%EF%BC%89"><span class="toc-number">3.1.</span> <span class="toc-text">3.1 动作表征（Action Representation）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-%E8%AE%B0%E5%BF%86%EF%BC%88Memory%EF%BC%89"><span class="toc-number">3.2.</span> <span class="toc-text">3.2 记忆（Memory）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-3-%E6%8E%A8%E7%90%86%EF%BC%88Reasoning%EF%BC%89"><span class="toc-number">3.3.</span> <span class="toc-text">3.3 推理（Reasoning）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-4-%E6%83%B3%E8%B1%A1%EF%BC%88Imagination%EF%BC%89"><span class="toc-number">3.4.</span> <span class="toc-text">3.4 想象（Imagination）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9B%E3%80%812-3-%E4%B8%96%E7%95%8C%E6%A8%A1%E5%9E%8B%E4%B8%8E-WAM%EF%BC%9A%E5%9B%9B%E7%A7%8D%E7%94%A8%E6%B3%95"><span class="toc-number">4.</span> <span class="toc-text">四、2.3 世界模型与 WAM：四种用法</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#4-1-%E4%B8%96%E7%95%8C%E6%A8%A1%E5%9E%8B%E5%BD%93%E7%8E%AF%E5%A2%83%EF%BC%88World-Model-as-Environment%EF%BC%89"><span class="toc-number">4.1.</span> <span class="toc-text">4.1 世界模型当环境（World Model as Environment）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-2-4D-%E4%B8%96%E7%95%8C%E6%A8%A1%E5%9E%8B%EF%BC%88%E5%87%A0%E4%BD%95%E9%9A%8F%E6%97%B6%E9%97%B4%E6%BC%94%E5%8C%96%EF%BC%89"><span class="toc-number">4.2.</span> <span class="toc-text">4.2 4D 世界模型（几何随时间演化）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-3-%E4%B8%96%E7%95%8C%E6%A8%A1%E5%9E%8B%E5%BD%93%E8%A7%84%E5%88%92%E5%99%A8%EF%BC%88World-Model-as-Planner%EF%BC%89"><span class="toc-number">4.3.</span> <span class="toc-text">4.3 世界模型当规划器（World Model as Planner）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-4-%E8%81%94%E5%90%88%E8%A7%86%E9%A2%91-%E5%8A%A8%E4%BD%9C%E5%BB%BA%E6%A8%A1%EF%BC%88WAM%EF%BC%89"><span class="toc-number">4.4.</span> <span class="toc-text">4.4 联合视频-动作建模（WAM）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%94%E3%80%812-4-Agentic-robots%EF%BC%9A%E4%BB%8E%E2%80%9D%E9%A2%84%E6%B5%8B%E2%80%9D%E5%88%B0%E2%80%9D%E7%BB%84%E7%BB%87%E2%80%9D"><span class="toc-number">5.</span> <span class="toc-text">五、2.4 Agentic robots：从”预测”到”组织”</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AD%E3%80%81%C2%A73-1-%E5%AE%9A%E4%B9%89%EF%BC%9A%E9%80%90%E5%8F%A5%E6%8B%86%E8%A7%A3"><span class="toc-number">6.</span> <span class="toc-text">六、§3.1 定义：逐句拆解</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%83%E3%80%81%C2%A73-2-%E5%88%86%E7%B1%BB%E5%8E%9F%E5%88%99%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E6%98%AF%E2%80%9D%E5%8A%9F%E8%83%BD%E5%9F%9F%E2%80%9D"><span class="toc-number">7.</span> <span class="toc-text">七、§3.2 分类原则：为什么是”功能域”</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AB%E3%80%81%C2%A73-3-%E4%B8%8E%E4%B8%89%E4%B8%AA%E8%BF%91%E9%82%BB%E6%A6%82%E5%BF%B5%E7%9A%84%E8%BE%B9%E7%95%8C%EF%BC%88%E9%87%8D%E7%82%B9%EF%BC%89"><span class="toc-number">8.</span> <span class="toc-text">八、§3.3 与三个近邻概念的边界（重点）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B9%9D%E3%80%81%E6%9C%AC%E7%AF%87%E6%9C%AF%E8%AF%AD%E5%B0%8F%E6%8A%84"><span class="toc-number">9.</span> <span class="toc-text">九、本篇术语小抄</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8D%81%E3%80%81%E6%88%91%E7%9A%84%E8%AF%84%E6%B3%A8%EF%BC%88%E6%8E%A8%E6%96%AD%EF%BC%89"><span class="toc-number">10.</span> <span class="toc-text">十、我的评注（推断）</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/2026/12/11/obs-Papernotes-HSI-%E4%BA%BA-%E5%9C%BA%E6%99%AF%E4%BA%A4%E4%BA%92-%E5%85%A5%E9%97%A8-%E7%AC%94%E8%AE%B0/" title="HSI（人-场景交互）入门笔记：概念、表征、路线与评测"><img src="/img/covers/cover-paper.jpg" onerror="this.onerror=null;this.src='/img/theme/404.jpg'" alt="HSI（人-场景交互）入门笔记：概念、表征、路线与评测"/></a><div class="content"><a class="title" href="/2026/12/11/obs-Papernotes-HSI-%E4%BA%BA-%E5%9C%BA%E6%99%AF%E4%BA%A4%E4%BA%92-%E5%85%A5%E9%97%A8-%E7%AC%94%E8%AE%B0/" title="HSI（人-场景交互）入门笔记：概念、表征、路线与评测">HSI（人-场景交互）入门笔记：概念、表征、路线与评测</a><time datetime="2026-12-10T16:36:46.000Z" title="发表于 2026-12-11 00:36:46">2026-12-11</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/11/obs-Papernotes-FunHSI-%E7%AC%94%E8%AE%B0/" title="Open-Vocabulary Functional 3D Human-Scene Interaction Generation"><img src="/img/covers/cover-paper.jpg" onerror="this.onerror=null;this.src='/img/theme/404.jpg'" alt="Open-Vocabulary Functional 3D Human-Scene Interaction Generation"/></a><div class="content"><a class="title" href="/2026/12/11/obs-Papernotes-FunHSI-%E7%AC%94%E8%AE%B0/" title="Open-Vocabulary Functional 3D Human-Scene Interaction Generation">Open-Vocabulary Functional 3D Human-Scene Interaction Generation</a><time datetime="2026-12-10T16:36:46.000Z" title="发表于 2026-12-11 00:36:46">2026-12-11</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/11/obs-Technotes-HOI-%E6%A6%82%E5%BF%B5%E9%80%9A%E8%A7%88-3D-%E4%BA%BA%E4%BD%93-%E7%89%A9%E4%BD%93%E4%BA%A4%E4%BA%92%E7%94%9F%E6%88%90/" title="HOI 概念通览：3D 人体-物体交互生成"><img src="/img/covers/photo-04.jpg" onerror="this.onerror=null;this.src='/img/theme/404.jpg'" alt="HOI 概念通览：3D 人体-物体交互生成"/></a><div class="content"><a class="title" href="/2026/12/11/obs-Technotes-HOI-%E6%A6%82%E5%BF%B5%E9%80%9A%E8%A7%88-3D-%E4%BA%BA%E4%BD%93-%E7%89%A9%E4%BD%93%E4%BA%A4%E4%BA%92%E7%94%9F%E6%88%90/" title="HOI 概念通览：3D 人体-物体交互生成">HOI 概念通览：3D 人体-物体交互生成</a><time datetime="2026-12-10T16:36:09.000Z" title="发表于 2026-12-11 00:36:09">2026-12-11</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/11/obs-Papernotes-InterAct-(Xu-et-al.,-2025)-%E5%A4%A7%E8%A7%84%E6%A8%A1-3D-%E4%BA%BA-%E7%89%A9%E4%BA%A4%E4%BA%92%E5%9F%BA%E5%87%86%E7%B2%BE%E8%AF%BB/" title="InterAct: Advancing Large-Scale Versatile 3D Human-Object Interaction Generation"><img src="/img/covers/photo-06.jpg" onerror="this.onerror=null;this.src='/img/theme/404.jpg'" alt="InterAct: Advancing Large-Scale Versatile 3D Human-Object Interaction Generation"/></a><div class="content"><a class="title" href="/2026/12/11/obs-Papernotes-InterAct-(Xu-et-al.,-2025)-%E5%A4%A7%E8%A7%84%E6%A8%A1-3D-%E4%BA%BA-%E7%89%A9%E4%BA%A4%E4%BA%92%E5%9F%BA%E5%87%86%E7%B2%BE%E8%AF%BB/" title="InterAct: Advancing Large-Scale Versatile 3D Human-Object Interaction Generation">InterAct: Advancing Large-Scale Versatile 3D Human-Object Interaction Generation</a><time datetime="2026-12-10T16:35:47.000Z" title="发表于 2026-12-11 00:35:47">2026-12-11</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/11/obs-Papernotes-Agentic-Robots-2026-00-%E5%AF%BC%E8%AF%BB%E4%B8%8E%E6%80%BB%E8%A7%88/" title="Agentic Robots 综述 · 00 导读与总览"><img src="/img/covers/photo-05.jpg" onerror="this.onerror=null;this.src='/img/theme/404.jpg'" alt="Agentic Robots 综述 · 00 导读与总览"/></a><div class="content"><a class="title" href="/2026/12/11/obs-Papernotes-Agentic-Robots-2026-00-%E5%AF%BC%E8%AF%BB%E4%B8%8E%E6%80%BB%E8%A7%88/" title="Agentic Robots 综述 · 00 导读与总览">Agentic Robots 综述 · 00 导读与总览</a><time datetime="2026-12-10T16:23:00.000Z" title="发表于 2026-12-11 00:23:00">2026-12-11</time></div></div></div></div></div></div></main><footer id="footer" style="background-image: url(/img/covers/photo-05.jpg);"><div id="footer-wrap"><div class="copyright">&copy;2024 - 2026 By Zhou Chenyu</div><div class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="translateLink" type="button" title="简繁转换">繁</button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><script src="/js/tw_cn.js"></script><script src="https://cdn.jsdelivr.net/npm/medium-zoom/dist/medium-zoom.min.js"></script><script src="https://cdn.jsdelivr.net/npm/instant.page/instantpage.min.js" type="module"></script><script src="https://cdn.jsdelivr.net/npm/node-snackbar/dist/snackbar.min.js"></script><script>(() => {
+  const panguFn = () => {
+    if (typeof pangu === 'object') pangu.autoSpacingPage()
+    else {
+      btf.getScript('https://cdn.jsdelivr.net/npm/pangu/dist/browser/pangu.min.js')
+        .then(() => {
+          pangu.autoSpacingPage()
+        })
+    }
+  }
+
+  const panguInit = () => {
+    if (false){
+      GLOBAL_CONFIG_SITE.isPost && panguFn()
+    } else {
+      panguFn()
+    }
+  }
+
+  btf.addGlobalFn('pjaxComplete', panguInit, 'pangu')
+  document.addEventListener('DOMContentLoaded', panguInit)
+})()</script><div class="js-pjax"><script>(() => {
+  const runMermaid = ele => {
+    window.loadMermaid = true
+    const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default'
+
+    ele.forEach((item, index) => {
+      const mermaidSrc = item.firstElementChild
+      const mermaidThemeConfig = `%%{init:{ 'theme':'${theme}'}}%%\n`
+      const mermaidID = `mermaid-${index}`
+      const mermaidDefinition = mermaidThemeConfig + mermaidSrc.textContent
+
+      const renderFn = mermaid.render(mermaidID, mermaidDefinition)
+      const renderMermaid = svg => {
+        mermaidSrc.insertAdjacentHTML('afterend', svg)
+      }
+
+      // mermaid v9 and v10 compatibility
+      typeof renderFn === 'string' ? renderMermaid(renderFn) : renderFn.then(({ svg }) => renderMermaid(svg))
+    })
+  }
+
+  const codeToMermaid = () => {
+    const codeMermaidEle = document.querySelectorAll('pre > code.mermaid')
+    if (codeMermaidEle.length === 0) return
+
+    codeMermaidEle.forEach(ele => {
+      const preEle = document.createElement('pre')
+      preEle.className = 'mermaid-src'
+      preEle.hidden = true
+      preEle.textContent = ele.textContent
+      const newEle = document.createElement('div')
+      newEle.className = 'mermaid-wrap'
+      newEle.appendChild(preEle)
+      ele.parentNode.replaceWith(newEle)
+    })
+  }
+
+  const loadMermaid = () => {
+    if (false) codeToMermaid()
+    const $mermaid = document.querySelectorAll('#article-container .mermaid-wrap')
+    if ($mermaid.length === 0) return
+
+    const runMermaidFn = () => runMermaid($mermaid)
+    btf.addGlobalFn('themeChange', runMermaidFn, 'mermaid')
+    window.loadMermaid ? runMermaidFn() : btf.getScript('https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js').then(runMermaidFn)
+  }
+
+  btf.addGlobalFn('encrypt', loadMermaid, 'mermaid')
+  window.pjax ? loadMermaid() : document.addEventListener('DOMContentLoaded', loadMermaid)
+})()</script></div><script id="canvas_nest" defer="defer" color="0,0,255" opacity="0.7" zIndex="-1" count="99" mobile="false" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/canvas-nest.min.js"></script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>

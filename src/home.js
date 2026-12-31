@@ -172,12 +172,13 @@ function render() {
     foot;
   draw();
   introMotion();
+  bindOverview();
   if (location.hash === "#main") $("#main").focus();
 }
 function stopMotion() {
   paused = !paused;
   if (paused)
-    $(".hero")
+    $(".overview")
       .getAnimations?.({ subtree: true })
       .forEach((a) => a.cancel());
   $(".stop").textContent = paused ? "▷" : "Ⅱ";
@@ -211,7 +212,7 @@ function searchBox() {
     '<input type=search name=q autocomplete=off aria-label="' +
       t("全站搜索", "Search") +
       '" placeholder="' +
-      t("搜索文章、城市、项目…", "Search notes, cities, projects…") +
+      t("搜索笔记、城市、项目…", "Search notes, cities, projects…") +
       '"><div id=res aria-live=polite></div>',
   );
   let input = $("input");
@@ -260,7 +261,7 @@ function searchBox() {
             repo + " " + stack + " " + zh + " " + en,
           ]),
           ["photography", t("旅行照片", "Travel photos"), "相册 旅行地图"],
-          ["archives", t("写作", "Writing"), "文章目录"],
+          ["archives", t("笔记", "Notes"), "笔记目录"],
         ]
           .map(([x, label, kw]) =>
             hit(x + label + kw)

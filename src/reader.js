@@ -21,31 +21,65 @@ theme.onclick = () => {
 };
 let input = document.querySelector("#query");
 if (input) {
-  let cat = "",
-    full = [],
-    rows = [...document.querySelectorAll(".entry")];
+  const buttons = [...document.querySelectorAll("[data-filter]")];
+  const groups = [...document.querySelectorAll(".noteGroup")];
+  const rows = [...document.querySelectorAll(".noteGroup .entry")];
+  let full = [],
+    cat = "";
   function filter() {
+    const query = input.value.trim().toLowerCase();
     let n = 0;
-    rows.forEach((a, i) => {
+    for (const a of rows) {
       a.hidden =
         !!(cat && a.dataset.cat !== cat) ||
-        !(a.innerText + " " + a.textContent + " " + (full[i] || ""))
+        !(a.textContent + " " + (full[a.dataset.index] || ""))
           .toLowerCase()
-          .includes(input.value.trim().toLowerCase());
+          .includes(query);
       if (!a.hidden) n++;
-    });
-    document.querySelector("#count").textContent = n + " 篇";
+    }
+    groups.forEach(
+      (g) => (g.hidden = !g.querySelector(".entry:not([hidden])")),
+    );
+    document.querySelector("#count").textContent = n
+      ? n + " 篇"
+      : "没有匹配的笔记，试试其他分类或关键词。";
+    for (const btn of buttons) {
+      const active = btn.dataset.filter === cat;
+      btn.classList.toggle("chosen", active);
+      btn.setAttribute("aria-pressed", active);
+    }
   }
-  input.oninput = filter;
-  document.querySelectorAll("[data-filter]").forEach(
-    (btn) =>
-      (btn.onclick = () => {
-        cat = btn.dataset.filter;
-        document.querySelector(".chosen")?.classList.remove("chosen");
-        btn.classList.add("chosen");
-        filter();
+  function restore() {
+    const params = new URLSearchParams(location.search);
+    cat =
+      buttons.find((b) => b.dataset.filter === params.get("category"))?.dataset
+        .filter || "";
+    input.value = params.get("q") || "";
+    filter();
+  }
+  function update(push) {
+    const url = new URL(location.href);
+    for (const [key, val] of [
+      ["category", cat],
+      ["q", input.value],
+    ]) {
+      if (val) url.searchParams.set(key, val);
+      else url.searchParams.delete(key);
+    }
+    history[push ? "pushState" : "replaceState"](null, "", url);
+    filter();
+  }
+  input.oninput = () => update(false);
+  buttons.forEach(
+    (b) =>
+      (b.onclick = () => {
+        if (cat === b.dataset.filter) return;
+        cat = b.dataset.filter;
+        update(true);
       }),
   );
+  restore();
+  window.addEventListener("popstate", restore);
   fetch("/search.json")
     .then((r) => r.json())
     .then((d) => {

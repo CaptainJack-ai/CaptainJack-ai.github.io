@@ -211,3 +211,33 @@
     font-size: 22px;
   }
 }
+.reader .rail button {
+  min-height: 36px;
+}
+.reader .rail span {
+  font-size: 0.8em;
+  font-variant-numeric: tabular-nums;
+  color: var(--mid);
+}
+.reader .noteGroup h2 {
+  font-size: 23px;
+  margin: 30px 0 14px;
+}
+.reader .noteGroup .entry small {
+  display: none;
+}
+.reader .noteGroup .entry strong {
+  overflow-wrap: anywhere;
+}
+.reader .noteGroup .entry {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+@media (max-width: 520px) {
+  .reader .noteGroup .entry {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .reader .rail {
+    gap: 4px 16px;
+  }
+}

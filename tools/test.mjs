@@ -18,6 +18,24 @@ assert.match(
   fs.readFileSync("dist/research/index.html", "utf8"),
   /url=\/archives\//,
 );
+assert.match(navLinks("archives", false), />笔记<\/a>/);
+const archive = fs.readFileSync("dist/archives/index.html", "utf8");
+const notes = runInNewContext(
+  fs.readFileSync("dist/index-data.js", "utf8") + "; posts",
+  { window: {} },
+);
+assert.equal(
+  (archive.match(/class="noteGroup"/g) || []).length,
+  new Set(notes.map((n) => n.category)).size,
+);
+const indexed = [
+  ...archive.matchAll(
+    /class="entry" data-index="(\d+)" data-cat="[^"]*" href="([^"]+)"/g,
+  ),
+];
+assert.equal(indexed.length, notes.length);
+assert.equal(new Set(indexed.map((m) => m[1])).size, notes.length);
+for (const [, i, url] of indexed) assert.equal(url, notes[i].path);
 const routes = ["/", "/about/", "/projects/", "/archives/", "/photography/"];
 for (const url of routes) {
   assert.match(

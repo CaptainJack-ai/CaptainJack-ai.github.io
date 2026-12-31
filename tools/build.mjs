@@ -146,7 +146,9 @@ function page(title, html) {
   );
 }
 const link = (p) =>
-  '<a class="entry" data-cat="' +
+  '<a class="entry" data-index="' +
+  posts.indexOf(p) +
+  '" data-cat="' +
   esc(p.category) +
   '" href="' +
   esc(p.path) +
@@ -195,30 +197,44 @@ const graph = (group) => {
     '<circle cx="310" cy="110" r="16"/></svg>'
   );
 };
+const categories = [...new Set(posts.map((p) => p.category))];
+const groups = categories.map((c) => posts.filter((p) => p.category === c));
 out(
   "archives/index.html",
   page(
-    "全部文章",
-    '<h1>文章与笔记</h1><input id="query" name="q" autocomplete="off" type="search" aria-label="搜索" placeholder="搜索标题或正文　⌘ K"><div class="rail">' +
-      ["", ...new Set(entries.map((p) => p.category))]
+    "全部笔记",
+    '<h1>笔记</h1><input id="query" name="q" autocomplete="off" type="search" aria-label="搜索" placeholder="搜索标题或正文　⌘ K"><div class="rail">' +
+      ["", ...categories]
         .map(
-          (c) =>
+          (c, i) =>
             '<button data-filter="' +
             esc(c) +
             '" class="' +
             (!c ? "chosen" : "") +
             '">' +
             esc(c || "全部") +
+            " <span>" +
+            (i ? groups[i - 1].length : posts.length) +
+            "</span>" +
             "</button>",
         )
         .join("") +
       '<a href="/feed.xml">RSS ↗</a></div><details><summary>专题图谱</summary>' +
       graph("Agentic Robots") +
       graph("VLA") +
-      '</details><small id="count">' +
+      '</details><small id="count" role="status">' +
       posts.length +
       " 篇</small>" +
-      posts.map(link).join(""),
+      groups
+        .map(
+          (group, i) =>
+            '<section class="noteGroup"><h2>' +
+            esc(categories[i]) +
+            "</h2>" +
+            group.map(link).join("") +
+            "</section>",
+        )
+        .join(""),
   ),
 );
 for (let [i, p] of entries.entries()) {
@@ -262,7 +278,7 @@ for (let [i, p] of entries.entries()) {
           : "") +
         "<article>" +
         html +
-        '</article><aside><a class="back" href="/archives/">← 返回全部文章</a><h2>' +
+        '</article><aside><a class="back" href="/archives/">← 返回全部笔记</a><h2>' +
         (related.length ? "关联笔记" : "同类阅读") +
         "</h2>" +
         recommendations.map(link).join("") +
@@ -272,7 +288,7 @@ for (let [i, p] of entries.entries()) {
 }
 out(
   "feed.xml",
-  '<?xml version="1.0" encoding="utf-8"?><rss version="2.0"><channel><title>悲伤虾滑蛋</title><description>周宸宇的文章与笔记</description><link>' +
+  '<?xml version="1.0" encoding="utf-8"?><rss version="2.0"><channel><title>悲伤虾滑蛋</title><description>周宸宇的笔记</description><link>' +
     base +
     "</link>" +
     posts
@@ -313,7 +329,7 @@ out(
   "404.html",
   page(
     "页面未找到",
-    '<h1>这页走丢了。</h1><a href="/archives/">从文章目录找找 →</a>',
+    '<h1>这页走丢了。</h1><a href="/archives/">从笔记目录找找 →</a>',
   ),
 );
 fs.mkdirSync(dir + "/media", { recursive: true });
@@ -323,7 +339,7 @@ for (let file of media) {
 }
 console.log(
   posts.length +
-    " 篇文章 · " +
+    " 篇笔记 · " +
     photos.size +
     " 张旅行照片 · " +
     media.size +

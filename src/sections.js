@@ -40,13 +40,137 @@ const workList = [
     "I moved from Hexo to a publishing workflow that processes images, math and note links before preview. Three.js renders the interactive portrait on the homepage.",
   ],
 ];
+let projectCursor = 0,
+  noteCursor = 0,
+  overviewObserver;
+const noteGroups = [...new Set(posts.map((p) => p.category))].map(
+  (category) => ({
+    category,
+    indices: posts.flatMap((p, i) => (p.category === category ? [i] : [])),
+  }),
+);
+function projectSketch(i) {
+  const drawings = [
+    `<g transform="rotate(-8 200 137)"><rect x="106" y="23" width="188" height="229" rx="4" fill="#fffdf6"/><path stroke="#203672" d="M134 57h90M134 80h133M134 96h120M134 113h133M134 172h125M134 189h132M134 206h66"/><path stroke="#ffad22" stroke-width="16" opacity=".7" d="M135 81h88"/></g>
+ <path d="M83 91V56h32M285 56h32v35M83 183v35h32M285 218h32v-35"/>
+ <path class="scan" stroke="#ffca36" stroke-width="6" d="M57 139h286"/>
+ <g stroke="#122657" fill="#ffca36"><circle cx="284" cy="172" r="48"/><path stroke-width="16" d="m319 207 36 36"/></g>
+ <path stroke="#122657" d="M252 172h8l5-12 6 25 6-40 7 53 7-38 6 22 8-10h10"/>`,
+    `<g transform="rotate(-20 185 140)" fill="#fffdf6" stroke="#142653"><rect x="45" y="68" width="290" height="144" rx="6"/><path d="M115 69v143"/><path d="M60 105h39M60 122h30"/><path fill="#ff9789" d="M174 111q48-56 87 1t-12 64q-89 22-75-65Z"/></g>
+ <circle cx="251" cy="113" r="79" fill="#ffca36" stroke="#132458"/><path stroke="#132458" stroke-width="22" d="m307 170 56 62"/>
+ <g fill="#e87264" stroke="#132458">${[
+   [219, 87, 21],
+   [264, 129, 27],
+   [283, 78, 14],
+   [210, 144, 12],
+ ]
+   .map(
+     ([x, y, r]) =>
+       `<circle cx="${x}" cy="${y}" r="${r}"/><circle cx="${x + 4}" cy="${y}" r="4" fill="#132458"/>`,
+   )
+   .join("")}</g>`,
+    `<g transform="rotate(6 200 135)" fill="#fffdf6" stroke="#172651"><rect x="52" y="37" width="296" height="202" rx="12"/><path d="M52 73h296M75 55h1m13 0h1m13 0h1"/><g transform="translate(91 60) scale(4)">${brandEgg.slice(brandEgg.indexOf("<path"), -6)}</g></g>`,
+  ];
+  return `<svg class="workSketch" viewBox="0 0 400 275" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="200" cy="143" rx="191" ry="77" transform="rotate(-18 200 143)" stroke-width="1.6" opacity=".55"/>${drawings[i]}<path fill="#ffca36" stroke="none" d="M53 15Q55 43 82 45Q55 48 53 75Q50 48 23 45Q50 43 53 15"/></svg>`;
+}
+function projectPreview() {
+  const [key, , zh, en, stack, q, eq] = workList[projectCursor];
+  return `<a href="/projects/#${key}" class="featureLink"><div><small>0${projectCursor + 1} / 0${workList.length}　${stack}</small><h3>${t(zh, en)}${arrow}</h3><p>${t(q, eq)}</p></div>${projectSketch(projectCursor)}</a>`;
+}
+function notePreview() {
+  const { category, indices } = noteGroups[noteCursor];
+  const priority = featured.filter((i) => indices.includes(i));
+  const items = [...new Set([...priority, ...indices])].slice(0, 4);
+  return (
+    items.map(row).join("") +
+    `<a class="action openGroup" href="/archives/?category=${encodeURIComponent(category)}">${t("查看本类全部 " + indices.length + " 篇", "View all " + indices.length + " notes")}${arrow}</a>`
+  );
+}
 function overview() {
-  return `<section class="currentProject">${heading("projects", t("精选项目", "Selected projects"), t("项目详情", "View projects"))}
- ${workList.map(([key, repo, zh, en, stack]) => `<a class="workRow" href="/projects/#${key}"><span>${stack}</span><strong>${t(zh, en)}</strong>${arrow}</a>`).join("")}</section>
- <section class="picks">${heading("archives", t("精选笔记", "Selected writing"), t("全部文章", "All posts"))}
- ${featured.map(row).join("")}</section>
- <section>${heading("photography", t("旅行照片", "Travel photos"), t("浏览相册", "All albums"))}
- <div class="panels">${[0, 3, 1].map((i, j) => `<a href="/photography/#album-${names[i]}"><img loading="lazy" width="480" height="320" src="/media/${albums[names[i]][[1, 0, 3][j]] || albums[names[i]][0]}.webp" alt=""><span>${cn(i)}${arrow}</span></a>`).join("")}</div></section>`;
+  return `<section class="showcase">${heading("projects", t("精选项目", "Selected projects"), t("全部项目", "All projects"))}
+ <div id="projectPreview" aria-live="polite">${projectPreview()}</div>
+ <div class="turn"><button aria-label="${t("上一个项目", "Previous project")}">←</button><button aria-label="${t("下一个项目", "Next project")}">→</button></div></section>
+ <section class="notebook">${heading("archives", t("笔记", "Notes"), t("全部笔记", "All notes"))}
+ <div class="notebookGrid"><div class="subjects" role="group" aria-label="${t("分类", "Categories")}">${noteGroups.map(({ category, indices }, i) => `<button aria-pressed="${i === noteCursor}">${esc(category)}<small>${indices.length}</small></button>`).join("")}</div>
+ <div id="notePreview" aria-live="polite">${noteGroups.length ? notePreview() : ""}</div></div></section>
+ <section class="souvenirs">${heading("photography", t("旅行照片", "Travel photos"), t("浏览相册", "All albums"))}
+ <div class="prints">${[0, 3, 1].map((i, j) => `<a href="/photography/#album-${names[i]}"><img loading="lazy" width="480" height="360" src="/media/${albums[names[i]][[1, 0, 3][j]] || albums[names[i]][0]}.webp" alt=""><span>${cn(i)}<i lang="en-US" aria-hidden="true">${en ? "" : names[i]}</i></span></a>`).join("")}</div></section>`;
+}
+function bindOverview() {
+  overviewObserver?.disconnect();
+  const play = (el, frames, duration = 350) => {
+    if (!paused && !reduce.matches)
+      el?.animate?.(frames, { duration, easing: "cubic-bezier(.2,.8,.2,1)" });
+  };
+  document.querySelectorAll(".turn button").forEach(
+    (btn, i) =>
+      (btn.onclick = () => {
+        projectCursor =
+          (projectCursor + (i ? 1 : -1) + workList.length) % workList.length;
+        $("#projectPreview").innerHTML = projectPreview();
+        play(
+          $(".workSketch"),
+          [
+            {
+              transform: "translateX(" + (i ? 24 : -24) + "px) rotate(5deg)",
+              opacity: 0.5,
+            },
+            { transform: "none", opacity: 1 },
+          ],
+          550,
+        );
+      }),
+  );
+  const tabs = document.querySelectorAll(".subjects button");
+  tabs.forEach(
+    (btn, i) =>
+      (btn.onclick = () => {
+        if (noteCursor === i) return;
+        noteCursor = i;
+        tabs.forEach((b, k) => b.setAttribute("aria-pressed", i === k));
+        $("#notePreview").innerHTML = notePreview();
+        play($("#notePreview"), [
+          { opacity: 0.45, transform: "translateY(7px)" },
+          { opacity: 1, transform: "none" },
+        ]);
+      }),
+  );
+  if (!("IntersectionObserver" in window) || reduce.matches) return;
+  overviewObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries)
+        if (entry.isIntersecting) {
+          overviewObserver.unobserve(entry.target);
+          if (entry.target.matches(".prints")) {
+            entry.target.querySelectorAll("a").forEach((card, i) =>
+              play(
+                card,
+                [
+                  {
+                    transform:
+                      "translate(" + (1 - i) * 52 + "%, 24px) rotate(0deg)",
+                  },
+                  { transform: getComputedStyle(card).transform },
+                ],
+                780,
+              ),
+            );
+          } else
+            play(
+              $(".scan"),
+              [
+                { transform: "translateY(-66px)" },
+                { transform: "translateY(56px)" },
+                { transform: "none" },
+              ],
+              1350,
+            );
+        }
+    },
+    { threshold: 0.24 },
+  );
+  overviewObserver.observe($(".prints"));
+  overviewObserver.observe($("#projectPreview"));
 }
 function projectPage() {
   return `<h1 class="workTitle">${t("精选项目", "Selected projects")}</h1>${workList.map(([key, repo, zh, en, stack, q, eq, body, eb]) => `<article class="workDetail" id="${key}"><div><small>${stack}</small><h2>${t(zh, en)}</h2></div><div><h3>${t(q, eq)}</h3><p>${t(body, eb)}</p><a class="action" href="https://github.com/CaptainJack-ai/${repo}">${t("查看源码", "View source")}${arrow}</a>${key === "site" ? `<a class="action" href="/">${t("体验虚拟分身", "Meet the avatar")}${arrow}</a>` : ""}</div></article>`).join("")}`;

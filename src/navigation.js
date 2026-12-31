@@ -5,7 +5,7 @@ const sections = [
   ["", "首页", "Home"],
   ["about", "关于", "About"],
   ["projects", "项目", "Projects"],
-  ["archives", "写作", "Writing"],
+  ["archives", "笔记", "Notes"],
   ["photography", "旅行照片", "Travel photos"],
 ];
 function route(id) {

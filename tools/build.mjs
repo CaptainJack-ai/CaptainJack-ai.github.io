@@ -104,7 +104,7 @@ for (const [route, label] of Object.entries({
   "": "zhouchenyu",
   about: "关于我",
   projects: "项目",
-  photography: "摄影",
+  photography: "旅行照片",
 })) {
   const scripts = route
     ? ["index-data", "navigation", "profile", "sections", "home"]
@@ -325,7 +325,7 @@ console.log(
   posts.length +
     " 篇文章 · " +
     photos.size +
-    " 张摄影 · " +
+    " 张旅行照片 · " +
     media.size +
     " 个媒体文件",
 );

@@ -145,14 +145,20 @@ function render() {
       foot;
     if (page === "about") bindProfile();
     if (page === "photography") loadAlbum();
+    if (page === "projects")
+      document
+        .getElementById(location.hash.slice(1))
+        ?.scrollIntoView({ behavior: "instant" });
     return;
   }
   let hero =
-    '<div class="hero wrap"><article><h1>悲伤虾滑蛋<span>.</span></h1><h3>zhouchenyu</h3><p>' +
+    '<div class="hero wrap"><article><h1>悲伤虾滑蛋<span>.</span></h1><h3>zhouchenyu<svg aria-hidden="true" viewBox="0 0 210 18"><path pathLength="1" d="M4 14 Q88 -2 206 7 Q155 6 105 15"/></svg></h3><p>' +
     intro +
     "</p>" +
     links +
-    '</article><div class=art><canvas id=person tabindex=0 role=button aria-label="' +
+    "</article><div class=art>" +
+    orbitArt() +
+    '<canvas id=person tabindex=0 role=button aria-label="' +
     t("拖动转头，点一下打招呼", "Drag to turn, tap to say hello") +
     '"></canvas><div class=caption>' +
     t("拖动试试", "Drag to turn") +
@@ -165,9 +171,15 @@ function render() {
     overview() +
     foot;
   draw();
+  introMotion();
+  if (location.hash === "#main") $("#main").focus();
 }
 function stopMotion() {
   paused = !paused;
+  if (paused)
+    $(".hero")
+      .getAnimations?.({ subtree: true })
+      .forEach((a) => a.cancel());
   $(".stop").textContent = paused ? "▷" : "Ⅱ";
   repaint();
 }
@@ -223,7 +235,7 @@ function searchBox() {
         .join("") +
         cities
           .map((x, i) =>
-            hit(x + names[i] + "摄影 photography")
+            hit(x + names[i] + "旅行照片 摄影 photography travel")
               ? '<button class=entry onclick="gallery(' +
                 i +
                 ')">' +
@@ -241,14 +253,19 @@ function searchBox() {
             t("关于我", "About me"),
             "周宸宇 Zhou Chenyu 上海大学 东南大学 吉他 乒乓球",
           ],
-          ["projects", t("正在做的项目", "In progress"), "个人网站重构"],
-          ["photography", t("摄影", "Photography"), "相册 旅行地图"],
+          ["projects", t("精选项目", "Selected projects"), "项目"],
+          ...workList.map(([key, repo, zh, en, stack]) => [
+            "projects/#" + key,
+            t(zh, en),
+            repo + " " + stack + " " + zh + " " + en,
+          ]),
+          ["photography", t("旅行照片", "Travel photos"), "相册 旅行地图"],
           ["archives", t("写作", "Writing"), "文章目录"],
         ]
           .map(([x, label, kw]) =>
             hit(x + label + kw)
               ? '<a href="' +
-                route(x) +
+                (x.includes("#") ? "/" + x : route(x)) +
                 '" class=entry onclick="dlg.close()">' +
                 label +
                 arrow +
@@ -320,7 +337,7 @@ function gallery(i, map = false, num = 0) {
     ? [prev + ",true", next + ",true"]
     : [i + ",false," + (num - 1), i + ",false," + (num + 1)];
   pop(
-    t("摄影", "Photography") +
+    t("旅行照片", "Travel photos") +
       "　/　" +
       cn(i) +
       "　" +
@@ -404,3 +421,46 @@ dlg.addEventListener("touchend", (e) => {
   )
     gallery(slide, false, window.num + (delta < 0 ? 1 : -1));
 });
+
+function orbitArt() {
+  return `<svg class="orbit" viewBox="0 0 540 510" aria-hidden="true">
+<path class="ring" pathLength="1" d="M 92 328 C -110 268 463 54 504 174 C 542 285 77 420 38 323 C 26 289 80 242 134 213"/>
+<g fill="#ffbb24"><path d="M87 108Q91 140 121 142Q91 146 87 177Q83 146 52 142Q83 139 87 108"/><circle cx="477" cy="238" r="10"/></g>
+<path fill="currentColor" d="M452 304Q455 328 478 330Q455 333 452 357Q448 333 426 330Q449 328 452 304"/>
+<circle fill="#ff7655" cx="71" cy="346" r="8"/>
+<path stroke="currentColor" stroke-width="5" stroke-linecap="round" d="M417 97l13-22M432 109l25-9"/>
+</svg>`;
+}
+function introMotion() {
+  if (paused || reduce.matches || !Element.prototype.animate) return;
+  const run = (selector, frames, duration, delay = 0) =>
+    $(selector)?.animate(frames, {
+      duration,
+      delay,
+      fill: "backwards",
+      easing: "cubic-bezier(.18,.78,.22,1)",
+    });
+  run(
+    ".hero h1",
+    [
+      { transform: "translateY(18px)", opacity: 0.45 },
+      { transform: "none", opacity: 1 },
+    ],
+    620,
+  );
+  for (const sel of [".ring", ".hero h3 path"])
+    run(sel, [{ strokeDashoffset: "1" }, { strokeDashoffset: "0" }], 1050, 180);
+  const art = $(".art");
+  art.addEventListener("click", (e) => {
+    if (paused || reduce.matches || e.target.id !== "person") return;
+    run(
+      ".orbit",
+      [
+        { transform: "rotate(0)" },
+        { transform: "rotate(-9deg) scale(1.07)" },
+        { transform: "rotate(0)" },
+      ],
+      720,
+    );
+  });
+}

@@ -6,7 +6,7 @@ const sections = [
   ["about", "关于", "About"],
   ["projects", "项目", "Projects"],
   ["archives", "写作", "Writing"],
-  ["photography", "摄影", "Photos"],
+  ["photography", "旅行照片", "Travel photos"],
 ];
 function route(id) {
   const slug = { writing: "archives", photo: "photography" }[id] ?? id;

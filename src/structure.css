@@ -43,32 +43,6 @@ nav [aria-current="page"] {
 .skip:focus {
   top: 8px;
 }
-.projectIntro {
-  display: grid;
-  grid-template-columns: minmax(190px, 1fr) 3fr auto;
-  align-items: baseline;
-  gap: 2rem;
-  border-top: 1.5px solid;
-  padding: 28px 0 0;
-}
-.projectIntro strong {
-  font-size: 21px;
-  font-weight: 550;
-}
-.projectIntro p {
-  margin: 8px 0 0;
-  line-height: 1.75;
-  color: var(--mid);
-  max-width: 48ch;
-  text-wrap: pretty;
-}
-.projectIntro > span {
-  font-size: 15px;
-  color: var(--ink);
-}
-.projectIntro:hover strong {
-  color: var(--ink);
-}
 .overview h2 {
   text-wrap: balance;
 }
@@ -77,16 +51,6 @@ nav [aria-current="page"] {
 }
 dialog {
   overscroll-behavior: contain;
-}
-@media (max-width: 850px) {
-  .projectIntro {
-    grid-template-columns: 100%;
-    gap: 16px;
-    padding-top: 20px;
-  }
-  .projectIntro strong {
-    font-size: 18px;
-  }
 }
 .picks .entry > span:first-child {
   display: grid;
@@ -153,36 +117,6 @@ dialog {
   font-size: clamp(38px, 4.3vw, 62px);
   white-space: normal;
 }
-.case {
-  display: grid;
-  grid-template-columns: 30% minmax(0, 680px);
-  justify-content: space-between;
-  align-items: start;
-  gap: 8%;
-  padding: 50px 0 70px;
-}
-.case aside {
-  position: sticky;
-  top: 36px;
-}
-.case aside p {
-  margin: 18px 0;
-  color: var(--mid);
-}
-.case h2 {
-  font-size: clamp(26px, 3vw, 40px);
-}
-.case h3 {
-  font-size: 24px;
-}
-.case article p {
-  margin: 14px 0 20px;
-}
-.case section {
-  border-top: 1px solid var(--rule);
-  margin-top: 36px;
-  padding-top: 30px;
-}
 .photoTitle {
   margin: 28px 0 32px;
 }
@@ -245,17 +179,9 @@ dialog {
   }
 }
 @media (max-width: 850px) {
-  .about .journey,
-  .case {
+  .about .journey {
     grid-template-columns: 100%;
-    gap: 0;
-  }
-  .about .journey,
-  .case {
     gap: 42px;
-  }
-  .case aside {
-    position: static;
   }
   .sub .story {
     margin: 24px auto 54px;
@@ -279,9 +205,7 @@ dialog {
     height: auto;
     aspect-ratio: 1.36;
   }
-  .case {
-    padding: 20px 0 42px;
-  }
+
   .picks .entry > span:first-child {
     display: block;
   }
@@ -347,5 +271,254 @@ dialog {
   }
   .photoTitle {
     flex-wrap: wrap;
+  }
+}
+body:has(.overview):not(.dark) {
+  --bg: #fffdf6;
+  --fg: #151c30;
+  --ink: #224ee5;
+}
+.overview .hero h1 {
+  letter-spacing: -0.04em;
+}
+.overview .hero h3 {
+  position: relative;
+  width: fit-content;
+  color: var(--ink);
+  letter-spacing: -0.035em;
+}
+.hero h3 svg {
+  position: absolute;
+  width: 104%;
+  top: 92%;
+  left: -2%;
+  overflow: visible;
+}
+.hero h3 path,
+.orbit .ring {
+  fill: none;
+  stroke: #ffb819;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+}
+.orbit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  color: var(--ink);
+}
+.orbit .ring {
+  stroke: currentColor;
+  stroke-width: 2.4;
+}
+.hero .line .action {
+  background: var(--ink);
+  color: var(--bg);
+  padding: 11px 21px;
+  border-radius: 30px;
+}
+.workRow {
+  display: grid;
+  grid-template-columns: minmax(200px, 0.3fr) 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 0;
+  border-top: 1px solid var(--rule);
+}
+.workRow > span:first-child {
+  font:
+    14px/1.5 ui-monospace,
+    monospace;
+  color: var(--mid);
+}
+.workRow strong {
+  font-size: clamp(20px, 1.85vw, 28px);
+  font-weight: 550;
+}
+.workRow:hover,
+.workRow:focus-visible {
+  color: var(--ink);
+  opacity: 1;
+}
+.workTitle {
+  padding: 30px 0 40px;
+}
+.workDetail {
+  display: grid;
+  grid-template-columns: 38% 1fr;
+  gap: 6%;
+  border-top: 1px solid var(--rule);
+  padding: 42px 0 52px;
+  scroll-margin-top: 20px;
+}
+.workDetail small {
+  color: var(--ink);
+}
+.workDetail h2 {
+  font-size: clamp(24px, 2.3vw, 34px);
+  margin-top: 12px;
+  line-height: 1.35;
+}
+.workDetail h3 {
+  font-size: clamp(19px, 1.55vw, 24px);
+  line-height: 1.55;
+  font-weight: 550;
+  text-wrap: pretty;
+}
+.workDetail p {
+  margin: 15px 0 22px;
+  color: var(--mid);
+  line-height: 1.9;
+}
+.workDetail a {
+  display: inline-block;
+  margin-right: 20px;
+}
+#postcard {
+  position: relative;
+  isolation: isolate;
+  background: #172039;
+  margin: 0 0 32px;
+  overflow: hidden;
+  color: white;
+}
+#postcard a {
+  display: flex;
+  position: relative;
+  align-items: flex-end;
+  height: clamp(330px, 35vw, 535px);
+  padding: 4%;
+  opacity: 1;
+}
+#postcard img,
+#postcard a:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+#postcard a:after {
+  content: "";
+  background: linear-gradient(transparent 28%, #081024d4);
+  z-index: -1;
+}
+#postcard small {
+  color: white;
+  font-size: 15px;
+}
+#postcard strong {
+  display: block;
+  font-size: clamp(34px, 4vw, 60px);
+  margin-top: 8px;
+  line-height: 1.1;
+}
+#postcard .arrow {
+  font-size: 0.5em;
+  color: white;
+}
+#postcard > div {
+  position: absolute;
+  bottom: 10%;
+  right: 4%;
+  display: flex;
+  gap: 10px;
+}
+#postcard button {
+  color: white;
+  border: 1px solid white;
+  border-radius: 50%;
+  width: 46px;
+  height: 46px;
+  font-size: 22px;
+  background: #10182850;
+}
+#postcard button:hover,
+#postcard button:focus-visible {
+  color: #121620;
+  background: white;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .workRow strong,
+  .panels img,
+  .covers img {
+    transition: transform 0.32s ease-out;
+  }
+  .workRow:hover strong {
+    transform: translateX(7px);
+  }
+  .panels a:hover img,
+  .covers a:hover img {
+    transform: translateY(-5px);
+  }
+}
+@media (max-width: 850px) {
+  .workDetail {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding: 28px 0;
+  }
+  .workTitle {
+    padding: 18px 0 28px;
+  }
+  .workRow {
+    grid-template-columns: 1fr auto;
+    gap: 5px;
+  }
+  .workRow span:first-child {
+    grid-column: 1/-1;
+    font-size: 12px;
+  }
+  #postcard a {
+    padding: 22px 16px;
+    height: clamp(300px, 76vw, 390px);
+  }
+  #postcard > div {
+    bottom: 18px;
+  }
+  #postcard small {
+    font-size: 13px;
+  }
+}
+@media (max-width: 760px) {
+  .A .overview .hero h3 {
+    margin-bottom: 26px;
+  }
+  .overview .hero h1 {
+    font-size: 15vw;
+  }
+  .hero .line .action {
+    padding: 8px 15px;
+  }
+}
+@media (min-width: 761px) and (max-width: 1050px) {
+  header nav,
+  .reader header nav {
+    gap: 13px;
+    font-size: 14px;
+  }
+}
+
+.workDetail:target h2 {
+  color: var(--ink);
+}
+@media (max-width: 480px) {
+  #postcard small {
+    display: block;
+    max-width: 90%;
+    line-height: 1.5;
+    margin-bottom: 16px;
+  }
+  #postcard strong {
+    font-size: 30px;
+  }
+  #postcard button {
+    width: 44px;
+    height: 44px;
   }
 }

@@ -1,0 +1,368 @@
+import fs from "node:fs";
+import path from "node:path";
+import os from "node:os";
+import crypto from "node:crypto";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import YAML from "yaml";
+import sharp from "sharp";
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const [cmd = "help", ...args] = process.argv.slice(2);
+const cwd = process.env.BLOG_CWD || process.cwd();
+process.chdir(root);
+const vault = path.resolve(
+  process.env.BLOG_VAULT ||
+    path.join(
+      os.homedir(),
+      "Library/Mobile Documents/iCloud~md~obsidian/Documents/JacksonChen",
+    ),
+);
+const notes = path.join(vault, "Note"),
+  local = ".local";
+fs.mkdirSync(local, { recursive: true });
+const read = (f) => fs.readFileSync(f, "utf8"),
+  json = (f) => (fs.existsSync(f) ? JSON.parse(read(f)) : {});
+const write = (f, v) => {
+  fs.writeFileSync(f + ".tmp", v);
+  fs.renameSync(f + ".tmp", f);
+};
+const hash = (v) => crypto.createHash("sha256").update(v).digest("hex");
+const fail = (msg) => {
+  throw Error(msg);
+};
+const inside = (parent, p) =>
+  fs.realpathSync(p).startsWith(fs.realpathSync(parent) + path.sep);
+const date = () =>
+  new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Shanghai" });
+const ignored = (n) =>
+  n.startsWith(".") || n === "Dailynotes" || n === "node_modules";
+function* walk(dir) {
+  for (let f of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (ignored(f.name) || f.isSymbolicLink()) continue;
+    let p = path.join(dir, f.name);
+    if (f.isDirectory()) yield* walk(p);
+    else if (f.isFile()) yield p;
+  }
+}
+function parse(s) {
+  let m = s
+    .replaceAll("\r", "")
+    .match(/^---\n([\s\S]*?)\n---(?:\n|$)([\s\S]*)$/);
+  return m ? [YAML.parse(m[1]) || {}, m[2]] : [{}, s];
+}
+const supported = /\.(jpg|jpeg|png|gif|webp|avif|heic|tiff?)$/i;
+async function addPhoto(file, photo = false) {
+  if (!supported.test(file)) fail("不支持的图片格式 " + path.basename(file));
+  let d = fs.readFileSync(file),
+    id = hash(d).slice(0, 16),
+    dest = "assets/media/" + id + ".webp";
+  if (!fs.existsSync(dest)) {
+    let data = await sharp(d, { animated: true })
+      .rotate()
+      .resize({ width: photo ? 2200 : 2400, withoutEnlargement: true })
+      .webp({ quality: photo ? 84 : 94 })
+      .toBuffer();
+    write(dest, data);
+  }
+  return id;
+}
+let mediaIndex;
+function resolveImage(s, dir) {
+  let src = decodeURIComponent(s.trim().replace(/^<|>$/g, ""));
+  if (!supported.test(src) || /^(?:[a-z]+:|\/)/i.test(src))
+    fail("只允许笔记库里的本地图片 " + s);
+  let list = [
+    path.resolve(dir, src),
+    path.resolve(vault, src),
+    path.resolve(notes, src),
+  ].filter((f) => fs.existsSync(f) && fs.statSync(f).isFile());
+  if (!list.length && !src.includes("/")) {
+    mediaIndex ??= [...walk(vault)].filter((f) => supported.test(f));
+    list = mediaIndex.filter((f) => path.basename(f) === src);
+    if (list.length > 1) fail("图片重名，请使用完整相对路径 " + src);
+  }
+  if (
+    !list.length ||
+    !inside(vault, list[0]) ||
+    path.relative(vault, fs.realpathSync(list[0])).split(path.sep).some(ignored)
+  )
+    fail("图片不存在或超出笔记库 " + s);
+  return list[0];
+}
+const db = json(".sources.json");
+const withdrawn = json(local + "/withdrawn.json");
+async function sync() {
+  if (!fs.existsSync(notes))
+    fail("找不到 Obsidian 的 Note 文件夹。可设置 BLOG_VAULT。");
+  let batch = !args.length || args[0] === "--marked";
+  let files = !batch
+    ? args.map((f) => path.resolve(cwd, f))
+    : [...walk(notes)].filter((f) => f.endsWith(".md"));
+  let tasks = [];
+  for (let file of files) {
+    if (!inside(notes, file) || !file.endsWith(".md"))
+      fail("仅支持 Note 下的 Markdown 文件");
+    let rel = path.relative(notes, file);
+    if (rel.split(path.sep).some(ignored)) fail("日记或隐藏文件已排除");
+    let raw = read(file);
+    if (batch && !/^publish:\s*true\s*(#.*)?$/m.test(raw)) continue;
+    let [meta, body] = parse(raw);
+    if (batch && (meta.publish !== true || withdrawn[rel])) continue;
+    if (!batch) delete withdrawn[rel];
+    if (args.length && meta.publish === false)
+      fail("此笔记设有 publish: false，不允许手动导入");
+    let id = db[rel] || "note-" + hash(rel).slice(0, 12);
+    if (id.includes("/") || id.includes("..")) fail("非法笔记标识");
+    db[rel] = id;
+    let dest = "content/" + id + ".md",
+      [old] = fs.existsSync(dest) ? parse(read(dest)) : [{}];
+    let info = {
+      title: String(meta.title || old.title || path.basename(file, ".md")),
+      category: String(meta.category || old.category || "随笔"),
+      date: String(meta.date || old.date || date()).slice(0, 10),
+      path: old.path || "/notes/" + id + "/",
+      featured: meta.featured === true,
+    };
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(info.date)) fail("日期应使用 YYYY-MM-DD");
+    tasks.push({ file, rel, dest, info, body });
+  }
+  const targets = new Map();
+  for (let [rel, id] of Object.entries(db)) {
+    let f = "content/" + id + ".md",
+      url =
+        tasks.find((t) => t.dest === f)?.info.path ||
+        (fs.existsSync(f) && parse(read(f))[0].path);
+    if (!url) continue;
+    for (let key of [rel, rel.replace(/\.md$/, ""), path.basename(rel, ".md")])
+      targets.set(
+        key,
+        targets.has(key) && targets.get(key) !== url ? null : url,
+      );
+  }
+  let updates = [];
+  for (let { file, rel, dest, info, body } of tasks) {
+    if ((body.match(/%%/g) || []).length % 2)
+      fail("存在未闭合的 Obsidian 注释 " + rel);
+    body = body.replace(/%%[\s\S]*?%%/g, "").replace(/<!--[\s\S]*?-->/g, "");
+    if (/file:\/\/|\/Users\/|\/Volumes\/|obsidian:\/\//i.test(body))
+      fail("存在本机路径，请先处理 " + rel);
+    let parts = body.split(
+      /(^```[^\n]*\n[\s\S]*?^```[^\n]*$|^~~~[^\n]*\n[\s\S]*?^~~~[^\n]*$|`[^`\n]+`)/gm,
+    );
+    for (let j = 0; j < parts.length; j += 2) {
+      let part = parts[j];
+      let matches = [
+        ...part.matchAll(
+          /!\[\[([^\]\n]+)\]\]|!\[([^\]\n]*)\]\((<[^>]+>|(?:[^()\n]|\([^()]*\))+)\)/g,
+        ),
+      ];
+      for (let m of matches) {
+        let fileRef = m[1]
+          ? m[1].split("|")[0]
+          : m[3].replace(/\s+"[^"]*"$/, "");
+        let src = resolveImage(fileRef, path.dirname(file)),
+          key = await addPhoto(src);
+        part = part.replace(
+          m[0],
+          "![" + (m[2] || "") + "](/media/" + key + ".webp)",
+        );
+      }
+      parts[j] = part
+        .replace(/\[\[([^\]\n]+)\]\]/g, (_, ref) => {
+          let [title, alias] = ref.split("|"),
+            url = targets.get(title.split("#")[0]),
+            text = alias || path.basename(title, ".md");
+          return url ? "[" + text + "](" + url + ")" : text;
+        })
+        .replace(/^> \[!([^\]]+)\][+-]?/gm, "> **$1** ");
+    }
+    let text = "---\n" + JSON.stringify(info) + "\n---\n" + parts.join("");
+    if (!fs.existsSync(dest) || read(dest) !== text)
+      updates.push([dest, text, info.title]);
+  }
+  for (let [dest, text, title] of updates) {
+    write(dest, text);
+    console.log("已导入", title);
+  }
+  write(".sources.json", JSON.stringify(db, null, 2));
+  write(local + "/withdrawn.json", JSON.stringify(withdrawn));
+  console.log(
+    "选中 " +
+      tasks.length +
+      " 篇，更新 " +
+      updates.length +
+      " 篇。未选择的笔记不会增删。",
+  );
+}
+function build() {
+  execFileSync(process.execPath, ["tools/build.mjs"], { stdio: "inherit" });
+}
+function digest() {
+  let h = crypto.createHash("sha256");
+  for (let p of [...walk("dist")].sort())
+    h.update(p).update(hash(fs.readFileSync(p)));
+  return h.digest("hex");
+}
+function stage() {
+  build();
+  write(local + "/verified", digest());
+  console.log("预览地址 http://127.0.0.1:" + (process.env.PORT || 4173));
+}
+function run(...args) {
+  return execFileSync("git", args, {
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "inherit"],
+  }).trim();
+}
+function deploy(dry) {
+  if (!fs.existsSync(local + "/verified"))
+    fail("先运行 blog-publish preview 并检查页面");
+  build();
+  if (digest() !== read(local + "/verified")) fail("内容发生变化，请重新预览");
+  const origin = "git@github.com:CaptainJack-ai/CaptainJack-ai.github.io.git";
+  if (
+    run("remote", "get-url", "--push", "origin") !== origin ||
+    run("branch", "--show-current") !== "site-source"
+  )
+    fail("仓库或分支不符，已停止");
+  const base = run("rev-parse", "origin/main");
+  if (
+    !dry &&
+    run("ls-remote", "origin", "refs/heads/main").split(/\s/)[0] !== base
+  )
+    fail("线上已更新，请比对远程 main 后再发布");
+  const env = {
+    ...process.env,
+    GIT_INDEX_FILE: path.resolve(local, "deploy.index"),
+    GIT_WORK_TREE: path.resolve("dist"),
+    GIT_DIR: path.resolve(".git"),
+  };
+  const git = (...a) =>
+    execFileSync("git", a, {
+      cwd: env.GIT_WORK_TREE,
+      env,
+      encoding: "utf8",
+    }).trim();
+  git("read-tree", "--empty");
+  git("add", "-f", "--", ".");
+  let tree = git("write-tree");
+  if (dry) {
+    console.log("仅演练，没有推送。当前基线", base, "构建树", tree);
+    return;
+  }
+  if (run("diff", "--cached", "--name-only"))
+    fail("存在已暂存的其他改动，请先处理。");
+  if (
+    run(
+      "status",
+      "--porcelain",
+      "--",
+      "tools",
+      "src",
+      "package.json",
+      "package-lock.json",
+      "assets/avatar.webp",
+    )
+  )
+    fail("网站程序本身已修改，请先提交程序改动。");
+  if (run("rev-parse", base + "^{tree}") === tree) {
+    console.log("线上内容未变化。");
+    return;
+  }
+  let commit = run("commit-tree", tree, "-p", base, "-m", "Publish " + date());
+  const published = fs
+    .readdirSync("dist/media")
+    .map((f) => "assets/media/" + f);
+  run("add", "--", "albums.json", ":(glob)content/*.md", ...published);
+  if (run("diff", "--cached", "--name-only"))
+    run("commit", "-m", "Update public notes and photographs " + date());
+  run(
+    "push",
+    "--atomic",
+    "origin",
+    "HEAD:refs/heads/site-source",
+    commit + ":refs/heads/main",
+  );
+  run("update-ref", "refs/remotes/origin/main", commit);
+  console.log("已推送站点", commit);
+}
+try {
+  switch (cmd) {
+    case "sync":
+      await sync();
+      build();
+      break;
+    case "preview":
+      if (args.length) await sync();
+      stage();
+      try {
+        let res = await fetch(
+          "http://127.0.0.1:" + (process.env.PORT || 4173) + "/index-data.js",
+        );
+        if (!res.ok || (await res.text()) !== read("dist/index-data.js"))
+          throw Error();
+      } catch {
+        await import("./serve.mjs");
+      }
+      break;
+    case "photo": {
+      let [city, ...files] = args,
+        a = json("albums.json");
+      if (!Object.hasOwn(a, city) || !files.length)
+        fail("请传入城市和照片，例如 photo Nanjing ~/Desktop/1.jpg");
+      for (let f of files.flatMap((f) => {
+        let abs = path.resolve(cwd, f);
+        return fs.statSync(abs).isDirectory()
+          ? fs
+              .readdirSync(abs)
+              .filter((n) => !ignored(n) && supported.test(n))
+              .map((n) => path.join(abs, n))
+          : [abs];
+      })) {
+        let id = await addPhoto(f, true);
+        if (!a[city].includes(id)) a[city].unshift(id);
+      }
+      write("albums.json", JSON.stringify(a, null, 2));
+      stage();
+      break;
+    }
+    case "withdraw": {
+      let rel = path.relative(notes, path.resolve(cwd, args[0] || "")),
+        id = db[rel];
+      if (!id || id.includes("/") || !fs.existsSync("content/" + id + ".md"))
+        fail("未找到已发布笔记");
+      withdrawn[rel] = true;
+      write(local + "/withdrawn.json", JSON.stringify(withdrawn));
+      fs.mkdirSync(local + "/withdrawn", { recursive: true });
+      fs.renameSync(
+        "content/" + id + ".md",
+        local + "/withdrawn/" + Date.now() + "-" + id + ".md",
+      );
+      stage();
+      break;
+    }
+    case "status":
+      console.log(root);
+      console.log(
+        "文章",
+        fs.readdirSync("content").filter((s) => s.endsWith(".md")).length,
+      );
+      console.log("站点基线", run("rev-parse", "origin/main"));
+      console.log(run("status", "--short"));
+      break;
+    case "publish":
+      if (args.length && args[0] !== "--dry-run")
+        fail("发布不接受文件名，先 preview 文件");
+      deploy(args[0] === "--dry-run");
+      break;
+    case "auto":
+      break;
+    default:
+      console.log(
+        "blog-publish preview [--marked | 笔记.md] | sync [笔记.md] | photo Nanjing 图片 | withdraw 笔记.md | status | publish [--dry-run]",
+      );
+  }
+} catch (e) {
+  console.error(e.message);
+  process.exitCode = 1;
+}

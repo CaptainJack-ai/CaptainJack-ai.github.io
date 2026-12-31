@@ -1,0 +1,25 @@
+{
+  "dependencies": {
+    "@traptitech/markdown-it-katex": "^3.6.0",
+    "highlight.js": "^11.13.0",
+    "katex": "^0.16.47",
+    "markdown-it": "^14.5.0",
+    "mermaid": "^11.17.2",
+    "sharp": "^0.34.5",
+    "three": "^0.160.1",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  },
+  "name": "chenyu-site",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "preview": "node tools/blog.mjs preview",
+    "start": "node tools/serve.mjs",
+    "test": "node tools/test.mjs",
+    "blog": "node tools/blog.mjs"
+  },
+  "private": true
+}

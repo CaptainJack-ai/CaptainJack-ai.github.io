@@ -1,0 +1,105 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { execFileSync, spawnSync } from "node:child_process";
+import sharp from "sharp";
+import { fileURLToPath } from "node:url";
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+process.chdir(root);
+const run = (...args) =>
+  execFileSync(process.execPath, args, { encoding: "utf8" });
+run("tools/build.mjs");
+let pages = fs
+  .readdirSync("dist", { recursive: true })
+  .filter((f) => f.endsWith("/index.html"));
+let images = 0;
+for (let p of pages) {
+  let html = fs.readFileSync("dist/" + p, "utf8");
+  for (let [, url] of html.matchAll(/(?:src|href)="(\/[^"]*)"/g)) {
+    let f = path.join("dist", decodeURIComponent(url.split("#")[0]));
+    assert.ok(fs.existsSync(f), p + " → " + f);
+    if (url.startsWith("/media/")) images++;
+  }
+  assert.doesNotMatch(
+    html,
+    /file:\/\/\/|\/Users\/|\/Volumes\/|\{%|class=['"]katex-error|color:#cc0000/,
+  );
+}
+for (let f of fs.readdirSync("dist/media")) {
+  let im = sharp("dist/media/" + f),
+    m = await im.metadata();
+  assert.ok(!m.exif && m.width && m.height);
+  await im.resize(10).toBuffer();
+}
+console.log("页面内部链接、公式标记和媒体通过，正文图片", images);
+let tmp = fs.mkdtempSync(".local/check-");
+try {
+  for (let dir of ["src", "tools"])
+    fs.cpSync(dir, tmp + "/" + dir, { recursive: true });
+  for (let dir of [
+    "content",
+    "assets/media",
+    "vault/Note/Dailynotes",
+    "vault/Note/pics",
+    "vault/Note/b",
+  ])
+    fs.mkdirSync(tmp + "/" + dir, { recursive: true });
+  fs.symlinkSync(root + "/node_modules", tmp + "/node_modules", "dir");
+  fs.writeFileSync(tmp + "/albums.json", '{"Nanjing":[]}');
+  fs.copyFileSync("assets/avatar.webp", tmp + "/assets/avatar.webp");
+  const vault = path.resolve(tmp, "vault"),
+    note = vault + "/Note/";
+  const put = (f, s) => fs.writeFileSync(note + f, s);
+  const cli = (...args) =>
+    spawnSync(process.execPath, ["tools/blog.mjs", ...args], {
+      cwd: tmp,
+      encoding: "utf8",
+      env: { ...process.env, BLOG_VAULT: vault },
+    });
+  put(
+    "good.md",
+    "---\npublish: true\n---\n# 测试\n%%隐私%%\n![[local photo.webp|400]]\n[[two]]\n![alt](pics/local%20photo.webp)",
+  );
+  put("two.md", "---\npublish: true\n---\n另一个");
+  put("private.md", "私人笔记");
+  put("hidden.md", "---\npublish: false\n---\n不要发布");
+  put("Dailynotes/day.md", "---\npublish: true\n---\n日记");
+  fs.copyFileSync("assets/avatar.webp", note + "pics/local photo.webp");
+  let result = cli("sync");
+  assert.equal(result.status, 0, result.stderr);
+  let search = () => fs.readFileSync(tmp + "/dist/search.json", "utf8");
+  assert.doesNotMatch(search(), /日记|隐私|不要发布|私人笔记/);
+  assert.equal(fs.readdirSync(tmp + "/dist/media").length, 1);
+  assert.equal(fs.readdirSync(tmp + "/content").length, 2);
+  assert.match(cli("sync").stdout, /更新 0 篇/);
+  assert.notEqual(cli("sync", note + "hidden.md").status, 0);
+  fs.copyFileSync("assets/avatar.webp", note + "b/local photo.webp");
+  assert.match(cli("sync").stderr, /重名/);
+  fs.unlinkSync(note + "b/local photo.webp");
+  put("bad.md", "![[missing.png]]");
+  assert.notEqual(cli("sync", note + "bad.md").status, 0);
+  assert.equal(cli("withdraw", note + "good.md").status, 0);
+  assert.equal(fs.readdirSync(tmp + "/dist/media").length, 0);
+  assert.equal(
+    cli("photo", "Nanjing", note + "pics/local photo.webp").status,
+    0,
+  );
+  assert.equal(
+    cli("photo", "Nanjing", note + "pics/local photo.webp").status,
+    0,
+  );
+  assert.equal(
+    JSON.parse(fs.readFileSync(tmp + "/albums.json")).Nanjing.length,
+    1,
+  );
+  assert.equal(
+    cli("photo", "unknown", note + "pics/local photo.webp").status,
+    1,
+  );
+  assert.notEqual(cli("publish", "--dry-run").status, 0);
+  console.log(
+    "临时笔记库测试通过：手动排除、批量筛选、增量导入、图片去重、重名与缺图拦截、撤回。",
+  );
+} finally {
+  fs.rmSync(tmp, { force: true, recursive: true });
+}

@@ -781,10 +781,17 @@ h1 span {
   background: radial-gradient(ellipse, #18266429, transparent 68%);
   filter: blur(5px);
 }
-.art.flat {
-  background: url(/avatar.webp) center / auto 86% no-repeat;
+.art .portrait {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
 }
-.flat > * {
+.art.live .portrait,
+.flat canvas,
+.flat .caption {
   display: none;
 }
 @media (max-width: 760px) {

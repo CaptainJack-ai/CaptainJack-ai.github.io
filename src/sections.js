@@ -94,9 +94,28 @@ function overview() {
  <div class="notebookGrid"><div class="subjects" role="group" aria-label="${t("分类", "Categories")}">${noteGroups.map(({ category, indices }, i) => `<button aria-pressed="${i === noteCursor}">${esc(category)}<small>${indices.length}</small></button>`).join("")}</div>
  <div id="notePreview" aria-live="polite">${noteGroups.length ? notePreview() : ""}</div></div></section>
  <section class="souvenirs">${heading("photography", t("旅行照片", "Travel photos"), t("浏览相册", "All albums"))}
- <div class="prints">${[0, 3, 1].map((i, j) => `<a href="/photography/#album-${names[i]}"><img loading="lazy" width="480" height="360" src="/media/${albums[names[i]][[1, 0, 3][j]] || albums[names[i]][0]}.webp" alt=""><span>${cn(i)}<i lang="en-US" aria-hidden="true">${en ? "" : names[i]}</i></span></a>`).join("")}</div></section>`;
+ <div class="prints">${[0, 3, 1].map((i, j) => `<a href="/photography/#album-${names[i]}"><img loading="lazy" decoding="async" width="480" height="360" data-src="/thumbs/${albums[names[i]][[1, 0, 3][j]] || albums[names[i]][0]}.webp" alt=""><span>${cn(i)}<i lang="en-US" aria-hidden="true">${en ? "" : names[i]}</i></span></a>`).join("")}</div></section>`;
 }
+let printObserver;
 function bindOverview() {
+  printObserver?.disconnect();
+  const loadPrints = () => {
+    printObserver?.disconnect();
+    document.querySelectorAll(".prints img[data-src]").forEach((img) => {
+      img.src = img.dataset.src;
+      delete img.dataset.src;
+    });
+  };
+  if ("IntersectionObserver" in window) {
+    printObserver = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) loadPrints();
+      },
+      { rootMargin: "480px" },
+    );
+    printObserver.observe($(".prints"));
+  } else loadPrints();
+
   overviewObserver?.disconnect();
   const play = (el, frames, duration = 350) => {
     if (!paused && !reduce.matches)
@@ -222,7 +241,7 @@ function loadAlbum() {
     shelf.innerHTML = names
       .map(
         (n, k) =>
-          `<a href="#album-${n}"><img loading="lazy" src="/media/${albums[n][[1, 3, 4, 0, 0, 1, 1, 0][k]] || albums[n][0]}.webp" alt=""><div class=line><strong>${cn(k)}</strong><small>${albums[n].length} ${t("张", "photos")}</small></div></a>`,
+          `<a href="#album-${n}"><img loading="lazy" decoding="async" src="/thumbs/${albums[n][[1, 3, 4, 0, 0, 1, 1, 0][k]] || albums[n][0]}.webp" alt=""><div class=line><strong>${cn(k)}</strong><small>${albums[n].length} ${t("张", "photos")}</small></div></a>`,
       )
       .join("");
   } else {
@@ -230,7 +249,7 @@ function loadAlbum() {
     shelf.innerHTML = albums[names[i]]
       .map(
         (id, j) =>
-          `<button onclick="gallery(${i},false,${j})"><img loading="lazy" src="/media/${id}.webp" alt="${cn(i)} · ${j + 1}"></button>`,
+          `<button onclick="gallery(${i},false,${j})"><img loading="lazy" decoding="async" src="/thumbs/${id}.webp" alt="${cn(i)} · ${j + 1}"></button>`,
       )
       .join("");
   }

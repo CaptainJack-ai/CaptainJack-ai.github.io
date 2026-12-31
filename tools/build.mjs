@@ -1,3 +1,4 @@
+import sharp from "sharp";
 import fs from "node:fs";
 import path from "node:path";
 import YAML from "yaml";
@@ -108,13 +109,16 @@ for (const [route, label] of Object.entries({
 })) {
   const scripts = route
     ? ["index-data", "navigation", "profile", "sections", "home"]
-    : ["index-data", "navigation", "three.min", "avatar", "sections", "home"];
+    : ["index-data", "navigation", "avatar", "sections", "home"];
   out(
     route ? route + "/index.html" : "index.html",
     head(label) +
+      (route
+        ? ""
+        : '<link rel="preload" as="image" href="/avatar.webp" fetchpriority="high">') +
       '<link rel="stylesheet" href="/profile.css"><body><div id="app"></div><dialog id="dlg"></dialog>' +
       scripts
-        .map((file) => '<script src="/' + file + '.js"></script>')
+        .map((file) => '<script defer src="/' + file + '.js"></script>')
         .join("") +
       "</body></html>",
   );
@@ -337,6 +341,33 @@ for (let file of media) {
   if (!/^[a-f0-9]+\.webp$/.test(file)) throw Error(file);
   fs.copyFileSync("assets/media/" + file, dir + "/media/" + file);
 }
+// Keep thumbnails separate from originals tracked by the publishing command.
+const cache = ".local/thumbs-v2";
+fs.mkdirSync(cache, { recursive: true });
+fs.mkdirSync(dir + "/thumbs", { recursive: true });
+const queue = [...photos];
+await Promise.all(
+  Array.from({ length: 4 }, async () => {
+    while (queue.length) {
+      const id = queue.pop(),
+        file = id + ".webp",
+        cached = cache + "/" + file;
+      if (!fs.existsSync(cached)) {
+        const image = await sharp("assets/media/" + file)
+          .resize({
+            width: 600,
+            height: 660,
+            fit: "inside",
+            withoutEnlargement: true,
+          })
+          .webp({ quality: 74 })
+          .toBuffer();
+        fs.writeFileSync(cached, image);
+      }
+      fs.copyFileSync(cached, dir + "/thumbs/" + file);
+    }
+  }),
+);
 console.log(
   posts.length +
     " 篇笔记 · " +

@@ -24,10 +24,28 @@ if (input) {
   const buttons = [...document.querySelectorAll("[data-filter]")];
   const groups = [...document.querySelectorAll(".noteGroup")];
   const rows = [...document.querySelectorAll(".noteGroup .entry")];
-  let full = [],
+  let state = "idle",
+    full = [],
     cat = "";
   function filter() {
     const query = input.value.trim().toLowerCase();
+    if (query && state === "idle") {
+      state = "loading";
+      fetch("/search.json")
+        .then((r) => {
+          if (!r.ok) throw Error();
+          return r.json();
+        })
+        .then((d) => {
+          full = d;
+          state = "ready";
+          filter();
+        })
+        .catch(() => {
+          state = "failed";
+          filter();
+        });
+    }
     let n = 0;
     for (const a of rows) {
       a.hidden =
@@ -43,6 +61,11 @@ if (input) {
     document.querySelector("#count").textContent = n
       ? n + " 篇"
       : "没有匹配的笔记，试试其他分类或关键词。";
+    if (query && state === "loading")
+      document.querySelector("#count").textContent = "正在搜索正文…";
+    if (query && state === "failed")
+      document.querySelector("#count").textContent =
+        "正文索引加载失败，当前只搜索标题和分类。请刷新重试。";
     for (const btn of buttons) {
       const active = btn.dataset.filter === cat;
       btn.classList.toggle("chosen", active);
@@ -80,13 +103,6 @@ if (input) {
   );
   restore();
   window.addEventListener("popstate", restore);
-  fetch("/search.json")
-    .then((r) => r.json())
-    .then((d) => {
-      full = d;
-      filter();
-    })
-    .catch(filter);
 }
 document.addEventListener("keydown", (e) => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {

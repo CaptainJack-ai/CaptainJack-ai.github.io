@@ -329,7 +329,7 @@ function draw() {
     let w = canvas.clientWidth,
       h = canvas.clientHeight,
       s = Math.max(2.23, (1.65 * h) / w);
-    gl.setPixelRatio(Math.min(devicePixelRatio, 1.8));
+    gl.setPixelRatio(Math.min(devicePixelRatio, 1.6, 840 / Math.max(w, h)));
     gl.setSize(w, h, false);
     cam.left = (-s * w) / h;
     cam.right = -cam.left;
@@ -348,7 +348,12 @@ function draw() {
       (!visible ||
         document.hidden ||
         dlg.open ||
-        ms - last < 31 ||
+        ms - last <
+          (active ||
+          Math.abs(dx - ax) + Math.abs(dy - ay) > 0.008 ||
+          Math.abs((now % 4.3) - 3.6) < 0.16
+            ? 31
+            : 80) ||
         (paused && !active))
     )
       return;
@@ -389,12 +394,14 @@ function draw() {
   function loop(ms) {
     if (done) return;
     paint(ms);
-    if (!paused && visible) frame = requestAnimationFrame(loop);
+    if (!paused && visible && !document.hidden && !dlg.open)
+      frame = requestAnimationFrame(loop);
   }
   function wake() {
     cancelAnimationFrame(frame);
     paint(performance.now(), true);
-    if (!paused && visible) frame = requestAnimationFrame(loop);
+    if (!paused && visible && !document.hidden && !dlg.open)
+      frame = requestAnimationFrame(loop);
   }
   function move(e) {
     if (paused || !visible || (!start && e.pointerType === "touch")) return;
@@ -432,6 +439,9 @@ function draw() {
       greet();
     }
   };
+  const modal = new MutationObserver(wake);
+  modal.observe(dlg, { attributes: true, attributeFilter: ["open"] });
+  document.addEventListener("visibilitychange", wake);
   window.addEventListener("pointermove", move);
   document.addEventListener("pointerleave", reset);
   let ro = new ResizeObserver(fit);
@@ -446,6 +456,8 @@ function draw() {
     cancelAnimationFrame(frame);
     window.removeEventListener("pointermove", move);
     document.removeEventListener("pointerleave", reset);
+    document.removeEventListener("visibilitychange", wake);
+    modal.disconnect();
     ro.disconnect();
     io.disconnect();
     scene.traverse((o) => {
@@ -459,5 +471,5 @@ function draw() {
     wake();
   };
   fit();
-  wake();
+  if (!paused) frame = requestAnimationFrame(loop);
 }

@@ -35,7 +35,10 @@ let v = "A",
   frame,
   signal = 0,
   reduce = matchMedia("(prefers-reduced-motion: reduce)"),
-  paused = reduce.matches;
+  slow =
+    navigator.connection?.saveData ||
+    /^(slow-2g|2g|3g)$/.test(navigator.connection?.effectiveType),
+  paused = reduce.matches || !!slow;
 const $ = (s) => document.querySelector(s),
   t = (a, b) => (en ? b : a),
   cn = (i) => t(cities[i], names[i]),
@@ -87,6 +90,57 @@ function stopBtn() {
     (paused ? "▷" : "Ⅱ") +
     "</button>"
   );
+}
+let engine, starting;
+function preparePortrait() {
+  const canvas = $("#person");
+  const enable = () => {
+    if (paused && !$(".art.live")) stopMotion();
+    else startPortrait();
+  };
+  canvas.addEventListener("pointerdown", enable, { once: true });
+  canvas.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") enable();
+  });
+  if (paused || !("IntersectionObserver" in window)) return;
+  const load = () => {
+    if (canvas.isConnected && !paused) startPortrait();
+  };
+  const io = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    io.disconnect();
+    if (window.requestIdleCallback)
+      requestIdleCallback(load, { timeout: 1600 });
+    else setTimeout(load, 120);
+  });
+  io.observe(canvas);
+  release = () => io.disconnect();
+}
+async function startPortrait() {
+  const canvas = $("#person");
+  if (!canvas || starting === canvas || $(".art.live") || $(".art.flat"))
+    return;
+  starting = canvas;
+  try {
+    engine ??= new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "/three.min.js";
+      script.async = true;
+      script.fetchPriority = "low";
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.append(script);
+    });
+    await engine;
+    if (!canvas.isConnected || paused) return;
+    draw();
+    if (!$(".art.flat")) $(".art").classList.add("live");
+  } catch {
+    engine = null;
+    if (canvas.isConnected) $(".art").classList.add("flat");
+  } finally {
+    if (starting === canvas) starting = null;
+  }
 }
 function render() {
   if (!page) release();
@@ -158,10 +212,13 @@ function render() {
     links +
     "</article><div class=art>" +
     orbitArt() +
+    '<img class="portrait" width="820" height="820" fetchpriority="high" src="/avatar.webp" alt="">' +
     '<canvas id=person tabindex=0 role=button aria-label="' +
     t("拖动转头，点一下打招呼", "Drag to turn, tap to say hello") +
     '"></canvas><div class=caption>' +
-    t("拖动试试", "Drag to turn") +
+    '<span id="portraitHint">' +
+    (paused ? t("启用互动", "Enable 3D") : t("拖动试试", "Drag to turn")) +
+    "</span>" +
     stopBtn() +
     "</div></div></div>";
   $("#app").innerHTML =
@@ -170,11 +227,12 @@ function render() {
     hero.replace("hero wrap", "hero") +
     overview() +
     foot;
-  draw();
+  preparePortrait();
   introMotion();
   bindOverview();
   if (location.hash === "#main") $("#main").focus();
 }
+
 function stopMotion() {
   paused = !paused;
   if (paused)
@@ -182,7 +240,11 @@ function stopMotion() {
       .getAnimations?.({ subtree: true })
       .forEach((a) => a.cancel());
   $(".stop").textContent = paused ? "▷" : "Ⅱ";
-  repaint();
+  $("#portraitHint").textContent = paused
+    ? t("启用互动", "Enable 3D")
+    : t("拖动试试", "Drag to turn");
+  if (!paused && !$(".art.live")) startPortrait();
+  else repaint();
 }
 let dlg = $("#dlg"),
   slide = -1;
@@ -217,7 +279,9 @@ function searchBox() {
   );
   let input = $("input");
   input.oninput = () => {
-    let hit = (x) => x.toLowerCase().includes(input.value.toLowerCase().trim());
+    const query = input.value.toLowerCase().trim();
+    if (query && !window.full) loadSearch();
+    let hit = (x) => x.toLowerCase().includes(query);
     $("#res").innerHTML =
       posts
         .map((d, i) =>
@@ -281,14 +345,19 @@ function searchBox() {
   };
   input.oninput();
   input.focus();
-  if (!window.full)
+  function loadSearch() {
+    if (input.dataset.loading) return;
+    input.dataset.loading = "true";
     fetch("/search.json")
       .then((r) => r.json())
       .then((data) => {
         window.full = data;
         if (input.isConnected) input.oninput();
       })
-      .catch(() => {});
+      .catch(() => {
+        delete input.dataset.loading;
+      });
+  }
 }
 function gallery(i, map = false, num = 0) {
   if (i === 7 && map) {
@@ -404,7 +473,10 @@ document.onkeydown = (e) => {
   }
 };
 reduce.onchange = () => {
-  paused = reduce.matches;
+  ((slow =
+    navigator.connection?.saveData ||
+    /^(slow-2g|2g|3g)$/.test(navigator.connection?.effectiveType)),
+    (paused = reduce.matches || !!slow));
   render();
 };
 render();

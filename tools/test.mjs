@@ -19,6 +19,15 @@ assert.match(
   /url=\/archives\//,
 );
 assert.match(navLinks("archives", false), />笔记<\/a>/);
+assert.doesNotMatch(
+  fs.readFileSync("dist/index.html", "utf8"),
+  /script[^>]*three.min.js/,
+);
+assert.equal(
+  fs.readdirSync("dist/thumbs").length,
+  new Set(Object.values(JSON.parse(fs.readFileSync("albums.json"))).flat())
+    .size,
+);
 const archive = fs.readFileSync("dist/archives/index.html", "utf8");
 const notes = runInNewContext(
   fs.readFileSync("dist/index-data.js", "utf8") + "; posts",
@@ -156,6 +165,21 @@ try {
     cli("photo", "unknown", note + "pics/local photo.webp").status,
     1,
   );
+  assert.match(cli("albums").stdout, /南京 Nanjing 1/);
+  await sharp({
+    create: { width: 20, height: 30, channels: 3, background: "#ff9988" },
+  })
+    .png()
+    .toFile(note + "pics/第二张.png");
+  assert.match(cli("photo", "南京", note + "pics").stdout, /新增 1/);
+  assert.equal(fs.readdirSync(tmp + "/dist/thumbs").length, 2);
+  assert.equal(cli("unphoto", "南京", note + "pics/第二张.png").status, 0);
+  assert.equal(fs.readdirSync(tmp + "/dist/thumbs").length, 1);
+  assert.equal(
+    cli("unphoto", "南京", note + "pics/local photo.webp").status,
+    1,
+  );
+  assert.equal(cli("note").status, 1);
   assert.notEqual(cli("publish", "--dry-run").status, 0);
   console.log(
     "临时笔记库测试通过：手动排除、批量筛选、增量导入、图片去重、重名与缺图拦截、撤回。",

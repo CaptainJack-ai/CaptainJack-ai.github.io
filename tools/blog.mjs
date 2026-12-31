@@ -286,44 +286,119 @@ function deploy(dry) {
   run("update-ref", "refs/remotes/origin/main", commit);
   console.log("已推送站点", commit);
 }
+async function ensurePreview() {
+  try {
+    let res = await fetch(
+      "http://127.0.0.1:" + (process.env.PORT || 4173) + "/index-data.js",
+    );
+    if (!res.ok || (await res.text()) !== read("dist/index-data.js"))
+      throw Error();
+  } catch {
+    console.log(
+      "预览期间请保留此终端。可另开终端发布，或按 Ctrl+C 停止预览后发布。",
+    );
+    await import("./serve.mjs");
+  }
+}
+const albumNames = {
+  南京: "Nanjing",
+  上海: "Shanghai",
+  杭州: "Hangzhou",
+  苏州: "Suzhou",
+  北京: "Beijing",
+  大同: "Datong",
+  扬州: "Yangzhou",
+  随拍: "Gallery",
+};
 try {
   switch (cmd) {
     case "sync":
       await sync();
       build();
       break;
+    case "note":
+      if (!args.length) fail("请拖入 Note 下的笔记文件，或使用 --marked");
+    // fall through
     case "preview":
       if (args.length) await sync();
       stage();
-      try {
-        let res = await fetch(
-          "http://127.0.0.1:" + (process.env.PORT || 4173) + "/index-data.js",
-        );
-        if (!res.ok || (await res.text()) !== read("dist/index-data.js"))
-          throw Error();
-      } catch {
-        await import("./serve.mjs");
+      await ensurePreview();
+      break;
+    case "albums": {
+      const a = json("albums.json");
+      for (const [zh, en] of Object.entries(albumNames)) {
+        if (Array.isArray(a[en])) console.log(zh, en, a[en].length + " 张");
       }
       break;
+    }
+    case "unphoto":
     case "photo": {
-      let [city, ...files] = args,
+      const [label, ...files] = args,
         a = json("albums.json");
-      if (!Object.hasOwn(a, city) || !files.length)
-        fail("请传入城市和照片，例如 photo Nanjing ~/Desktop/1.jpg");
-      for (let f of files.flatMap((f) => {
-        let abs = path.resolve(cwd, f);
-        return fs.statSync(abs).isDirectory()
-          ? fs
-              .readdirSync(abs)
-              .filter((n) => !ignored(n) && supported.test(n))
-              .map((n) => path.join(abs, n))
-          : [abs];
-      })) {
-        let id = await addPhoto(f, true);
-        if (!a[city].includes(id)) a[city].unshift(id);
+      const city = Object.keys(a).find(
+        (k) =>
+          k.toLowerCase() === label?.toLowerCase() || k === albumNames[label],
+      );
+      if (!city || !files.length)
+        fail(
+          "请指定相册和照片，例如 blog-publish photo 南京 照片.jpg。相册列表用 blog-publish albums 查看。",
+        );
+      const paths = files.flatMap((f) => {
+        const abs = path.resolve(cwd, f);
+        if (!fs.statSync(abs).isDirectory()) return [abs];
+        if (cmd === "unphoto") fail("撤回时请指定原始照片文件，不能使用文件夹");
+        return fs
+          .readdirSync(abs)
+          .filter(
+            (n) =>
+              !ignored(n) &&
+              supported.test(n) &&
+              fs.statSync(path.join(abs, n)).isFile(),
+          )
+          .map((n) => path.join(abs, n));
+      });
+      if (!paths.length) fail("文件夹中没有可导入的照片");
+      const before = a[city].length;
+      if (cmd === "photo") {
+        const added = new Set();
+        for (const file of paths) {
+          const id = await addPhoto(file, true);
+          if (!a[city].includes(id)) added.add(id);
+        }
+        a[city] = [...added, ...a[city]];
+        console.log(
+          city,
+          "新增",
+          added.size,
+          "张，跳过重复",
+          paths.length - added.size,
+          "张",
+        );
+      } else {
+        const ids = new Set(
+          paths.map((f) => hash(fs.readFileSync(f)).slice(0, 16)),
+        );
+        if ([...ids].some((id) => !a[city].includes(id)))
+          fail("相册中找不到指定照片，请使用导入时的原始文件");
+        a[city] = a[city].filter((id) => !ids.has(id));
+        if (!a[city].length) fail("相册需要保留一张封面，请先加入其他照片");
+        console.log(
+          city,
+          "撤回",
+          before - a[city].length,
+          "张。原片和其他相册不变。",
+        );
       }
-      write("albums.json", JSON.stringify(a, null, 2));
+      if (a[city].length !== before)
+        write("albums.json", JSON.stringify(a, null, 2));
       stage();
+      console.log(
+        "相册预览 http://127.0.0.1:" +
+          (process.env.PORT || 4173) +
+          "/photography/#album-" +
+          city,
+      );
+      if (process.stdout.isTTY) await ensurePreview();
       break;
     }
     case "withdraw": {
@@ -339,6 +414,7 @@ try {
         local + "/withdrawn/" + Date.now() + "-" + id + ".md",
       );
       stage();
+      if (process.stdout.isTTY) await ensurePreview();
       break;
     }
     case "status":
@@ -359,7 +435,7 @@ try {
       break;
     default:
       console.log(
-        "blog-publish preview [--marked | 笔记.md] | sync [笔记.md] | photo Nanjing 图片 | withdraw 笔记.md | status | publish [--dry-run]",
+        "blog-publish preview | note [笔记.md | --marked] | albums | photo 南京 图片 | unphoto 南京 原片 | withdraw 笔记.md | status | publish [--dry-run]",
       );
   }
 } catch (e) {

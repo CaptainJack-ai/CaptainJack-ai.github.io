@@ -38,7 +38,7 @@ function aboutPage() {
  ]
    .map((i, k) => {
      let n = [1, 4, 1, 0][k] % albums[names[i]].length;
-     return `<button onclick="gallery(${i},false,${n})"><img loading=lazy alt="" src="/media/${albums[names[i]][n]}.webp">${cn(i)}${arrow}</button>`;
+     return `<button onclick="gallery(${i},false,${n})"><img loading=lazy alt="" src="/thumbs/${albums[names[i]][n]}.webp">${cn(i)}${arrow}</button>`;
    })
    .join("")}</div></section>`;
 }
@@ -52,7 +52,7 @@ function showCity(i, change = false) {
         let j = journey[k],
           a = albums[names[j.city]],
           n = Math.max(0, a.indexOf(j.shot));
-        return `<figure class="print ${k === i ? "front" : "behind"}" ${k !== i ? "aria-hidden=true" : ""}><img src="/media/${a[n]}.webp" alt="${t(...j.view)}"><figcaption><i>${names[j.city]}</i><span>${t(...j.view)}</span></figcaption></figure>`;
+        return `<figure class="print ${k === i ? "front" : "behind"}" ${k !== i ? "aria-hidden=true" : ""}><img src="/thumbs/${a[n]}.webp" alt="${t(...j.view)}"><figcaption><i>${names[j.city]}</i><span>${t(...j.view)}</span></figcaption></figure>`;
       })
       .join("") +
     `<button id=nextPrint aria-label="${t("切换城市照片", "Switch city photograph")}"></button>`;

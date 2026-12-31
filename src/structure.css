@@ -32,38 +32,61 @@ nav [aria-current="page"] {
   font-size: 15px;
   color: var(--mid);
 }
-.digest {
-  display: grid;
-  grid-template-columns: 1.25fr 1fr;
-  gap: 6%;
+.skip {
+  position: absolute;
+  top: -10rem;
+  left: 5%;
+  z-index: 100;
+  background: var(--bg);
+  padding: 12px;
 }
-.question,
+.skip:focus {
+  top: 8px;
+}
 .projectIntro {
-  display: block;
-  padding: 15px 0;
-  border-top: 1px solid var(--rule);
+  display: grid;
+  grid-template-columns: minmax(190px, 1fr) 3fr auto;
+  align-items: baseline;
+  gap: 2rem;
+  border-top: 1.5px solid;
+  padding: 28px 0 0;
 }
-.question strong,
 .projectIntro strong {
-  display: block;
   font-size: 21px;
   font-weight: 550;
 }
-.question span,
 .projectIntro p {
-  display: block;
-  margin-top: 5px;
-  color: var(--mid);
+  margin: 8px 0 0;
   line-height: 1.75;
+  color: var(--mid);
+  max-width: 48ch;
+  text-wrap: pretty;
 }
-.question:hover strong,
+.projectIntro > span {
+  font-size: 15px;
+  color: var(--ink);
+}
 .projectIntro:hover strong {
   color: var(--ink);
 }
-.projectIntro small {
-  display: block;
-  margin-top: 24px;
-  color: var(--ink);
+.overview h2 {
+  text-wrap: balance;
+}
+.entry time {
+  font-variant-numeric: tabular-nums;
+}
+dialog {
+  overscroll-behavior: contain;
+}
+@media (max-width: 850px) {
+  .projectIntro {
+    grid-template-columns: 100%;
+    gap: 16px;
+    padding-top: 20px;
+  }
+  .projectIntro strong {
+    font-size: 18px;
+  }
 }
 .picks .entry > span:first-child {
   display: grid;
@@ -125,46 +148,10 @@ nav [aria-current="page"] {
   margin-top: 16px;
   color: var(--mid);
 }
-.research .researchTop {
-  padding: 30px 0 32px;
-}
-.sub.research h1,
 .sub.projects h1,
 .sub.photography h1 {
   font-size: clamp(38px, 4.3vw, 62px);
   white-space: normal;
-}
-.researchBody {
-  display: grid;
-  grid-template-columns: 38% 55%;
-  gap: 7%;
-  padding: 42px 0 60px;
-  align-items: start;
-  min-height: 60vh;
-}
-.research #focusPanel {
-  display: block;
-  position: sticky;
-  top: 34px;
-  padding: 0;
-}
-.research #focusPanel h2 {
-  font-size: clamp(25px, 2.35vw, 38px);
-}
-.research #focusPanel figure {
-  margin-top: 18px;
-}
-.research #readingList {
-  border: 0;
-  padding: 0;
-  min-width: 0;
-}
-.research #readingList h2 {
-  font-size: 22px;
-}
-.research .entry strong {
-  font-size: 18px;
-  overflow-wrap: anywhere;
 }
 .case {
   display: grid;
@@ -259,18 +246,14 @@ nav [aria-current="page"] {
 }
 @media (max-width: 850px) {
   .about .journey,
-  .researchBody,
-  .case,
-  .digest {
+  .case {
     grid-template-columns: 100%;
     gap: 0;
   }
   .about .journey,
-  .researchBody,
   .case {
     gap: 42px;
   }
-  .research #focusPanel,
   .case aside {
     position: static;
   }
@@ -295,9 +278,6 @@ nav [aria-current="page"] {
   .covers a:first-child img {
     height: auto;
     aspect-ratio: 1.36;
-  }
-  .researchBody {
-    padding: 32px 0;
   }
   .case {
     padding: 20px 0 42px;
@@ -367,8 +347,5 @@ nav [aria-current="page"] {
   }
   .photoTitle {
     flex-wrap: wrap;
-  }
-  .research .researchTop {
-    padding: 20px 0;
   }
 }

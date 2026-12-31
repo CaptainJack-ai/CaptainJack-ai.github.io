@@ -39,7 +39,7 @@ let v = "A",
 const $ = (s) => document.querySelector(s),
   t = (a, b) => (en ? b : a),
   cn = (i) => t(cities[i], names[i]),
-  arrow = "<span class=arrow>↗</span>",
+  arrow = "<span aria-hidden=true class=arrow>↗</span>",
   ico = (s) =>
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">' +
     s +
@@ -106,7 +106,9 @@ function render() {
       "</a></div>";
   let brand = egg;
   let h =
-    '<header><a class=brand href="/" aria-label="Home">' +
+    '<a class="skip" href="#main">' +
+    t("跳至正文", "Skip to content") +
+    '</a><header><a class=brand href="/" aria-label="Home">' +
     brand +
     "悲伤虾滑蛋</a><nav>" +
     navLinks(page, en) +
@@ -130,13 +132,18 @@ function render() {
   if (page) {
     const section = {
       about: aboutPage,
-      research: researchPage,
       projects: projectPage,
       photography: photoPage,
     }[page];
     document.getElementById("app").innerHTML =
-      h + '<main class="wrap sub ' + page + '">' + crumbs() + section() + foot;
-    if (["research", "about"].includes(page)) bindProfile();
+      h +
+      '<main id="main" tabindex="-1" class="wrap sub ' +
+      page +
+      '">' +
+      crumbs() +
+      section() +
+      foot;
+    if (page === "about") bindProfile();
     if (page === "photography") loadAlbum();
     return;
   }
@@ -153,7 +160,7 @@ function render() {
     "</div></div></div>";
   $("#app").innerHTML =
     h +
-    '<main class="wrap overview">' +
+    '<main id="main" tabindex="-1" class="wrap overview">' +
     hero.replace("hero wrap", "hero") +
     overview() +
     foot;
@@ -189,9 +196,11 @@ function surprise() {
 function searchBox() {
   pop(
     t("全站搜索", "Search"),
-    '<input type=search placeholder="' +
+    '<input type=search name=q autocomplete=off aria-label="' +
+      t("全站搜索", "Search") +
+      '" placeholder="' +
       t("搜索文章、城市、项目…", "Search notes, cities, projects…") +
-      '"><div id=res></div>',
+      '"><div id=res aria-live=polite></div>',
   );
   let input = $("input");
   input.oninput = () => {
@@ -231,11 +240,6 @@ function searchBox() {
             "about",
             t("关于我", "About me"),
             "周宸宇 Zhou Chenyu 上海大学 东南大学 吉他 乒乓球",
-          ],
-          [
-            "research",
-            t("研究方向", "Research"),
-            "情感计算 VLA Affective Computing",
           ],
           ["projects", t("正在做的项目", "In progress"), "个人网站重构"],
           ["photography", t("摄影", "Photography"), "相册 旅行地图"],

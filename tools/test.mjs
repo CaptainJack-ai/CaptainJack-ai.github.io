@@ -14,14 +14,11 @@ const { navLinks, legacyTarget } = runInNewContext(
   fs.readFileSync("dist/navigation.js", "utf8") +
     "\n({navLinks, legacyTarget})",
 );
-const routes = [
-  "/",
-  "/about/",
-  "/research/",
-  "/projects/",
-  "/archives/",
-  "/photography/",
-];
+assert.match(
+  fs.readFileSync("dist/research/index.html", "utf8"),
+  /url=\/archives\//,
+);
+const routes = ["/", "/about/", "/projects/", "/archives/", "/photography/"];
 for (const url of routes) {
   assert.match(
     fs.readFileSync("dist" + url + "index.html", "utf8"),
@@ -44,7 +41,7 @@ for (const url of routes) {
 }
 for (const [hash, target] of Object.entries({
   "#about": "/about/",
-  "#research": "/research/",
+  "#research": "/archives/",
   "#projects": "/projects/",
   "#writing": "/archives/",
   "#photo": "/photography/",
@@ -53,7 +50,7 @@ for (const [hash, target] of Object.entries({
   "#top": null,
 }))
   assert.equal(legacyTarget(hash), target);
-console.log("六个页面的双语导航和旧链接映射通过");
+console.log("五个页面的双语导航和旧链接映射通过");
 let pages = fs
   .readdirSync("dist", { recursive: true })
   .filter((f) => f.endsWith("/index.html"));

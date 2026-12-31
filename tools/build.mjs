@@ -103,7 +103,6 @@ const head = (title) =>
 for (const [route, label] of Object.entries({
   "": "zhouchenyu",
   about: "关于我",
-  research: "研究方向",
   projects: "项目",
   photography: "摄影",
 })) {
@@ -141,7 +140,7 @@ out(".nojekyll", "");
 function page(title, html) {
   return (
     head(title) +
-    '<link rel="stylesheet" href="/katex.min.css"><body class="reader"><header><a class="brand" href="/">悲伤虾滑蛋</a><nav></nav><button id="theme">深色</button></header><main>' +
+    '<link rel="stylesheet" href="/katex.min.css"><body class="reader"><a class="skip" href="#main">跳至正文</a><header><a class="brand" href="/">悲伤虾滑蛋</a><nav></nav><button id="theme">深色</button></header><main id="main" tabindex="-1">' +
     html +
     '</main><dialog onclick="this.close()"><img alt="放大查看"></dialog><script src="/navigation.js"></script><script src="/reader.js"></script></body></html>'
   );
@@ -200,7 +199,7 @@ out(
   "archives/index.html",
   page(
     "全部文章",
-    '<h1>文章与笔记</h1><input id="query" type="search" aria-label="搜索" placeholder="搜索标题或正文　⌘ K"><div class="rail">' +
+    '<h1>文章与笔记</h1><input id="query" name="q" autocomplete="off" type="search" aria-label="搜索" placeholder="搜索标题或正文　⌘ K"><div class="rail">' +
       ["", ...new Set(entries.map((p) => p.category))]
         .map(
           (c) =>
@@ -296,6 +295,7 @@ out(
     "</channel></rss>",
 );
 for (let [route, hash] of Object.entries({
+  research: "archives/",
   categories: "archives/",
   tags: "archives/",
   Gallery: "photography/",

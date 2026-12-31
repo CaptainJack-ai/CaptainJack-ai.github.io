@@ -6,35 +6,16 @@ function heading(id, label, more) {
   return `<div class="line heading"><h2><a href="${route(id)}">${label}</a></h2><a href="${route(id)}">${more}${arrow}</a></div>`;
 }
 function overview() {
-  const studies = [
-    [
-      t("情感计算", "Affective computing"),
-      t(
-        "听一句话时，语调和停顿透露了什么？",
-        "What can pitch and pauses tell us about emotion?",
-      ),
-      "affect",
-    ],
-    [
-      t("视觉语言动作模型", "Vision–language–action"),
-      t(
-        "机器人怎么把一句指令变成动作？",
-        "How does a robot turn instructions into actions?",
-      ),
-      "vla",
-    ],
-  ];
-  return `<div class="digest">
- <section>${heading("research", t("研究", "Research"), t("研究方向", "Explore research"))}
- ${studies.map(([name, question, key]) => `<a class="question" href="/research/#${key}"><strong>${name}</strong><span>${question}</span></a>`).join("")}</section>
- <section>${heading("projects", t("项目", "Projects"), t("项目详情", "View project"))}
- <a class="projectIntro" href="/projects/"><strong>${t("悲伤虾滑蛋 · 个人网站", "Building this site")}</strong>
- <p>${t("把 Obsidian 里的阅读笔记整理成专题，把旅行照片放回地图上的城市。", "A publishing workflow for my Obsidian notes and a travel map for my photographs.")}</p>
- <small>Three.js　/　Markdown　/　GitHub Pages</small></a></section></div>
+  return `<section class="currentProject">
+ <a class="projectIntro" href="/projects/">
+ <h2>${t("在做的项目", "Current project")}</h2>
+ <div><strong>${t("悲伤虾滑蛋 · 个人网站", "Building this site")}</strong>
+ <p>${t("把 Obsidian 里的阅读笔记整理成专题，把旅行照片放回地图上的城市。", "Publishing notes from Obsidian and mapping travel photos by city.")}</p></div>
+ <span>${t("项目详情", "View project")}${arrow}</span></a></section>
  <section class="picks">${heading("archives", t("精选笔记", "Selected writing"), t("全部文章", "All posts"))}
  ${featured.map(row).join("")}</section>
  <section>${heading("photography", t("摄影", "Photography"), t("浏览相册", "All albums"))}
- <div class="panels">${[0, 3, 1].map((i, j) => `<a href="/photography/#album-${names[i]}"><img loading="lazy" src="/media/${albums[names[i]][[1, 0, 3][j]] || albums[names[i]][0]}.webp" alt=""><span>${cn(i)}${arrow}</span></a>`).join("")}</div></section>`;
+ <div class="panels">${[0, 3, 1].map((i, j) => `<a href="/photography/#album-${names[i]}"><img loading="lazy" width="480" height="320" src="/media/${albums[names[i]][[1, 0, 3][j]] || albums[names[i]][0]}.webp" alt=""><span>${cn(i)}${arrow}</span></a>`).join("")}</div></section>`;
 }
 function projectPage() {
   const areas = [

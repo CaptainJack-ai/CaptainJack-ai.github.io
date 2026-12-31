@@ -98,8 +98,7 @@ nav [aria-current="page"] {
   width: 100%;
   transform: rotate(4deg);
 }
-.toggleCity,
-.questions {
+.toggleCity {
   display: flex;
   align-items: center;
   gap: 22px;
@@ -108,20 +107,17 @@ nav [aria-current="page"] {
   justify-content: center;
   margin-top: clamp(30px, 3.5vw, 54px);
 }
-.toggleCity button,
-.questions button {
+.toggleCity button {
   padding: 9px 0;
   color: var(--mid);
 }
-.toggleCity button[aria-pressed="true"],
-.questions button[aria-pressed="true"] {
+.toggleCity button[aria-pressed="true"] {
   color: var(--ink);
   text-decoration: underline 2px;
   text-underline-offset: 7px;
 }
 .journey,
-.strip,
-#readingList {
+.strip {
   border-top: 1.5px solid;
   padding: 36px 0 56px;
 }
@@ -171,44 +167,8 @@ nav [aria-current="page"] {
   width: 100%;
   margin-bottom: 10px;
 }
-.researchTop {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  padding: 64px 0 34px;
-  border-bottom: 1px solid var(--rule);
-  gap: 16px;
-  flex-wrap: wrap;
-}
-#focusPanel {
-  display: grid;
-  align-items: center;
-  grid-template-columns: 47% 46%;
-  gap: 7%;
-  padding: 45px 0 56px;
-}
-#focusPanel h2 {
-  font-size: clamp(32px, 3.3vw, 52px);
-  line-height: 1.33;
-  text-wrap: balance;
-  margin-bottom: 22px;
-}
-#focusPanel svg {
-  width: 100%;
-  display: block;
-  color: var(--ink);
-}
-#focusPanel figcaption {
-  color: var(--mid);
-  text-align: center;
-  font-size: 13px;
-}
-#readingList .line {
-  margin-bottom: 22px;
-}
 @media (max-width: 850px) {
   .profileTop,
-  #focusPanel,
   .journey {
     grid-template-columns: 100%;
     gap: 30px;
@@ -224,14 +184,6 @@ nav [aria-current="page"] {
     max-width: 435px;
     width: 80%;
   }
-  .researchTop {
-    padding: 34px 0 22px;
-  }
-  .questions {
-    gap: 18px;
-    font-size: 15px;
-    flex-wrap: wrap;
-  }
   .film {
     grid-template-columns: repeat(2, 1fr);
     gap: 18px 12px;
@@ -246,11 +198,6 @@ nav [aria-current="page"] {
   }
   .school {
     font-size: 14px;
-  }
-  #focusPanel figure {
-    max-width: 480px;
-    width: 100%;
-    margin: auto;
   }
   .sub h1 {
     font-size: clamp(47px, 13vw, 70px);
@@ -295,16 +242,5 @@ nav [aria-current="page"] {
   .school > span + span:lang(en) {
     white-space: nowrap;
     max-width: none;
-  }
-  #readingList .entry {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 4px;
-  }
-  #readingList .entry small {
-    display: inline-block;
-    margin-right: 8px;
-  }
-  #readingList .entry time {
-    font-size: 12px;
   }
 }

@@ -313,8 +313,7 @@ a:hover .arrow {
   font-size: 14px;
 }
 #about,
-#projects,
-#research {
+#projects {
   display: grid;
   grid-template-columns: 1fr 2fr;
   gap: 35px;
@@ -542,8 +541,7 @@ body:has(dialog[open]) {
   .C .cols,
   .studio,
   #about,
-  #projects,
-  #research {
+  #projects {
     grid-template-columns: 1fr;
     gap: 32px;
   }
@@ -635,7 +633,6 @@ body:has(dialog[open]) {
     font-size: 24px;
   }
   #about,
-  #research,
   #projects {
     padding: 28px 0;
     gap: 12px;

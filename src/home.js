@@ -1,3 +1,13 @@
+const page = location.pathname.split("/")[1].replace("index.html", "");
+function route(id) {
+  return ["about", "research"].includes(id) ? "/" + id + "/" : "/#" + id;
+}
+function redirectLegacy() {
+  if (!page && ["#about", "#research"].includes(location.hash))
+    location.replace(route(location.hash.slice(1)));
+}
+redirectLegacy();
+window.addEventListener("hashchange", redirectLegacy);
 const cities = ["南京", "上海", "杭州", "苏州", "北京", "大同", "扬州", "随拍"],
   names = [
     "Nanjing",
@@ -82,7 +92,7 @@ function stopBtn() {
   );
 }
 function render() {
-  release();
+  if (!page) release();
   document.body.className =
     v + (dark() ? " dark" : "") + (scrollY > 75 ? " reading" : "");
   document.documentElement.lang = t("zh-CN", "en");
@@ -91,7 +101,7 @@ function render() {
       "Master’s student at Southeast University.<br>Studying affective computing and vision–language–action models.",
     ),
     links =
-      '<div class=line><a class=action href="#about">' +
+      '<div class=line><a class=action href="/about/">' +
       t("关于我", "About me") +
       arrow +
       '</a><a href="https://github.com/CaptainJack-ai" target=_blank rel=noopener>GitHub' +
@@ -99,15 +109,17 @@ function render() {
       "</a></div>";
   let brand = egg;
   let h =
-    '<header><a class=brand href="#" aria-label="Home">' +
+    '<header><a class=brand href="/" aria-label="Home">' +
     brand +
     "悲伤虾滑蛋</a><nav>" +
     ["about", "research", "projects", "writing", "photo"]
       .map(
         (x, i) =>
-          '<a href="#' +
-          x +
-          '">' +
+          '<a href="' +
+          route(x) +
+          '"' +
+          (page === x ? ' aria-current="page"' : "") +
+          ">" +
           t(
             ["关于", "研究", "项目", "写作", "摄影"][i],
             ["About", "Research", "Projects", "Writing", "Photos"][i],
@@ -126,6 +138,21 @@ function render() {
         : '<path d="M21 13A9 9 0 0111 3a9 9 0 1010 10Z"/>',
     ) +
     "</button></div></header>";
+  let foot =
+    '<footer><button class=egg onclick="surprise()">' +
+    egg +
+    '悲伤虾滑蛋</button><a href="#">' +
+    t("回到顶部", "Top") +
+    " ↑</a></footer></main>";
+  if (page) {
+    $("#app").innerHTML =
+      h +
+      '<main class="wrap sub">' +
+      (page === "about" ? aboutPage() : researchPage()) +
+      foot;
+    bindProfile();
+    return;
+  }
   let hero =
     '<div class="hero wrap"><article><h1>悲伤虾滑蛋<span>.</span></h1><h3>zhouchenyu</h3><p>' +
     intro +
@@ -173,23 +200,7 @@ function render() {
     j +
     ')">' +
     t("浏览相册", "View gallery") +
-    " →</button></div></div></div><section id=research><h2>" +
-    t("研究方向", "Research") +
-    "</h2><div class=copy><h3>" +
-    t("情感计算", "Affective computing") +
-    "</h3><p>" +
-    t(
-      "声音的高低、快慢与停顿如何影响我们对情绪的判断？我在读语音情绪识别与推理方面的研究。",
-      "I’m interested in how pitch, pace and pauses shape emotion recognition in speech.",
-    ) +
-    "</p><br><h3>" +
-    t("视觉语言动作模型", "Vision–language–action models") +
-    "</h3><p>" +
-    t(
-      "研究机器人如何把看到的场景和听到的指令转化为动作。",
-      "I study how robots turn observations and instructions into actions.",
-    ) +
-    "</p></div></section><section id=projects><h2>" +
+    " →</button></div></div></div><section id=projects><h2>" +
     t("正在做的项目", "In progress") +
     "</h2><div><h3>" +
     t("悲伤虾滑蛋 · 个人网站重构", "Rebuilding my personal site") +
@@ -200,20 +211,9 @@ function render() {
     ) +
     '</p><br><a class=action target=_blank rel=noopener href="https://github.com/CaptainJack-ai/CaptainJack-ai.github.io">GitHub' +
     arrow +
-    "</a></div></section><section id=about><h2>" +
-    t("关于我", "About me") +
-    "</h2><div><p>" +
-    t(
-      "我是周宸宇，也用 CaptainJack 和「悲伤虾滑蛋」这两个名字。本科在上海大学读智能科学与技术，目前在东南大学攻读计算机技术硕士。研究之外，我喜欢弹吉他、打乒乓球，旅行时也拍照。",
-      "I’m Zhou Chenyu, also CaptainJack and 悲伤虾滑蛋. I studied Intelligent Science and Technology at Shanghai University and now study Computer Technology at Southeast University. Away from research, I play guitar and table tennis, and take photographs on trips.",
-    ) +
-    "</p>" +
-    "<br><a class=action href=https://github.com/CaptainJack-ai target=_blank rel=noopener>GitHub ↗</a>" +
-    '</div></section><footer><button class=egg onclick="surprise()">' +
-    egg +
-    '悲伤虾滑蛋</button><a href="#">' +
-    t("回到顶部", "Top") +
-    " ↑</a></footer></main>";
+    "</a></div></section>" +
+    foot;
+
   draw();
 }
 function stopMotion() {
@@ -283,13 +283,25 @@ function searchBox() {
               : "",
           )
           .join("") +
-        ["projects", "about", "research"]
-          .map((x, i) =>
-            hit(x + $("#" + x).textContent)
-              ? '<a href="#' +
-                x +
+        [
+          [
+            "about",
+            t("关于我", "About me"),
+            "周宸宇 Zhou Chenyu 上海大学 东南大学 吉他 乒乓球",
+          ],
+          [
+            "research",
+            t("研究方向", "Research"),
+            "情感计算 VLA Affective Computing",
+          ],
+          ["projects", t("正在做的项目", "In progress"), "个人网站重构"],
+        ]
+          .map(([x, label, kw]) =>
+            hit(x + label + kw)
+              ? '<a href="' +
+                route(x) +
                 '" class=entry onclick="dlg.close()">' +
-                $("#" + x + " h2").textContent +
+                label +
                 arrow +
                 "</a>"
               : "",

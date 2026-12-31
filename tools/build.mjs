@@ -100,11 +100,24 @@ const head = (title) =>
   '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' +
   esc(title) +
   ' · 悲伤虾滑蛋</title><link rel="stylesheet" href="/home.css"><link rel="stylesheet" href="/reader.css"><link rel="alternate" type="application/rss+xml" href="/feed.xml">';
-out(
-  "/index.html",
-  head("zhouchenyu") +
-    '<body><div id="app"></div><dialog id="dlg"></dialog><script src="/index-data.js"></script><script src="/three.min.js"></script><script src="/avatar.js"></script><script src="/home.js"></script></body></html>',
-);
+for (const [route, label] of Object.entries({
+  "": "zhouchenyu",
+  about: "关于我",
+  research: "研究方向",
+})) {
+  const scripts = route
+    ? ["index-data", "profile", "home"]
+    : ["index-data", "three.min", "avatar", "home"];
+  out(
+    route ? route + "/index.html" : "index.html",
+    head(label) +
+      '<link rel="stylesheet" href="/profile.css"><body><div id="app"></div><dialog id="dlg"></dialog>' +
+      scripts
+        .map((file) => '<script src="/' + file + '.js"></script>')
+        .join("") +
+      "</body></html>",
+  );
+}
 out(
   "index-data.js",
   "window.albums=" +
@@ -281,7 +294,6 @@ out(
     "</channel></rss>",
 );
 for (let [route, hash] of Object.entries({
-  about: "#about",
   categories: "archives/",
   tags: "archives/",
   Gallery: "#photo",

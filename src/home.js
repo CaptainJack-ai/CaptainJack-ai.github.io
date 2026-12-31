@@ -362,11 +362,13 @@ function searchBox() {
       });
   }
 }
+function showAlbum(i) {
+  dlg.close();
+  const target = "/photography/" + albumHash(names[i]);
+  if (location.pathname + location.hash !== target) location.href = target;
+}
 function gallery(i, map = false, num = 0) {
-  if (!xy[i] && map) {
-    i = 0;
-    num = 0;
-  }
+  if (!xy[i]) map = false;
   let group = albums[names[i]];
   num = (num + group.length) % group.length;
   window.num = num;
@@ -430,14 +432,14 @@ function gallery(i, map = false, num = 0) {
       : photo) +
       '<br><div class=line><button aria-label=Previous onclick="gallery(' +
       control[0] +
-      ')">←</button><button style="font-size:16px" onclick="gallery(' +
-      i +
-      "," +
-      !map +
-      "," +
-      num +
-      ')">' +
-      (map ? t("进入相册", "View album") : t("旅行地图", "Travel map")) +
+      ')">←</button><button style="font-size:16px" onclick="' +
+      (xy[i] ? `gallery(${i},${!map},${num})` : `showAlbum(${i})`) +
+      '">' +
+      (!xy[i]
+        ? t("返回相册", "Back to album")
+        : map
+          ? t("进入相册", "View album")
+          : t("旅行地图", "Travel map")) +
       '</button><button aria-label=Next onclick="gallery(' +
       control[1] +
       ')">→</button></div><div class=rail>' +

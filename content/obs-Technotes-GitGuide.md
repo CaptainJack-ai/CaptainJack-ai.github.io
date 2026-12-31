@@ -1,5 +1,5 @@
 ---
-{"title": "Git 使用与分支管理完全指南", "date": "2026-03-18", "category": "技术笔记", "path": "/2026/03/18/obs-Technotes-GitGuide/"}
+{"title": "Git 使用与分支管理完全指南", "date": "2026-03-18", "category": "技术笔记", "path": "/2026/03/18/obs-Technotes-GitGuide/", "summary": "从初始化仓库到合并分支，按一次实际开发的顺序整理常用 Git 操作。"}
 ---
 
 Mar ,28 ,2026

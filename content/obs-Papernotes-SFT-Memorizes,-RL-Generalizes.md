@@ -1,5 +1,5 @@
 ---
-{"title": "SFT Memorizes, RL Generalizes: A Comparative Study of Foundation Model Post-training", "date": "2026-11-04", "category": "论文精读", "path": "/2026/11/04/obs-Papernotes-SFT-Memorizes,-RL-Generalizes/"}
+{"title": "SFT Memorizes, RL Generalizes: A Comparative Study of Foundation Model Post-training", "date": "2026-11-04", "category": "论文精读", "path": "/2026/11/04/obs-Papernotes-SFT-Memorizes,-RL-Generalizes/", "summary": "在相同底座和算力下，拆解监督微调与强化学习各自学到了什么。"}
 ---
 
 

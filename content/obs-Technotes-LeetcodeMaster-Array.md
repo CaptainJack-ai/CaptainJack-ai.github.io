@@ -1,5 +1,5 @@
 ---
-{"title": "算法笔记：数组（Array）专题", "date": "2026-03-20", "category": "技术笔记", "path": "/2026/03/20/obs-Technotes-LeetcodeMaster-Array/"}
+{"title": "算法笔记：数组（Array）专题", "date": "2026-03-20", "category": "技术笔记", "path": "/2026/03/20/obs-Technotes-LeetcodeMaster-Array/", "summary": "数组题里，怎样利用数据已有的顺序，省掉多余的查找和移动？"}
 ---
 
 ## 数组的经典题目

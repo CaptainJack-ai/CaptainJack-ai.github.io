@@ -122,6 +122,10 @@ async function sync() {
       date: String(meta.date || old.date || date()).slice(0, 10),
       path: old.path || "/notes/" + id + "/",
       featured: meta.featured === true,
+      summary:
+        typeof meta.summary === "string"
+          ? meta.summary.trim() || undefined
+          : old.summary,
     };
     if (!/^\d{4}-\d{2}-\d{2}$/.test(info.date)) fail("日期应使用 YYYY-MM-DD");
     tasks.push({ file, rel, dest, info, body });

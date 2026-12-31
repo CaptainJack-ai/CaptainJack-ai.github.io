@@ -1,5 +1,5 @@
 ---
-{"title": "InterAct: Advancing Large-Scale Versatile 3D Human-Object Interaction Generation", "date": "2026-12-11", "category": "论文精读", "path": "/2026/12/11/obs-Papernotes-InterAct-(Xu-et-al.,-2025)-大规模-3D-人-物交互基准精读/"}
+{"title": "InterAct: Advancing Large-Scale Versatile 3D Human-Object Interaction Generation", "date": "2026-12-11", "category": "论文精读", "path": "/2026/12/11/obs-Papernotes-InterAct-(Xu-et-al.,-2025)-大规模-3D-人-物交互基准精读/", "summary": "先看 InterAct 怎样整理三维人和物体的接触数据，再看这些数据能支持哪些任务。"}
 ---
 
 > 一句话：这篇论文的核心不是"提出了一个新生成网络"，而是**先把 3D 人-物交互（HOI）的数据基础修好**——把 7 个现成数据集合并、统一、纠错、再用"接触不变性"合成扩增，然后在统一表示下定义 6 个基准任务，并用一个多任务扩散模型证明"数据 + 统一建模"能同时打赢文本/动作/物体/人体条件生成和交互预测。

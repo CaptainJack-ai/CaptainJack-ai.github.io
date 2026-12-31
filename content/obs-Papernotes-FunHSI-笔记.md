@@ -1,5 +1,5 @@
 ---
-{"title": "Open-Vocabulary Functional 3D Human-Scene Interaction Generation", "date": "2026-12-11", "category": "论文精读", "path": "/2026/12/11/obs-Papernotes-FunHSI-笔记/"}
+{"title": "Open-Vocabulary Functional 3D Human-Scene Interaction Generation", "date": "2026-12-11", "category": "论文精读", "path": "/2026/12/11/obs-Papernotes-FunHSI-笔记/", "summary": "只给几张带位姿的 RGB-D 图和一句指令，如何生成符合任务要求的三维人体姿态？"}
 ---
 
 > 一句话：给定「若干张带位姿的 RGB-D 图 + 一句任务指令」，**不训练任何模型**，生成一个 3D 人体（SMPL-X），让他的手**真正落在能完成该任务的功能部件上**（旋钮、门把手、电话按键），同时让身体在场景里不穿模、脚踩得稳。

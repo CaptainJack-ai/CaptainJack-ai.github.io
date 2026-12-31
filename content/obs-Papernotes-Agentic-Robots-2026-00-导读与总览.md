@@ -1,5 +1,5 @@
 ---
-{"title": "Agentic Robots 综述 · 00 导读与总览", "date": "2026-12-11", "category": "Agentic Robots", "path": "/2026/12/11/obs-Papernotes-Agentic-Robots-2026-00-导读与总览/"}
+{"title": "Agentic Robots 综述 · 00 导读与总览", "date": "2026-12-11", "category": "Agentic Robots", "path": "/2026/12/11/obs-Papernotes-Agentic-Robots-2026-00-导读与总览/", "summary": "把机器人学习拆成模型、数据、环境与系统编排四个领域，一张表串起十七类任务。"}
 ---
 
 

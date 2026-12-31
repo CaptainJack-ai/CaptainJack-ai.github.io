@@ -1,5 +1,5 @@
 ---
-{"title": "信号处理02：卷积（Convolution）", "date": "2024-11-26", "category": "早期归档", "path": "/2024/11/26/卷积（Convolution）/"}
+{"title": "信号处理02：卷积（Convolution）", "date": "2024-11-26", "category": "早期归档", "path": "/2024/11/26/卷积（Convolution）/", "summary": "卷积的定义和性质都背过了，可它到底在算什么？从这个困惑重新出发。"}
 ---
 
 ### 对卷积的困惑

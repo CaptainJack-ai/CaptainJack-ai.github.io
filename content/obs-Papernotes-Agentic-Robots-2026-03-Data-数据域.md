@@ -1,5 +1,5 @@
 ---
-{"title": "Agentic Robots 综述 · 03 Data 域：采集、标注、精炼", "date": "2026-12-11", "category": "Agentic Robots", "path": "/2026/12/11/obs-Papernotes-Agentic-Robots-2026-03-Data-数据域/"}
+{"title": "Agentic Robots 综述 · 03 Data 域：采集、标注、精炼", "date": "2026-12-11", "category": "Agentic Robots", "path": "/2026/12/11/obs-Papernotes-Agentic-Robots-2026-03-Data-数据域/", "summary": "哪些操作值得再采一次？沿着一条轨迹看智能体如何挑选和标注训练数据。"}
 ---
 
 

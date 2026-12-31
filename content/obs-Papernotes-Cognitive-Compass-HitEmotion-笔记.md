@@ -1,5 +1,5 @@
 ---
-{"title": "Unveiling the Cognitive Compass（HitEmotion + TMPO）— 笔记", "date": "2026-11-04", "category": "论文精读", "path": "/2026/11/04/obs-Papernotes-Cognitive-Compass-HitEmotion-笔记/"}
+{"title": "Unveiling the Cognitive Compass（HitEmotion + TMPO）— 笔记", "date": "2026-11-04", "category": "论文精读", "path": "/2026/11/04/obs-Papernotes-Cognitive-Compass-HitEmotion-笔记/", "summary": "借助心智理论，把情绪理解拆成三个难度层次，再用同一套结构设计训练奖励。"}
 ---
 
 Luo, Li, Xu, Zhang, Chen, Han, Chen, Huang, Fei, Lee, Hsu (2026)，arXiv 预印本，NUS / 华科 / 港理工

@@ -43,6 +43,8 @@ const indexed = [
   ),
 ];
 assert.equal(indexed.length, notes.length);
+assert.doesNotMatch(archive, /katex.min.css/);
+assert.ok(notes.every((n) => !("summary" in n)));
 assert.equal(new Set(indexed.map((m) => m[1])).size, notes.length);
 for (const [, i, url] of indexed) assert.equal(url, notes[i].path);
 const routes = ["/", "/about/", "/projects/", "/archives/", "/photography/"];
@@ -127,9 +129,12 @@ try {
     });
   put(
     "good.md",
-    "---\npublish: true\n---\n# 测试\n%%隐私%%\n![[local photo.webp|400]]\n[[two]]\n![alt](pics/local%20photo.webp)",
+    "---\npublish: true\nsummary: 这是手写的 <预览>\n---\n# 测试\n%%隐私%%\n![[local photo.webp|400]]\n[[two]]\n![alt](pics/local%20photo.webp)",
   );
-  put("two.md", "---\npublish: true\n---\n另一个");
+  put(
+    "two.md",
+    "---\npublish: true\n---\n# 开头标题\n\n> 返回总览：上一篇和下一篇\n\n```js\nconst skip = true;\n```\n\n这里是**自动提取**的正文段落。",
+  );
   put("private.md", "私人笔记");
   put("hidden.md", "---\npublish: false\n---\n不要发布");
   put("Dailynotes/day.md", "---\npublish: true\n---\n日记");
@@ -137,6 +142,9 @@ try {
   let result = cli("sync");
   assert.equal(result.status, 0, result.stderr);
   let search = () => fs.readFileSync(tmp + "/dist/search.json", "utf8");
+  const list = fs.readFileSync(tmp + "/dist/archives/index.html", "utf8");
+  assert.match(list, /class="excerpt">这里是自动提取的正文段落。/);
+  assert.match(list, /class="excerpt">这是手写的 &lt;预览&gt;/);
   assert.doesNotMatch(search(), /日记|隐私|不要发布|私人笔记/);
   assert.equal(fs.readdirSync(tmp + "/dist/media").length, 1);
   assert.equal(fs.readdirSync(tmp + "/content").length, 2);

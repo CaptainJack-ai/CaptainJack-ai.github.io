@@ -1,5 +1,5 @@
 ---
-{"title": "Agentic Robots 综述 · 04 Environment 域：世界、任务与测试", "date": "2026-12-11", "category": "Agentic Robots", "path": "/2026/12/11/obs-Papernotes-Agentic-Robots-2026-04-Environment-环境域/"}
+{"title": "Agentic Robots 综述 · 04 Environment 域：世界、任务与测试", "date": "2026-12-11", "category": "Agentic Robots", "path": "/2026/12/11/obs-Papernotes-Agentic-Robots-2026-04-Environment-环境域/", "summary": "从重建场景到设计测试，怎样给机器人搭一个能检验真实能力的练习场？"}
 ---
 
 

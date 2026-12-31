@@ -1,5 +1,5 @@
 ---
-{"title": "Large Multimodal Models as General In-Context Classifiers（CIRCLE）— 笔记", "date": "2026-11-04", "category": "论文精读", "path": "/2026/11/04/obs-Papernotes-LMMs-as-In-Context-Classifiers-笔记/"}
+{"title": "Large Multimodal Models as General In-Context Classifiers（CIRCLE）— 笔记", "date": "2026-11-04", "category": "论文精读", "path": "/2026/11/04/obs-Papernotes-LMMs-as-In-Context-Classifiers-笔记/", "summary": "给模型看几个样例后，CLIP 和生成式多模态模型的分类表现会怎样变化？"}
 ---
 
 Garosi, Farina, Conti, Mancini, Ricci (2026)，arXiv 预印本，特伦托大学 / FBK

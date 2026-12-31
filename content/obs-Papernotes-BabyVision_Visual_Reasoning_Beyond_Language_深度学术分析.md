@@ -1,5 +1,5 @@
 ---
-{"title": "超越语言瓶颈的早期视觉推理：对《BabyVision: Visual Reasoning Beyond Language》的学术精读与深度评析", "date": "2026-11-26", "category": "论文精读", "path": "/2026/11/26/obs-Papernotes-BabyVision_Visual_Reasoning_Beyond_Language_深度学术分析/"}
+{"title": "超越语言瓶颈的早期视觉推理：对《BabyVision: Visual Reasoning Beyond Language》的学术精读与深度评析", "date": "2026-11-26", "category": "论文精读", "path": "/2026/11/26/obs-Papernotes-BabyVision_Visual_Reasoning_Beyond_Language_深度学术分析/", "summary": "有些视觉任务很难用语言描述，BabyVision 如何把这类能力单独测出来？"}
 ---
 
 **文献溯源与研究定位**

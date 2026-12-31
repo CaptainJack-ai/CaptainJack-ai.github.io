@@ -1,5 +1,5 @@
 ---
-{"title": "Agentic Robots 综述 · 02 Model 域：学什么、看什么、怎么规划与控制", "date": "2026-12-11", "category": "Agentic Robots", "path": "/2026/12/11/obs-Papernotes-Agentic-Robots-2026-02-Model-模型域/"}
+{"title": "Agentic Robots 综述 · 02 Model 域：学什么、看什么、怎么规划与控制", "date": "2026-12-11", "category": "Agentic Robots", "path": "/2026/12/11/obs-Papernotes-Agentic-Robots-2026-02-Model-模型域/", "summary": "当机器人接到一句指令，感知、规划和控制如何配合，才能把它变成动作？"}
 ---
 
 

@@ -1,5 +1,5 @@
 ---
-{"title": "BabyVision: Visual Reasoning Beyond Language", "date": "2026-11-26", "category": "论文精读", "path": "/2026/11/26/obs-Papernotes-BabyVision-笔记/"}
+{"title": "BabyVision: Visual Reasoning Beyond Language", "date": "2026-11-26", "category": "论文精读", "path": "/2026/11/26/obs-Papernotes-BabyVision-笔记/", "summary": "为什么能解高难度知识题的模型，却会在三岁孩子熟悉的视觉任务上犯错？"}
 ---
 
 > 阅读约定：本文所有关于该论文的事实性陈述均出自 Chen 等（2026）；直接引文保留英文原文，块引用之后标注出处。凡属我的推断、质疑或延伸，均以"我认为""我的读法是"明确标识，不与原文主张混同。

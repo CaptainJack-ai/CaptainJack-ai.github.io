@@ -1,5 +1,5 @@
 ---
-{"title": "Agentic Robots 综述 · 01 演化脉络与核心定义", "date": "2026-12-11", "category": "Agentic Robots", "path": "/2026/12/11/obs-Papernotes-Agentic-Robots-2026-01-演化脉络与核心定义/"}
+{"title": "Agentic Robots 综述 · 01 演化脉络与核心定义", "date": "2026-12-11", "category": "Agentic Robots", "path": "/2026/12/11/obs-Papernotes-Agentic-Robots-2026-01-演化脉络与核心定义/", "summary": "从模仿动作到自主决策，机器人学习的每一次转向解决了什么问题？"}
 ---
 
 

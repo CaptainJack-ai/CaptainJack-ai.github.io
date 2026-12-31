@@ -1,5 +1,5 @@
 ---
-{"title": "Finetuning with Sampling: SFT Learns Better Than You Think — 笔记", "date": "2026-11-04", "category": "论文精读", "path": "/2026/11/04/obs-Papernotes-Finetuning-with-Sampling-笔记/"}
+{"title": "Finetuning with Sampling: SFT Learns Better Than You Think — 笔记", "date": "2026-11-04", "category": "论文精读", "path": "/2026/11/04/obs-Papernotes-Finetuning-with-Sampling-笔记/", "summary": "先让底座模型用自己的方式改写专家答案，再拿它来微调，效果会怎样？"}
 ---
 
 Karan, Chen, Du (2026)，arXiv 预印本，哈佛

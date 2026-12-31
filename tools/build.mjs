@@ -41,7 +41,14 @@ let entries = fs
     let raw = read("content/" + f).replaceAll("\r", ""),
       m = raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
     if (!m) throw Error(f);
-    let { date, title, category, featured, path: url } = YAML.parse(m[1]);
+    let {
+      date,
+      title,
+      category,
+      featured,
+      summary,
+      path: url,
+    } = YAML.parse(m[1]);
     if (
       !/^\/(?:20\d\d\/\d\d\/\d\d|notes)\/[^/?#]+\/$/.test(url) ||
       !title ||
@@ -55,6 +62,7 @@ let entries = fs
       category,
       featured,
       path: url,
+      summary,
       body: m[2],
       slug: f.slice(0, -3),
     };
@@ -140,7 +148,9 @@ out(
   "search.json",
   JSON.stringify(
     entries.map((p) =>
-      p.body.replace(/\]\([^)]*\)/g, "]").replace(/\s+/g, " "),
+      (p.body + (p.summary ? " " + p.summary : ""))
+        .replace(/\]\([^)]*\)/g, "]")
+        .replace(/\s+/g, " "),
     ),
   ),
 );
@@ -148,12 +158,49 @@ out(".nojekyll", "");
 function page(title, html) {
   return (
     head(title) +
-    '<link rel="stylesheet" href="/katex.min.css"><body class="reader"><a class="skip" href="#main">跳至正文</a><header><a class="brand" href="/">悲伤虾滑蛋</a><nav></nav><button id="theme">深色</button></header><main id="main" tabindex="-1">' +
+    (html.includes('class="katex"')
+      ? '<link rel="stylesheet" href="/katex.min.css">'
+      : "") +
+    '<body class="reader"><a class="skip" href="#main">跳至正文</a><header><a class="brand" href="/">悲伤虾滑蛋</a><nav></nav><button id="theme">深色</button></header><main id="main" tabindex="-1">' +
     html +
     '</main><dialog onclick="this.close()"><img alt="放大查看"></dialog><script src="/navigation.js"></script><script src="/reader.js"></script></body></html>'
   );
 }
-const link = (p) =>
+function excerpt({ summary, body, title }) {
+  let lead = typeof summary === "string" ? summary.trim() : "";
+  if (!lead) {
+    const tokens = md.parse(body.replace(/<!--[\s\S]*?-->/g, ""), {});
+    for (const [i, token] of tokens.entries()) {
+      if (token.type !== "inline" || tokens[i - 1]?.type !== "paragraph_open")
+        continue;
+      const line = token.children
+        .map((t) =>
+          t.type === "text" || t.type === "code_inline"
+            ? t.content
+            : t.nesting
+              ? ""
+              : " ",
+        )
+        .join("")
+        .replace(/\s+/g, " ")
+        .trim();
+      if (
+        line.length < 10 ||
+        line === title ||
+        /^(上一篇|下一篇|返回总览|目录|作者|机构|来源|阅读约定|https?:|\[TOC\])|arXiv 预印本/.test(
+          line,
+        )
+      )
+        continue;
+      lead = line;
+      break;
+    }
+  }
+  lead = lead.replace(/\s+/g, " ");
+  const chars = Array.from(lead);
+  return chars.length > 96 ? chars.slice(0, 96).join("") + "…" : lead;
+}
+const link = (p, preview = "") =>
   '<a class="entry" data-index="' +
   posts.indexOf(p) +
   '" data-cat="' +
@@ -162,7 +209,9 @@ const link = (p) =>
   esc(p.path) +
   '"><span><strong>' +
   esc(p.title) +
-  "</strong><small>" +
+  "</strong>" +
+  (preview ? '<span class="excerpt">' + esc(preview) + "</span>" : "") +
+  "<small>" +
   esc(p.category) +
   "</small></span><time>" +
   p.date +
@@ -239,7 +288,9 @@ out(
             '<section class="noteGroup"><h2>' +
             esc(categories[i]) +
             "</h2>" +
-            group.map(link).join("") +
+            group
+              .map((p) => link(p, excerpt(entries[posts.indexOf(p)])))
+              .join("") +
             "</section>",
         )
         .join(""),
@@ -289,7 +340,7 @@ for (let [i, p] of entries.entries()) {
         '</article><aside><a class="back" href="/archives/">← 返回全部笔记</a><h2>' +
         (related.length ? "关联笔记" : "同类阅读") +
         "</h2>" +
-        recommendations.map(link).join("") +
+        recommendations.map((p) => link(p)).join("") +
         "</aside>",
     ),
   );

@@ -1,5 +1,5 @@
 ---
-{"title": "Stanford CS224N 核心精要笔记", "date": "2026-11-26", "category": "技术笔记", "path": "/2026/11/26/obs-Technotes-CS224N_核心精要笔记/"}
+{"title": "Stanford CS224N 核心精要笔记", "date": "2026-11-26", "category": "技术笔记", "path": "/2026/11/26/obs-Technotes-CS224N_核心精要笔记/", "summary": "从词向量到注意力机制，回顾自然语言处理模型如何利用上下文理解词义。"}
 ---
 
 > 基于 Stanford CS224N（Natural Language Processing with Deep Learning）课程讲义与经典开源中文笔记（LooperXX、Datawhale、ApacheCN）提炼整理。聚焦**核心原理、关键推导、工程直觉与易错点**，辅以实例帮助理解。

@@ -1,5 +1,5 @@
 ---
-{"title": "Agentic Robots 综述 · 05 Harness 域：编排、记忆、恢复、技能、基础设施、分层", "date": "2026-12-11", "category": "Agentic Robots", "path": "/2026/12/11/obs-Papernotes-Agentic-Robots-2026-05-Harness-运行时域/"}
+{"title": "Agentic Robots 综述 · 05 Harness 域：编排、记忆、恢复、技能、基础设施、分层", "date": "2026-12-11", "category": "Agentic Robots", "path": "/2026/12/11/obs-Papernotes-Agentic-Robots-2026-05-Harness-运行时域/", "summary": "抓取失败后，机器人如何记住上一次尝试，调整计划再试一次？"}
 ---
 
 

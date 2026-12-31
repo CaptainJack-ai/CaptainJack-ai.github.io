@@ -1,5 +1,5 @@
 ---
-{"title": "LeetCode Hot 100 刷题笔记", "date": "2026-08-04", "category": "技术笔记", "path": "/2026/08/04/obs-Technotes-LeetcodeMaster-leetcode100notes/"}
+{"title": "LeetCode Hot 100 刷题笔记", "date": "2026-08-04", "category": "技术笔记", "path": "/2026/08/04/obs-Technotes-LeetcodeMaster-leetcode100notes/", "summary": "从有序数组里的二分查找开始，记录每道题的思路、边界条件和实现。"}
 ---
 
 #### 4th,Aug（数组）

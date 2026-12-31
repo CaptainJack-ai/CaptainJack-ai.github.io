@@ -1,5 +1,5 @@
 ---
-{"title": "HumanCLAW: Can Vision-Language Models Act Through a Body?", "date": "2026-12-01", "category": "论文精读", "path": "/2026/12/01/obs-Papernotes-HumanCLAW-Can-Vision-Language-Models-Act-Through-a-Body/"}
+{"title": "HumanCLAW: Can Vision-Language Models Act Through a Body?", "date": "2026-12-01", "category": "论文精读", "path": "/2026/12/01/obs-Papernotes-HumanCLAW-Can-Vision-Language-Models-Act-Through-a-Body/", "summary": "跟着一次完整的任务执行，看视觉语言模型怎样通过身体与环境交互。"}
 ---
 
 **作者**：Li Siyao、Jiawei Gu、Shuai Liu、Kairui Hu、Zekun Li、Linjie Li、Chengcheng Tang、Po-Chen Wu、Ivan Shugurov、Lingni Ma、Michael Zollhoefer、Sizhe An、Abhay Mittal、Amy Zhao、Ranjay Krishna、Manling Li、Ziwei Liu、Chuan Guo

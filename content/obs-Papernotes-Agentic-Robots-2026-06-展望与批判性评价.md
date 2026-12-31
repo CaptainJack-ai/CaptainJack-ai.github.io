@@ -1,5 +1,5 @@
 ---
-{"title": "Agentic Robots 综述 · 06 展望与批判性评价", "date": "2026-12-11", "category": "Agentic Robots", "path": "/2026/12/11/obs-Papernotes-Agentic-Robots-2026-06-展望与批判性评价/"}
+{"title": "Agentic Robots 综述 · 06 展望与批判性评价", "date": "2026-12-11", "category": "Agentic Robots", "path": "/2026/12/11/obs-Papernotes-Agentic-Robots-2026-06-展望与批判性评价/", "summary": "对照论文提出的四个未来方向，看看哪些判断已有实验证据，哪些仍是猜想。"}
 ---
 
 

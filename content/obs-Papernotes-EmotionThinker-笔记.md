@@ -1,5 +1,5 @@
 ---
-{"title": "EmotionThinker — 笔记", "date": "2026-11-04", "category": "论文精读", "path": "/2026/11/04/obs-Papernotes-EmotionThinker-笔记/"}
+{"title": "EmotionThinker — 笔记", "date": "2026-11-04", "category": "论文精读", "path": "/2026/11/04/obs-Papernotes-EmotionThinker-笔记/", "summary": "一句话里的语气怎样暴露情绪？看模型如何从韵律线索给出判断依据。"}
 ---
 
 Wang, Liu, Zhang, Chen, Li, Meng (2026)，arXiv 预印本，港中文 / 微软

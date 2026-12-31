@@ -1,5 +1,5 @@
 ---
-{"title": "VLA 技术发展报告总览 (MOC)", "date": "2026-12-04", "category": "VLA", "path": "/2026/12/04/obs-Technotes-VLA_技术发展报告-00_VLA_MOC_总览/"}
+{"title": "VLA 技术发展报告总览 (MOC)", "date": "2026-12-04", "category": "VLA", "path": "/2026/12/04/obs-Technotes-VLA_技术发展报告-00_VLA_MOC_总览/", "summary": "从看懂图像和语言，到让机械臂动起来，五篇笔记串起 VLA 的学习路线。"}
 ---
 
 

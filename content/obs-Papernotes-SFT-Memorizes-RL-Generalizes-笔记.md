@@ -1,5 +1,5 @@
 ---
-{"title": "SFT Memorizes, RL Generalizes — 笔记", "date": "2026-11-04", "category": "论文精读", "path": "/2026/11/04/obs-Papernotes-SFT-Memorizes-RL-Generalizes-笔记/"}
+{"title": "SFT Memorizes, RL Generalizes — 笔记", "date": "2026-11-04", "category": "论文精读", "path": "/2026/11/04/obs-Papernotes-SFT-Memorizes-RL-Generalizes-笔记/", "summary": "改一条纸牌规则，换一种画面颜色，看看模型还能不能用学过的方法解题。"}
 ---
 
 Chu, Zhai, Yang, Tong, Xie, Schuurmans, Le, Levine, Ma (2025)，arXiv 预印本

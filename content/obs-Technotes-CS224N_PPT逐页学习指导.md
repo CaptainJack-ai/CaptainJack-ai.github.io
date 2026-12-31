@@ -1,5 +1,5 @@
 ---
-{"title": "Stanford CS224N 汇报 PPT 逐页学习指导（理解优先版）", "date": "2026-11-27", "category": "技术笔记", "path": "/2026/11/27/obs-Technotes-CS224N_PPT逐页学习指导/"}
+{"title": "Stanford CS224N 汇报 PPT 逐页学习指导（理解优先版）", "date": "2026-11-27", "category": "技术笔记", "path": "/2026/11/27/obs-Technotes-CS224N_PPT逐页学习指导/", "summary": "按汇报顺序拆解每一页要回答的问题，以及怎样自然地过渡到下一页。"}
 ---
 
 > 本文档与汇报演示文稿 CS224N_课程核心汇报.pptx **严格逐页对应（Slide 1 – Slide 14）**。

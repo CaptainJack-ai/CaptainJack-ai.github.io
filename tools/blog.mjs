@@ -329,16 +329,31 @@ try {
       for (const [zh, en] of Object.entries(albumNames)) {
         if (Array.isArray(a[en])) console.log(zh, en, a[en].length + " 张");
       }
+      for (const [name, photos] of Object.entries(a))
+        if (!Object.values(albumNames).includes(name))
+          console.log(name, photos.length + " 张");
       break;
     }
+    case "trip":
     case "unphoto":
     case "photo": {
-      const [label, ...files] = args,
+      const label = args[0]?.trim().normalize("NFC"),
+        files = args.slice(1),
         a = json("albums.json");
-      const city = Object.keys(a).find(
+      let city = Object.keys(a).find(
         (k) =>
           k.toLowerCase() === label?.toLowerCase() || k === albumNames[label],
       );
+      if (!city && cmd === "trip") {
+        if (
+          !label ||
+          !/^([\p{L}\p{N}][\p{L}\p{M}\p{N} ·_-]{0,39})$/u.test(label) ||
+          Object.hasOwn(Object.prototype, label)
+        )
+          fail("请使用 1 到 40 个字的目的地名称，不含路径或特殊符号");
+        city = label;
+        a[city] = [];
+      }
       if (!city || !files.length)
         fail(
           "请指定相册和照片，例如 blog-publish photo 南京 照片.jpg。相册列表用 blog-publish albums 查看。",
@@ -346,6 +361,10 @@ try {
       const paths = files.flatMap((f) => {
         const abs = path.resolve(cwd, f);
         if (!fs.statSync(abs).isDirectory()) return [abs];
+        if (cmd === "trip")
+          return [...walk(abs)]
+            .filter((file) => supported.test(file))
+            .sort((a, b) => a.localeCompare(b, "zh-CN", { numeric: true }));
         if (cmd === "unphoto") fail("撤回时请指定原始照片文件，不能使用文件夹");
         return fs
           .readdirSync(abs)
@@ -359,7 +378,7 @@ try {
       });
       if (!paths.length) fail("文件夹中没有可导入的照片");
       const before = a[city].length;
-      if (cmd === "photo") {
+      if (cmd !== "unphoto") {
         const added = new Set();
         for (const file of paths) {
           const id = await addPhoto(file, true);
@@ -396,7 +415,7 @@ try {
         "相册预览 http://127.0.0.1:" +
           (process.env.PORT || 4173) +
           "/photography/#album-" +
-          city,
+          encodeURIComponent(city),
       );
       if (process.stdout.isTTY) await ensurePreview();
       break;
@@ -435,7 +454,7 @@ try {
       break;
     default:
       console.log(
-        "blog-publish preview | note [笔记.md | --marked] | albums | photo 南京 图片 | unphoto 南京 原片 | withdraw 笔记.md | status | publish [--dry-run]",
+        "blog-publish preview | note [笔记.md | --marked] | albums | trip 新地名 照片文件夹 | photo 南京 图片 | unphoto 南京 原片 | withdraw 笔记.md | status | publish [--dry-run]",
       );
   }
 } catch (e) {

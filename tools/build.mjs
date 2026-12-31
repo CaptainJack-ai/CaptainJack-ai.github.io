@@ -30,6 +30,10 @@ let out = (file, text) => {
 let albums = json("albums.json"),
   photos = new Set(Object.values(albums).flat()),
   media = new Set([...photos].map((k) => k + ".webp"));
+for (const name of Object.keys(albums)) {
+  if (!/^[\p{L}\p{N}][\p{L}\p{M}\p{N} ·_-]{0,39}$/u.test(name))
+    throw Error("无效的相册名称");
+}
 let entries = fs
   .readdirSync("content")
   .filter((f) => f.endsWith(".md") && !f.startsWith("."))
@@ -320,7 +324,10 @@ for (let [route, hash] of Object.entries({
   tags: "archives/",
   Gallery: "photography/",
   ...Object.fromEntries(
-    Object.keys(albums).map((k) => ["Gallery/" + k, "photography/#album-" + k]),
+    Object.keys(albums).map((k) => [
+      "Gallery/" + k,
+      "photography/#album-" + encodeURIComponent(k),
+    ]),
   ),
 }))
   out(

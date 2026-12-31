@@ -179,6 +179,20 @@ try {
     cli("unphoto", "南京", note + "pics/local photo.webp").status,
     1,
   );
+  fs.mkdirSync(note + "pics/子目录");
+  fs.renameSync(note + "pics/第二张.png", note + "pics/子目录/第二张.png");
+  fs.copyFileSync(
+    note + "pics/local photo.webp",
+    note + "pics/子目录/重复.webp",
+  );
+  assert.equal(cli("trip", "../非法", note + "pics").status, 1);
+  assert.equal(cli("trip", "空目录", note + "b").status, 1);
+  assert.match(
+    cli("trip", "测试 城市", note + "pics").stdout,
+    /新增 2 张，跳过重复 1/,
+  );
+  assert.match(cli("albums").stdout, /测试 城市 2 张/);
+  assert.match(cli("trip", "测试 城市", note + "pics").stdout, /新增 0/);
   assert.equal(cli("note").status, 1);
   assert.notEqual(cli("publish", "--dry-run").status, 0);
   console.log(

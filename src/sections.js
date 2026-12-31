@@ -204,13 +204,31 @@ const stopsOnFilm = [
   [5, "18125524ce571cb2", "山脊连着山脊", "Ridges on the horizon"],
   [6, "9d819b5fb8a7aabb", "树荫下的小径", "A path in the shade"],
 ];
+function albumHash(name) {
+  return "#album-" + encodeURIComponent(name);
+}
 function switchTrip(delta = 0) {
-  tripIndex = (tripIndex + delta + stopsOnFilm.length) % stopsOnFilm.length;
-  const [i, k, zh, en] = stopsOnFilm[tripIndex],
+  const stops = [
+    ...stopsOnFilm,
+    ...names.flatMap((name, i) =>
+      !xy[i] && name !== "Gallery"
+        ? [
+            [
+              i,
+              albums[name][0],
+              albums[name].length + " 张照片",
+              albums[name].length + " photos",
+            ],
+          ]
+        : [],
+    ),
+  ];
+  tripIndex = (tripIndex + delta + stops.length) % stops.length;
+  const [i, k, zh, en] = stops[tripIndex],
     link = $("#postcard a"),
     group = albums[names[i]];
-  link.href = "#album-" + names[i];
-  link.innerHTML = `<img width="1400" height="650" fetchpriority="high" src="/media/${group.includes(k) ? k : group[0]}.webp" alt=""><span><small>0${tripIndex + 1} / 07　${group.includes(k) ? t(zh, en) : cn(i)}</small><strong>${cn(i)}${arrow}</strong></span>`;
+  link.href = albumHash(names[i]);
+  link.innerHTML = `<img width="1400" height="650" fetchpriority="high" src="/media/${group.includes(k) ? k : group[0]}.webp" alt=""><span><small>${String(tripIndex + 1).padStart(2, "0")} / ${String(stops.length).padStart(2, "0")}　${group.includes(k) ? t(zh, en) : cn(i)}</small><strong>${cn(i)}${arrow}</strong></span>`;
   if (delta && !reduce.matches)
     link.querySelector("img").animate?.(
       [
@@ -223,11 +241,11 @@ function switchTrip(delta = 0) {
 function photoPage() {
   return `<div class="photoTitle line"><h1>${t("旅行照片", "Travel photos")}</h1><button class=action id="openMap">${t("旅行地图", "Travel map")}${arrow}</button></div>
  <div id="postcard"><a aria-live="polite"></a><div><button aria-label="${t("上一站", "Previous city")}" onclick="switchTrip(-1)">←</button><button aria-label="${t("下一站", "Next city")}" onclick="switchTrip(1)">→</button></div></div>
- <div class="locations"><a href="/photography/" data-album="-1">${t("全部相册", "Albums")}</a>${names.map((n, i) => `<a data-album="${i}" href="#album-${n}">${cn(i)}</a>`).join("")}</div>
+ <div class="locations"><a href="/photography/" data-album="-1">${t("全部相册", "Albums")}</a>${names.map((n, i) => `<a data-album="${i}" href="${albumHash(n)}">${cn(i)}</a>`).join("")}</div>
  <div id="shelf"></div>`;
 }
 function loadAlbum() {
-  const i = names.findIndex((n) => location.hash === "#album-" + n);
+  const i = names.findIndex((n) => location.hash === albumHash(n));
   document.querySelectorAll("[data-album]").forEach((a) => {
     if (+a.dataset.album === i) a.setAttribute("aria-current", "true");
     else a.removeAttribute("aria-current");
@@ -241,7 +259,7 @@ function loadAlbum() {
     shelf.innerHTML = names
       .map(
         (n, k) =>
-          `<a href="#album-${n}"><img loading="lazy" decoding="async" src="/thumbs/${albums[n][[1, 3, 4, 0, 0, 1, 1, 0][k]] || albums[n][0]}.webp" alt=""><div class=line><strong>${cn(k)}</strong><small>${albums[n].length} ${t("张", "photos")}</small></div></a>`,
+          `<a href="${albumHash(n)}"><img loading="lazy" decoding="async" src="/thumbs/${albums[n][[1, 3, 4, 0, 0, 1, 1, 0][k]] || albums[n][0]}.webp" alt=""><div class=line><strong>${cn(k)}</strong><small>${albums[n].length} ${t("张", "photos")}</small></div></a>`,
       )
       .join("");
   } else {

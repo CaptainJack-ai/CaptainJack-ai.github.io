@@ -1,3 +1,10 @@
+document.querySelector("header nav").innerHTML = navLinks(
+  "archives",
+  localStorage.lang === "en",
+);
+document
+  .querySelector("header .brand")
+  .insertAdjacentHTML("afterbegin", brandEgg);
 const theme = document.querySelector("#theme");
 function apply(n) {
   document.body.classList.toggle("dark", n);

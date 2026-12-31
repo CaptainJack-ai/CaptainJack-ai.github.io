@@ -99,15 +99,17 @@ for (let [from, to] of [
 const head = (title) =>
   '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' +
   esc(title) +
-  ' · 悲伤虾滑蛋</title><link rel="stylesheet" href="/home.css"><link rel="stylesheet" href="/reader.css"><link rel="alternate" type="application/rss+xml" href="/feed.xml">';
+  ' · 悲伤虾滑蛋</title><link rel="stylesheet" href="/home.css"><link rel="stylesheet" href="/reader.css"><link rel="stylesheet" href="/structure.css"><link rel="alternate" type="application/rss+xml" href="/feed.xml">';
 for (const [route, label] of Object.entries({
   "": "zhouchenyu",
   about: "关于我",
   research: "研究方向",
+  projects: "项目",
+  photography: "摄影",
 })) {
   const scripts = route
-    ? ["index-data", "profile", "home"]
-    : ["index-data", "three.min", "avatar", "home"];
+    ? ["index-data", "navigation", "profile", "sections", "home"]
+    : ["index-data", "navigation", "three.min", "avatar", "sections", "home"];
   out(
     route ? route + "/index.html" : "index.html",
     head(label) +
@@ -139,9 +141,9 @@ out(".nojekyll", "");
 function page(title, html) {
   return (
     head(title) +
-    '<link rel="stylesheet" href="/katex.min.css"><body class="reader"><header><a class="brand" href="/">悲伤虾滑蛋</a><div class="line"><a href="/archives/">文章</a><a href="/#photo">摄影</a><button id="theme">深色</button></div></header><main>' +
+    '<link rel="stylesheet" href="/katex.min.css"><body class="reader"><header><a class="brand" href="/">悲伤虾滑蛋</a><nav></nav><button id="theme">深色</button></header><main>' +
     html +
-    '</main><dialog onclick="this.close()"><img alt="放大查看"></dialog><script src="/reader.js"></script></body></html>'
+    '</main><dialog onclick="this.close()"><img alt="放大查看"></dialog><script src="/navigation.js"></script><script src="/reader.js"></script></body></html>'
   );
 }
 const link = (p) =>
@@ -296,9 +298,9 @@ out(
 for (let [route, hash] of Object.entries({
   categories: "archives/",
   tags: "archives/",
-  Gallery: "#photo",
+  Gallery: "photography/",
   ...Object.fromEntries(
-    Object.keys(albums).map((k) => ["Gallery/" + k, "#album-" + k]),
+    Object.keys(albums).map((k) => ["Gallery/" + k, "photography/#album-" + k]),
   ),
 }))
   out(

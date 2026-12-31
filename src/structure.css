@@ -1,0 +1,374 @@
+nav a {
+  white-space: nowrap;
+}
+nav [aria-current="page"] {
+  color: var(--ink);
+  text-decoration: underline 2px;
+  text-underline-offset: 8px;
+}
+.reader header {
+  height: 82px;
+  gap: 16px;
+}
+.reader header nav {
+  gap: clamp(14px, 2vw, 30px);
+}
+.trail {
+  display: flex;
+  gap: 14px;
+  padding: 20px 0;
+  font-size: 14px;
+  color: var(--mid);
+  align-items: center;
+  border-top: 1px solid var(--rule);
+}
+.trail a {
+  color: var(--ink);
+}
+.overview section {
+  margin-bottom: 64px;
+}
+.overview .heading a:not(h2 a) {
+  font-size: 15px;
+  color: var(--mid);
+}
+.digest {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 6%;
+}
+.question,
+.projectIntro {
+  display: block;
+  padding: 15px 0;
+  border-top: 1px solid var(--rule);
+}
+.question strong,
+.projectIntro strong {
+  display: block;
+  font-size: 21px;
+  font-weight: 550;
+}
+.question span,
+.projectIntro p {
+  display: block;
+  margin-top: 5px;
+  color: var(--mid);
+  line-height: 1.75;
+}
+.question:hover strong,
+.projectIntro:hover strong {
+  color: var(--ink);
+}
+.projectIntro small {
+  display: block;
+  margin-top: 24px;
+  color: var(--ink);
+}
+.picks .entry > span:first-child {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.3fr) 1fr;
+  align-items: baseline;
+}
+.picks .entry small {
+  order: -1;
+  margin: 0;
+}
+.panels {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr;
+  gap: 18px;
+}
+.panels img,
+.covers img,
+.contactSheet img {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+}
+.panels img {
+  height: clamp(190px, 20vw, 340px);
+  margin-bottom: 10px;
+}
+.overview footer,
+.sub footer {
+  padding-bottom: 44px;
+}
+.sub .story {
+  max-width: 770px;
+  text-align: center;
+  margin: 44px auto 72px;
+}
+.sub .story h1 {
+  font-size: clamp(38px, 5vw, 72px);
+  white-space: normal;
+}
+.story p {
+  max-width: 35em;
+  margin: 24px auto 0;
+}
+.about .journey {
+  grid-template-columns: 43% 49%;
+  gap: 8%;
+  align-items: center;
+  border-top: 0;
+  padding: 0 0 62px;
+}
+.stops p {
+  margin: 32px 0 18px;
+}
+.stops .line {
+  justify-content: flex-start;
+  gap: 32px;
+}
+.strip p {
+  margin-top: 16px;
+  color: var(--mid);
+}
+.research .researchTop {
+  padding: 30px 0 32px;
+}
+.sub.research h1,
+.sub.projects h1,
+.sub.photography h1 {
+  font-size: clamp(38px, 4.3vw, 62px);
+  white-space: normal;
+}
+.researchBody {
+  display: grid;
+  grid-template-columns: 38% 55%;
+  gap: 7%;
+  padding: 42px 0 60px;
+  align-items: start;
+  min-height: 60vh;
+}
+.research #focusPanel {
+  display: block;
+  position: sticky;
+  top: 34px;
+  padding: 0;
+}
+.research #focusPanel h2 {
+  font-size: clamp(25px, 2.35vw, 38px);
+}
+.research #focusPanel figure {
+  margin-top: 18px;
+}
+.research #readingList {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.research #readingList h2 {
+  font-size: 22px;
+}
+.research .entry strong {
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+.case {
+  display: grid;
+  grid-template-columns: 30% minmax(0, 680px);
+  justify-content: space-between;
+  align-items: start;
+  gap: 8%;
+  padding: 50px 0 70px;
+}
+.case aside {
+  position: sticky;
+  top: 36px;
+}
+.case aside p {
+  margin: 18px 0;
+  color: var(--mid);
+}
+.case h2 {
+  font-size: clamp(26px, 3vw, 40px);
+}
+.case h3 {
+  font-size: 24px;
+}
+.case article p {
+  margin: 14px 0 20px;
+}
+.case section {
+  border-top: 1px solid var(--rule);
+  margin-top: 36px;
+  padding-top: 30px;
+}
+.photoTitle {
+  margin: 28px 0 32px;
+}
+.locations {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 30px;
+  row-gap: 12px;
+  margin-bottom: 24px;
+}
+.locations [aria-current] {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 8px;
+}
+.covers,
+.contactSheet {
+  display: grid;
+  gap: 32px 20px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 36px 0 72px;
+}
+.covers img {
+  aspect-ratio: 1.36;
+  margin-bottom: 12px;
+}
+.covers a:first-child {
+  grid-column: span 2;
+}
+.covers a:first-child img {
+  aspect-ratio: auto;
+  height: calc((min(87vw, 1380px) - 40px) / 4.08);
+}
+.covers strong {
+  font-size: 20px;
+  font-weight: 500;
+}
+.contactSheet {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.contactSheet img {
+  aspect-ratio: 1;
+  cursor: zoom-in;
+}
+@media (max-width: 950px) {
+  header nav {
+    gap: 18px;
+  }
+  .reader header nav {
+    gap: 12px;
+  }
+  .about .journey {
+    grid-template-columns: 40% 54%;
+    gap: 6%;
+  }
+  .school > span + span {
+    max-width: 33%;
+    font-size: 16px;
+  }
+}
+@media (max-width: 850px) {
+  .about .journey,
+  .researchBody,
+  .case,
+  .digest {
+    grid-template-columns: 100%;
+    gap: 0;
+  }
+  .about .journey,
+  .researchBody,
+  .case {
+    gap: 42px;
+  }
+  .research #focusPanel,
+  .case aside {
+    position: static;
+  }
+  .sub .story {
+    margin: 24px auto 54px;
+  }
+  .sub .story p {
+    text-align: left;
+  }
+  .postcards {
+    max-width: 460px;
+    width: 100%;
+    margin: auto;
+  }
+  .covers,
+  .contactSheet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .covers a:first-child {
+    grid-column: auto;
+  }
+  .covers a:first-child img {
+    height: auto;
+    aspect-ratio: 1.36;
+  }
+  .researchBody {
+    padding: 32px 0;
+  }
+  .case {
+    padding: 20px 0 42px;
+  }
+  .picks .entry > span:first-child {
+    display: block;
+  }
+}
+@media (max-width: 760px) {
+  header nav,
+  .reader header nav {
+    gap: 0;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .reader header {
+    height: 110px;
+    gap: 10px;
+  }
+  html:lang(en) nav,
+  .reader nav:has(a[aria-current]) {
+    font-size: clamp(11px, 3.15vw, 14px);
+  }
+  header .tools {
+    gap: 12px;
+  }
+  .overview section {
+    margin-bottom: 32px;
+  }
+  .overview .entry {
+    grid-template-columns: 1fr;
+  }
+  .overview .entry time {
+    display: none;
+  }
+  .panels {
+    grid-template-columns: 1fr 1fr;
+    gap: 18px 12px;
+  }
+  .panels a:first-child {
+    grid-column: 1/-1;
+  }
+  .panels img {
+    height: 145px;
+  }
+  .panels a:first-child img {
+    height: 200px;
+  }
+  .covers {
+    gap: 24px 12px;
+  }
+  .covers .line {
+    gap: 4px;
+  }
+  .covers strong {
+    font-size: 16px;
+  }
+  .covers .line small {
+    font-size: 12px;
+  }
+  .trail {
+    padding: 12px 0;
+  }
+  .locations {
+    column-gap: 21px;
+  }
+  .photoTitle {
+    flex-wrap: wrap;
+  }
+  .research .researchTop {
+    padding: 20px 0;
+  }
+}

@@ -1,10 +1,8 @@
 const page = location.pathname.split("/")[1].replace("index.html", "");
-function route(id) {
-  return ["about", "research"].includes(id) ? "/" + id + "/" : "/#" + id;
-}
 function redirectLegacy() {
-  if (!page && ["#about", "#research"].includes(location.hash))
-    location.replace(route(location.hash.slice(1)));
+  if (page) return;
+  const target = legacyTarget(location.hash);
+  if (target) location.replace(target);
 }
 redirectLegacy();
 window.addEventListener("hashchange", redirectLegacy);
@@ -46,8 +44,7 @@ const $ = (s) => document.querySelector(s),
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">' +
     s +
     "</svg>",
-  egg =
-    '<svg viewBox="0 0 55 45"><path fill="#fffefa" stroke="#252224" stroke-width="1.4" d="M5 22C3 11 17 6 26 11C38 1 51 15 48 23C58 38 37 41 29 38Q-2 43 5 22Z"/><circle cx="26" cy="24" r="12" fill="#ffbf25"/><path stroke="#282222" stroke-width="2" d="M21 23v4m9-4v4m-8 5q4-4 8 0" fill="none"/><path fill="none" stroke="#fa7855" stroke-width="6" stroke-linecap="round" d="M16 17Q19 3 35 10L40 6"/><path stroke="#ffedcc" stroke-width="2" d="M22 8l3 6m4-7v5"/></svg>';
+  egg = brandEgg;
 function dark() {
   return mode[v] ?? matchMedia("(prefers-color-scheme:dark)").matches;
 }
@@ -97,8 +94,8 @@ function render() {
     v + (dark() ? " dark" : "") + (scrollY > 75 ? " reading" : "");
   document.documentElement.lang = t("zh-CN", "en");
   let intro = t(
-      "东南大学计算机技术硕士在读。<br>研究情感计算与视觉语言动作模型（VLA）。",
-      "Master’s student at Southeast University.<br>Studying affective computing and vision–language–action models.",
+      "我是周宸宇，在东南大学读计算机技术硕士。<br>研究情感计算和机器人，平时弹吉他、打乒乓球。",
+      "I’m Zhou Chenyu, a master’s student at Southeast University. I study affective computing and robotics, play guitar and enjoy table tennis.",
     ),
     links =
       '<div class=line><a class=action href="/about/">' +
@@ -112,21 +109,7 @@ function render() {
     '<header><a class=brand href="/" aria-label="Home">' +
     brand +
     "悲伤虾滑蛋</a><nav>" +
-    ["about", "research", "projects", "writing", "photo"]
-      .map(
-        (x, i) =>
-          '<a href="' +
-          route(x) +
-          '"' +
-          (page === x ? ' aria-current="page"' : "") +
-          ">" +
-          t(
-            ["关于", "研究", "项目", "写作", "摄影"][i],
-            ["About", "Research", "Projects", "Writing", "Photos"][i],
-          ) +
-          "</a>",
-      )
-      .join("") +
+    navLinks(page, en) +
     '</nav><div class=tools><button aria-label="Search" onclick="searchBox()">' +
     ico('<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>') +
     '</button><button onclick="en=!en;localStorage.lang=en?&quot;en&quot;:&quot;zh&quot;;render()">' +
@@ -145,12 +128,16 @@ function render() {
     t("回到顶部", "Top") +
     " ↑</a></footer></main>";
   if (page) {
-    $("#app").innerHTML =
-      h +
-      '<main class="wrap sub">' +
-      (page === "about" ? aboutPage() : researchPage()) +
-      foot;
-    bindProfile();
+    const section = {
+      about: aboutPage,
+      research: researchPage,
+      projects: projectPage,
+      photography: photoPage,
+    }[page];
+    document.getElementById("app").innerHTML =
+      h + '<main class="wrap sub ' + page + '">' + crumbs() + section() + foot;
+    if (["research", "about"].includes(page)) bindProfile();
+    if (page === "photography") loadAlbum();
     return;
   }
   let hero =
@@ -164,56 +151,12 @@ function render() {
     t("拖动试试", "Drag to turn") +
     stopBtn() +
     "</div></div></div>";
-  let j = 3;
   $("#app").innerHTML =
     h +
-    hero +
-    "<main class=wrap><div class=cols><div id=writing>" +
-    head(
-      "精选笔记",
-      "Writing",
-      "<a href=/archives/>" + t("全部文章", "All posts") + " ↗</a>",
-    ) +
-    featured.map(row).join("") +
-    "</div><div id=photo>" +
-    head(
-      "摄影",
-      "Photography",
-      '<button onclick="gallery(' +
-        j +
-        ',true)">' +
-        t("旅行地图", "Map") +
-        arrow +
-        "</button>",
-    ) +
-    '<button class=image onclick="gallery(' +
-    j +
-    ')"><img alt="' +
-    cn(j) +
-    '" src="' +
-    pics[j] +
-    '"></button><div class=caption><span>' +
-    cn(j) +
-    "　" +
-    t(names[j], "") +
-    '</span><button onclick="gallery(' +
-    j +
-    ')">' +
-    t("浏览相册", "View gallery") +
-    " →</button></div></div></div><section id=projects><h2>" +
-    t("正在做的项目", "In progress") +
-    "</h2><div><h3>" +
-    t("悲伤虾滑蛋 · 个人网站重构", "Rebuilding my personal site") +
-    "</h3><p>" +
-    t(
-      "把散落在 Obsidian 里的阅读笔记整理成相互关联的专题，也给旅行时拍下的照片找一个家。",
-      "Connecting my Obsidian research notes and building a photographic atlas of my travels.",
-    ) +
-    '</p><br><a class=action target=_blank rel=noopener href="https://github.com/CaptainJack-ai/CaptainJack-ai.github.io">GitHub' +
-    arrow +
-    "</a></div></section>" +
+    '<main class="wrap overview">' +
+    hero.replace("hero wrap", "hero") +
+    overview() +
     foot;
-
   draw();
 }
 function stopMotion() {
@@ -295,6 +238,8 @@ function searchBox() {
             "情感计算 VLA Affective Computing",
           ],
           ["projects", t("正在做的项目", "In progress"), "个人网站重构"],
+          ["photography", t("摄影", "Photography"), "相册 旅行地图"],
+          ["archives", t("写作", "Writing"), "文章目录"],
         ]
           .map(([x, label, kw]) =>
             hit(x + label + kw)
@@ -442,11 +387,7 @@ reduce.onchange = () => {
 };
 render();
 
-if (location.hash === "#map") gallery(0, true);
-else if (location.hash.startsWith("#album-"))
-  gallery(Math.max(0, names.indexOf(location.hash.slice(7))));
-else if (location.hash)
-  document.getElementById(location.hash.slice(1))?.scrollIntoView();
+if (page === "photography") window.addEventListener("hashchange", loadAlbum);
 let swipe;
 dlg.addEventListener("touchstart", (e) => (swipe = e.touches[0].clientX));
 dlg.addEventListener("touchend", (e) => {

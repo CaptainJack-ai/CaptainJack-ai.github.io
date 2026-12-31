@@ -1,3 +1,4 @@
+import { runInNewContext } from "node:vm";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -9,6 +10,50 @@ process.chdir(root);
 const run = (...args) =>
   execFileSync(process.execPath, args, { encoding: "utf8" });
 run("tools/build.mjs");
+const { navLinks, legacyTarget } = runInNewContext(
+  fs.readFileSync("dist/navigation.js", "utf8") +
+    "\n({navLinks, legacyTarget})",
+);
+const routes = [
+  "/",
+  "/about/",
+  "/research/",
+  "/projects/",
+  "/archives/",
+  "/photography/",
+];
+for (const url of routes) {
+  assert.match(
+    fs.readFileSync("dist" + url + "index.html", "utf8"),
+    /src="\/navigation\.js"/,
+  );
+  for (const english of [true, false]) {
+    const nav = navLinks(url.split("/")[1], english);
+    assert.deepEqual(
+      Array.from(nav.matchAll(/href="([^"]+)"/g), (m) => m[1]),
+      routes,
+    );
+    assert.deepEqual(
+      Array.from(
+        nav.matchAll(/href="([^"]+)" aria-current="page"/g),
+        (m) => m[1],
+      ),
+      [url],
+    );
+  }
+}
+for (const [hash, target] of Object.entries({
+  "#about": "/about/",
+  "#research": "/research/",
+  "#projects": "/projects/",
+  "#writing": "/archives/",
+  "#photo": "/photography/",
+  "#map": "/photography/#map",
+  "#album-Nanjing": "/photography/#album-Nanjing",
+  "#top": null,
+}))
+  assert.equal(legacyTarget(hash), target);
+console.log("六个页面的双语导航和旧链接映射通过");
 let pages = fs
   .readdirSync("dist", { recursive: true })
   .filter((f) => f.endsWith("/index.html"));

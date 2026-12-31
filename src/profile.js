@@ -24,17 +24,19 @@ const journey = [
 let selectedCity = location.hash === "#shanghai" ? 0 : 1,
   topic = location.hash === "#vla" ? 1 : 0;
 function aboutPage() {
-  return `<div class="profileTop">
- <div class="bio"><h1>${t("你好，我是<br><em>周宸宇</em>。", "Hi, I’m<br><em>Zhou Chenyu</em>.")}</h1>
- <p>${t("我用「悲伤虾滑蛋」写笔记，在 GitHub 上叫 CaptainJack。", "I write here as 悲伤虾滑蛋. On GitHub you’ll find me under another name, CaptainJack.")}</p>
- <p>${t("我在东南大学读计算机技术硕士，研究情感计算和视觉语言动作模型。平时喜欢弹吉他、打乒乓球。旅行时，我会带上相机。", "I’m a master’s student in Computer Technology at Southeast University, studying affective computing and vision–language–action models. I also play guitar and table tennis, and take a camera on my travels.")}</p>
- <div class="line"><a class=action href="/research/">${t("我的研究", "My research")}${arrow}</a><a href="https://github.com/CaptainJack-ai">GitHub${arrow}</a></div></div>
+  return `<article class="story"><h1>${t("从上海到南京", "From Shanghai to Nanjing")}</h1>
+<p>${t("你好，我是周宸宇。写笔记时，我叫「悲伤虾滑蛋」。在 GitHub 上，你可以找到另一个名字，CaptainJack。", "Hi, I’m Zhou Chenyu. I write here as 悲伤虾滑蛋 and use CaptainJack on GitHub.")}</p></article>
+<div class="journey">
  <div class="postcards"><div id=stack aria-live=polite></div>
- <div class="toggleCity">${journey.map(({ city }, i) => `<button data-city="${i}">${cn(city)}</button>`).join("<span aria-hidden=true>⟶</span>")}</div></div></div>
- <section class="journey"><h2>${t("从上海到南京", "From Shanghai to Nanjing")}</h2>
- <div>${journey.map((j, i) => `<button class=school data-city="${i}"><span><b>${t(...j.school)}</b><span>${t(...j.program)}</span></span><span>${t(j.school[1], j.school[0])}</span></button>`).join("")}</div></section>
- <section class="strip"><div class=line><h2>${t("相机里的日常", "Through my lens")}</h2><a href="/#map">${t("旅行地图", "Travel map")}${arrow}</a></div>
- <div class=film>${[3, 2, 6, 4]
+ <div class="toggleCity">${journey.map(({ city }, i) => `<button data-city="${i}">${cn(city)}</button>`).join("<span aria-hidden=true>⟶</span>")}</div></div>
+ <div class="stops">${journey.map((j, i) => `<button class=school data-city="${i}"><span><b>${t(...j.school)}</b><span>${t(...j.program)}</span></span><span>${t(j.school[1], j.school[0])}</span></button>`).join("")}
+<p>${t("现在，我在研究计算机如何听懂情绪，以及机器人如何跟着人的指令行动。", "I’m exploring how machines interpret emotion in speech and how robots act on spoken instructions.")}</p>
+<div class="line"><a class="action" href="/research/">${t("我的研究", "My research")}${arrow}</a><a href="https://github.com/CaptainJack-ai">GitHub${arrow}</a></div>
+</div></div>
+ <section class="strip"><div class=line><h2>${t("相机里的日常", "Through my lens")}</h2><a href="/photography/#map">${t("旅行地图", "Travel map")}${arrow}</a></div>
+ <p>${t("我喜欢弹吉他、打乒乓球。去别的城市时，我会带上相机。", "I play guitar and table tennis. When I travel, I take my camera along.")}</p><div class=film>${[
+   3, 2, 6, 4,
+ ]
    .map((i, k) => {
      let n = [1, 4, 1, 0][k] % albums[names[i]].length;
      return `<button onclick="gallery(${i},false,${n})"><img loading=lazy alt="" src="/media/${albums[names[i]][n]}.webp">${cn(i)}${arrow}</button>`;
@@ -68,8 +70,7 @@ function showCity(i, change = false) {
 function researchPage() {
   return `<div class="researchTop"><h1>${t("研究方向", "Research")}<em>.</em></h1>
  <div class="questions">${[t("情感计算", "Affective computing"), t("视觉语言动作模型", "Vision–language–action")].map((s, i) => `<button data-topic="${i}">${s}</button>`).join("")}</div></div>
- <div id=focusPanel aria-live=polite></div>
- <div id=readingList></div>`;
+ <div class="researchBody"><div id=focusPanel aria-live=polite></div><div id=readingList></div></div>`;
 }
 function figure(vla) {
   let paths = "";

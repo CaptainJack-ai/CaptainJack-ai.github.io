@@ -193,6 +193,21 @@ try {
   );
   assert.match(cli("albums").stdout, /测试 城市 2 张/);
   assert.match(cli("trip", "测试 城市", note + "pics").stdout, /新增 0/);
+  const places = ["西北大环线", "东京", "京都", "大阪"].map(
+    (name) => note + name,
+  );
+  for (const dir of places) fs.cpSync(note + "pics", dir, { recursive: true });
+  const snapshot = fs.readFileSync(tmp + "/albums.json", "utf8");
+  assert.equal(cli("trips", places[0], note + "b").status, 1);
+  assert.equal(fs.readFileSync(tmp + "/albums.json", "utf8"), snapshot);
+  const batch = cli("trips", ...places);
+  assert.equal(batch.status, 0, batch.stderr);
+  for (const dir of places)
+    assert.equal(
+      JSON.parse(fs.readFileSync(tmp + "/albums.json"))[path.basename(dir)]
+        .length,
+      2,
+    );
   assert.equal(cli("note").status, 1);
   assert.notEqual(cli("publish", "--dry-run").status, 0);
   console.log(

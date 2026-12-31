@@ -334,89 +334,118 @@ try {
           console.log(name, photos.length + " 张");
       break;
     }
+    case "trips":
     case "trip":
     case "unphoto":
     case "photo": {
-      const label = args[0]?.trim().normalize("NFC"),
-        files = args.slice(1),
-        a = json("albums.json");
-      let city = Object.keys(a).find(
-        (k) =>
-          k.toLowerCase() === label?.toLowerCase() || k === albumNames[label],
-      );
-      if (!city && cmd === "trip") {
-        if (
-          !label ||
-          !/^([\p{L}\p{N}][\p{L}\p{M}\p{N} ·_-]{0,39})$/u.test(label) ||
-          Object.hasOwn(Object.prototype, label)
-        )
-          fail("请使用 1 到 40 个字的目的地名称，不含路径或特殊符号");
-        city = label;
-        a[city] = [];
-      }
-      if (!city || !files.length)
+      const a = json("albums.json"),
+        batch = cmd === "trips",
+        recursive = batch || cmd === "trip";
+      const jobs = batch
+        ? args.map((f) => {
+            const dir = path.resolve(cwd, f);
+            if (!fs.lstatSync(dir).isDirectory())
+              fail("trips 只接受目的地文件夹，请直接拖入一个或多个文件夹");
+            return [path.basename(dir), [dir]];
+          })
+        : [[args[0], args.slice(1)]];
+      if (!jobs.length)
         fail(
-          "请指定相册和照片，例如 blog-publish photo 南京 照片.jpg。相册列表用 blog-publish albums 查看。",
+          "请拖入各个目的地文件夹，例如 blog-publish trips 西北大环线 东京 京都 大阪",
         );
-      const paths = files.flatMap((f) => {
-        const abs = path.resolve(cwd, f);
-        if (!fs.statSync(abs).isDirectory()) return [abs];
-        if (cmd === "trip")
-          return [...walk(abs)]
-            .filter((file) => supported.test(file))
-            .sort((a, b) => a.localeCompare(b, "zh-CN", { numeric: true }));
-        if (cmd === "unphoto") fail("撤回时请指定原始照片文件，不能使用文件夹");
-        return fs
-          .readdirSync(abs)
-          .filter(
-            (n) =>
-              !ignored(n) &&
-              supported.test(n) &&
-              fs.statSync(path.join(abs, n)).isFile(),
+      const selected = new Set();
+      let changed = false;
+      for (const [raw, files] of jobs) {
+        const label = raw?.trim().normalize("NFC");
+        let city = Object.keys(a).find(
+          (k) =>
+            k.toLowerCase() === label?.toLowerCase() || k === albumNames[label],
+        );
+        if (!city && recursive) {
+          if (
+            !label ||
+            !/^([\p{L}\p{N}][\p{L}\p{M}\p{N} ·_-]{0,39})$/u.test(label) ||
+            Object.hasOwn(Object.prototype, label)
           )
-          .map((n) => path.join(abs, n));
-      });
-      if (!paths.length) fail("文件夹中没有可导入的照片");
-      const before = a[city].length;
-      if (cmd !== "unphoto") {
-        const added = new Set();
-        for (const file of paths) {
-          const id = await addPhoto(file, true);
-          if (!a[city].includes(id)) added.add(id);
+            fail("请使用 1 到 40 个字的目的地名称，不含路径或特殊符号");
+          city = label;
+          a[city] = [];
         }
-        a[city] = [...added, ...a[city]];
-        console.log(
-          city,
-          "新增",
-          added.size,
-          "张，跳过重复",
-          paths.length - added.size,
-          "张",
-        );
-      } else {
-        const ids = new Set(
-          paths.map((f) => hash(fs.readFileSync(f)).slice(0, 16)),
-        );
-        if ([...ids].some((id) => !a[city].includes(id)))
-          fail("相册中找不到指定照片，请使用导入时的原始文件");
-        a[city] = a[city].filter((id) => !ids.has(id));
-        if (!a[city].length) fail("相册需要保留一张封面，请先加入其他照片");
-        console.log(
-          city,
-          "撤回",
-          before - a[city].length,
-          "张。原片和其他相册不变。",
-        );
+        if (!city || !files.length)
+          fail(
+            "请指定相册和照片，例如 blog-publish photo 南京 照片.jpg。相册列表用 blog-publish albums 查看。",
+          );
+        if (selected.has(city)) fail("同一批中目的地重名，请分开导入：" + city);
+        selected.add(city);
+        const paths = files.flatMap((f) => {
+          const abs = path.resolve(cwd, f);
+          if (!fs.statSync(abs).isDirectory()) return [abs];
+          if (recursive)
+            return [...walk(abs)]
+              .filter((file) => supported.test(file))
+              .sort((a, b) => a.localeCompare(b, "zh-CN", { numeric: true }));
+          if (cmd === "unphoto")
+            fail("撤回时请指定原始照片文件，不能使用文件夹");
+          return fs
+            .readdirSync(abs)
+            .filter(
+              (n) =>
+                !ignored(n) &&
+                supported.test(n) &&
+                fs.statSync(path.join(abs, n)).isFile(),
+            )
+            .map((n) => path.join(abs, n));
+        });
+        if (!paths.length) fail(city + " 文件夹中没有可导入的照片");
+        const before = a[city].length;
+        if (cmd !== "unphoto") {
+          const added = new Set();
+          for (const file of paths) {
+            let id;
+            try {
+              id = await addPhoto(file, true);
+            } catch (err) {
+              fail(
+                city + " 导入失败：" + path.basename(file) + " " + err.message,
+              );
+            }
+            if (!a[city].includes(id)) added.add(id);
+          }
+          a[city] = [...added, ...a[city]];
+          console.log(
+            city,
+            "新增",
+            added.size,
+            "张，跳过重复",
+            paths.length - added.size,
+            "张",
+          );
+        } else {
+          const ids = new Set(
+            paths.map((f) => hash(fs.readFileSync(f)).slice(0, 16)),
+          );
+          if ([...ids].some((id) => !a[city].includes(id)))
+            fail("相册中找不到指定照片，请使用导入时的原始文件");
+          a[city] = a[city].filter((id) => !ids.has(id));
+          if (!a[city].length) fail("相册需要保留一张封面，请先加入其他照片");
+          console.log(
+            city,
+            "撤回",
+            before - a[city].length,
+            "张。原片和其他相册不变。",
+          );
+        }
+        if (a[city].length !== before) changed = true;
       }
-      if (a[city].length !== before)
-        write("albums.json", JSON.stringify(a, null, 2));
+      if (changed) write("albums.json", JSON.stringify(a, null, 2));
       stage();
-      console.log(
-        "相册预览 http://127.0.0.1:" +
-          (process.env.PORT || 4173) +
-          "/photography/#album-" +
-          encodeURIComponent(city),
-      );
+      for (const city of selected)
+        console.log(
+          "相册预览 http://127.0.0.1:" +
+            (process.env.PORT || 4173) +
+            "/photography/#album-" +
+            encodeURIComponent(city),
+        );
       if (process.stdout.isTTY) await ensurePreview();
       break;
     }
@@ -454,7 +483,7 @@ try {
       break;
     default:
       console.log(
-        "blog-publish preview | note [笔记.md | --marked] | albums | trip 新地名 照片文件夹 | photo 南京 图片 | unphoto 南京 原片 | withdraw 笔记.md | status | publish [--dry-run]",
+        "blog-publish preview | note [笔记.md | --marked] | albums | trips 文件夹1 文件夹2 | trip 新地名 照片文件夹 | photo 南京 图片 | unphoto 南京 原片 | withdraw 笔记.md | status | publish [--dry-run]",
       );
   }
 } catch (e) {

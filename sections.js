@@ -250,6 +250,7 @@ function loadAlbum() {
     if (+a.dataset.album === i) a.setAttribute("aria-current", "true");
     else a.removeAttribute("aria-current");
   });
+  $("#openMap").hidden = i >= 0 && !xy[i];
   $("#openMap").onclick = () => gallery(i >= 0 ? i : 0, true);
   const shelf = $("#shelf");
   $("#postcard").hidden = i >= 0;

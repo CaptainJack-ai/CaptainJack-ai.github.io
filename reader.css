@@ -226,6 +226,19 @@
 .reader .noteGroup .entry small {
   display: none;
 }
+.reader .noteGroup .entry > span {
+  min-width: 0;
+}
+.reader .excerpt {
+  display: block;
+  margin-top: 5px;
+  color: var(--mid);
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .reader .noteGroup .entry strong {
   overflow-wrap: anywhere;
 }

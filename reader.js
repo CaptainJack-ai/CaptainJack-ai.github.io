@@ -21,6 +21,13 @@ theme.onclick = () => {
 };
 let input = document.querySelector("#query");
 if (input) {
+  input.placeholder =
+    "搜索标题、导读或正文" +
+    (matchMedia("(pointer: coarse)").matches
+      ? ""
+      : /Mac/.test(navigator.platform)
+        ? "　⌘ K"
+        : "　Ctrl K");
   const buttons = [...document.querySelectorAll("[data-filter]")];
   const groups = [...document.querySelectorAll(".noteGroup")];
   const rows = [...document.querySelectorAll(".noteGroup .entry")];

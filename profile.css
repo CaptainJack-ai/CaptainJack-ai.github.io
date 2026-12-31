@@ -1,0 +1,246 @@
+nav [aria-current="page"] {
+  color: var(--ink);
+  text-underline-offset: 8px;
+  text-decoration: underline 2px;
+}
+.sub h1 {
+  font:
+    650 clamp(58px, 6.7vw, 96px)/1.14 "Helvetica Neue",
+    "PingFang SC",
+    sans-serif;
+  letter-spacing: -0.04em;
+}
+.sub h1 em {
+  font-style: normal;
+  color: var(--ink);
+}
+.sub p {
+  font-size: clamp(16px, 1.25vw, 19px);
+  line-height: 1.92;
+}
+.profileTop {
+  display: grid;
+  grid-template-columns: 44% 49%;
+  gap: 7%;
+  align-items: center;
+  padding: clamp(56px, 5vw, 92px) 0 clamp(65px, 6.5vw, 120px);
+}
+.bio h1 {
+  margin: 0 0 30px -0.035em;
+}
+.bio p {
+  max-width: 28em;
+  text-wrap: pretty;
+}
+.bio p + p {
+  margin-top: 12px;
+}
+.bio .line {
+  margin-top: 30px;
+  justify-content: flex-start;
+  gap: 34px;
+}
+:lang(en) .bio h1 {
+  font-size: clamp(40px, 5.3vw, 78px);
+}
+#stack {
+  width: 84%;
+  position: relative;
+  aspect-ratio: 1.12;
+  margin: 0 auto;
+}
+.print {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 3.2% 3.2% 0;
+  background: white;
+  color: #162134;
+  box-shadow:
+    0 4px 10px #161a2a10,
+    0 20px 44px #161a2a1f;
+  transform: rotate(4deg);
+}
+.print img {
+  width: 100%;
+  height: 83%;
+  object-fit: cover;
+}
+.print figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1;
+  font-size: clamp(12px, 1vw, 17px);
+  padding: 0 3%;
+}
+.print i {
+  font: italic clamp(24px, 2.5vw, 38px) Georgia;
+  color: #194ef2;
+  letter-spacing: -0.035em;
+}
+.behind {
+  transform: translate(-4%, -3%) rotate(-8deg);
+}
+.front {
+  animation: flipIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes flipIn {
+  from {
+    transform: translate(7%, 2%) rotate(11deg);
+    opacity: 0.45;
+  }
+}
+#nextPrint {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  transform: rotate(4deg);
+}
+.toggleCity {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+.toggleCity {
+  justify-content: center;
+  margin-top: clamp(30px, 3.5vw, 54px);
+}
+.toggleCity button {
+  padding: 9px 0;
+  color: var(--mid);
+}
+.toggleCity button[aria-pressed="true"] {
+  color: var(--ink);
+  text-decoration: underline 2px;
+  text-underline-offset: 7px;
+}
+.journey,
+.strip {
+  border-top: 1.5px solid;
+  padding: 36px 0 56px;
+}
+.journey {
+  display: grid;
+  grid-template-columns: 38% 62%;
+}
+.school {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  text-align: left;
+  width: 100%;
+  gap: 16px;
+}
+.school + .school {
+  border-top: 1px solid var(--rule);
+  margin-top: 22px;
+  padding-top: 22px;
+}
+.school b {
+  display: block;
+  font-size: 22px;
+  font-weight: 550;
+  margin-bottom: 4px;
+}
+.school[aria-pressed="true"] b {
+  color: var(--ink);
+}
+.school > span + span {
+  font: italic 21px Georgia;
+  color: var(--mid);
+}
+.film {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: 24px;
+  gap: 20px;
+}
+.film button {
+  text-align: left;
+}
+.film img {
+  display: block;
+  aspect-ratio: 1.22;
+  object-fit: cover;
+  width: 100%;
+  margin-bottom: 10px;
+}
+@media (max-width: 850px) {
+  .profileTop,
+  .journey {
+    grid-template-columns: 100%;
+    gap: 30px;
+    padding: 36px 0;
+  }
+  .profileTop {
+    gap: 60px;
+  }
+  .bio p {
+    max-width: 100%;
+  }
+  #stack {
+    max-width: 435px;
+    width: 80%;
+  }
+  .film {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px 12px;
+  }
+  .school > span + span {
+    font-size: 16px;
+    max-width: 36%;
+    text-align: right;
+  }
+  .school b {
+    font-size: 19px;
+  }
+  .school {
+    font-size: 14px;
+  }
+  .sub h1 {
+    font-size: clamp(47px, 13vw, 70px);
+  }
+  .sub h2 {
+    font-size: 23px;
+  }
+  .sub .line {
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+}
+#stack {
+  touch-action: pan-y;
+}
+@media (max-width: 550px) {
+  .bio h1 {
+    margin-bottom: 18px;
+  }
+  .profileTop {
+    gap: 45px;
+  }
+  .bio .line {
+    margin-top: 20px;
+  }
+  .toggleCity {
+    margin-top: 25px;
+  }
+  .school > span + span {
+    font-size: 15px;
+  }
+  .school[aria-pressed="true"] b {
+    font-weight: 600;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .front {
+    animation: none;
+  }
+}
+@media (max-width: 550px) {
+  .school > span + span:lang(en) {
+    white-space: nowrap;
+    max-width: none;
+  }
+}

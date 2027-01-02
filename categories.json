@@ -1,4 +1,15 @@
 {
-  "names": ["论文精读", "Agentic Robots", "技术笔记", "VLA", "早期归档"],
-  "aliases": []
+  "names": [
+    "论文精读",
+    "Agentic Robots",
+    "技术笔记",
+    "VLA",
+    "本科课程笔记"
+  ],
+  "aliases": [
+    [
+      "早期归档",
+      "本科课程笔记"
+    ]
+  ]
 }

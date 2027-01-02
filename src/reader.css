@@ -254,3 +254,7 @@
     gap: 4px 16px;
   }
 }
+.reader .rail button {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}

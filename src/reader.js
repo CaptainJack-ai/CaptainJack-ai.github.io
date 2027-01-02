@@ -67,7 +67,9 @@ if (input) {
     );
     document.querySelector("#count").textContent = n
       ? n + " 篇"
-      : "没有匹配的笔记，试试其他分类或关键词。";
+      : cat && !query
+        ? "这个分类暂时没有笔记。"
+        : "没有匹配的笔记，试试其他分类或关键词。";
     if (query && state === "loading")
       document.querySelector("#count").textContent = "正在搜索正文…";
     if (query && state === "failed")
@@ -79,11 +81,17 @@ if (input) {
       btn.setAttribute("aria-pressed", active);
     }
   }
+  const aliases = new Map(
+    JSON.parse(
+      document.querySelector("[data-aliases]")?.dataset.aliases || "[]",
+    ),
+  );
   function restore() {
     const params = new URLSearchParams(location.search);
+    const requested = params.get("category");
+    const target = aliases.get(requested) ?? requested;
     cat =
-      buttons.find((b) => b.dataset.filter === params.get("category"))?.dataset
-        .filter || "";
+      buttons.find((b) => b.dataset.filter === target)?.dataset.filter || "";
     input.value = params.get("q") || "";
     filter();
   }

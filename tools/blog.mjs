@@ -89,6 +89,7 @@ function resolveImage(s, dir) {
     fail("图片不存在或超出笔记库 " + s);
   return list[0];
 }
+const categoryAliases = new Map(json("src/categories.json").aliases || []);
 const db = json(".sources.json");
 const withdrawn = json(local + "/withdrawn.json");
 async function sync() {
@@ -128,6 +129,7 @@ async function sync() {
           : old.summary,
     };
     if (!/^\d{4}-\d{2}-\d{2}$/.test(info.date)) fail("日期应使用 YYYY-MM-DD");
+    info.category = categoryAliases.get(info.category) || info.category;
     tasks.push({ file, rel, dest, info, body });
   }
   const targets = new Map();

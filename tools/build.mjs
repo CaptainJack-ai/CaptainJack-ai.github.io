@@ -216,8 +216,16 @@ const link = (p, preview = "") =>
   "</small></span><time>" +
   p.date +
   "</time></a>";
-const graph = (group) => {
-  let l = entries.map((p, i) => [p, i]).filter(([p]) => p.category === group);
+const registry = fs.existsSync("src/categories.json")
+  ? json("src/categories.json")
+  : { names: [], aliases: [] };
+const graph = (group, series) => {
+  // A reading series survives renames, merges and moves between categories.
+  const l = entries
+    .map((p, i) => [p, i])
+    .filter(([p]) => p.slug.startsWith(series));
+  if (!l.length) return "";
+
   return (
     "<h3>" +
     esc(group) +
@@ -255,13 +263,16 @@ const graph = (group) => {
   );
 };
 const categories = [...new Set(posts.map((p) => p.category))];
+const filters = [...new Set([...categories, ...registry.names])];
 const groups = categories.map((c) => posts.filter((p) => p.category === c));
 out(
   "archives/index.html",
   page(
     "全部笔记",
-    '<h1>笔记</h1><input id="query" name="q" autocomplete="off" type="search" aria-label="搜索" placeholder="搜索标题或正文　⌘ K"><div class="rail">' +
-      ["", ...categories]
+    '<h1>笔记</h1><input id="query" name="q" autocomplete="off" type="search" aria-label="搜索" placeholder="搜索标题或正文　⌘ K"><div class="rail" data-aliases="' +
+      esc(JSON.stringify(registry.aliases)) +
+      '">' +
+      ["", ...filters]
         .map(
           (c, i) =>
             '<button data-filter="' +
@@ -271,14 +282,14 @@ out(
             '">' +
             esc(c || "全部") +
             " <span>" +
-            (i ? groups[i - 1].length : posts.length) +
+            (i ? (groups[i - 1]?.length ?? 0) : posts.length) +
             "</span>" +
             "</button>",
         )
         .join("") +
       '<a href="/feed.xml">RSS ↗</a></div><details><summary>专题图谱</summary>' +
-      graph("Agentic Robots") +
-      graph("VLA") +
+      graph("Agentic Robots", "obs-Papernotes-Agentic-Robots-2026-") +
+      graph("VLA", "obs-Technotes-VLA_技术发展报告-") +
       '</details><small id="count" role="status">' +
       posts.length +
       " 篇</small>" +
